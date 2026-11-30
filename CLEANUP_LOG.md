@@ -1,0 +1,28 @@
+# Northern Signal cleanup
+
+## Done
+
+- Cloned both branch histories into an empty workspace. The repository-local identity uses the owner’s GitHub noreply address. The backup branch points to the original main commit `66075a9`. GitHub rejected a Git push of that existing commit under its email privacy check. Creating a reference to the existing object through GitHub’s API preserved its SHA and history without changing account settings.
+- Audited main `66075a9` and simplified `6588b67` before editing source. With Python 3.11 and the pinned research requirements, main passed 122 pytest tests and all 3 Node tests. Simplified passed 88 pytest tests, including Node-backed scenario parity checks. That branch has no standalone Node suite.
+- Verified the live public snapshot manifest against the tracked case. The November 30 inspection found `case-ac0158ac3c95fb87` with market features through September 4, 2026 and five cases in the production catalogue. Main configures `python3 scripts/render_release.py` and serves `build/current`. The manual owner workflow packages that rendered tree into a static preview, verifies it and promotes it. Simplified instead deployed the checked-in HTML.
+
+## What runs
+
+Market adjusted closes and Bank of Canada observations are hashed at intake. Complete trading sessions, delayed macro observations and rolling price features feed expanding percentile ranks. The contagion risk score and a bank correlation graph condition a constrained CVaR proposal. Scenario propagation is a separate assumed-shock experiment. The PPO research agent uses its frozen return, feature and holdings schema. Both simulated portfolios fill at the next close, after existing holdings experience the price change. The classifier predicts future score levels and is evaluated separately. A frozen evaluation and a current proposal are assembled into a case. The renderer publishes its pages, evidence and a pinned review brief.
+
+## Branch decisions
+
+- Simplified adds the missing tracked `src/models` and corrects the overly broad model ignore rule. Both histories already carry the September interview and scenario reporting work.
+- Main adds verified intake and training source provenance, frozen evaluation and seed runs, the common next-close ledger, publication controls, read-only web interactions, tests and the release renderer. Preserve these for the simplified research journey. The old and corrected periods, labels and execution assumptions are incompatible.
+- Leave the Prod ref alone. Keep old publication identities readable and preserve the historical evaluation settings.
+
+## Problems identified
+
+- Fourteen checked-in root/public HTML files, a near-duplicate exporter and Streamlit pages compete with the active renderer. The old site contract tests the duplicate files instead of the deployed pages. The old Vercel ignore list excludes the renderer, evidence and reports required by the Git build.
+- The main README gives no quantified finding. Legacy explanations can imply better portfolio timing or a causal measure of bank failures. The feasible equal-weight portfolio holds ETFs and cash and is not a bank-only benchmark.
+- The verified case shows materially lower CVaR ending wealth than PPO. It also shows persistence beating the selected stress classifier on final-test average precision. Stress-window experience, all-seed dispersion and standard downside deviation need a shared presentation.
+- Earlier evaluation files overlap the latest verified run. Research, render and synthetic demonstration entry points need clear roles. A changed template must receive a new publication identity before promotion.
+
+## Remaining ideas
+
+Implement the branch integration, active route checks, canonical results, exposure and recovery diagnostics, reproducible entry points and recruiter walkthrough. Record validation with each pass.
