@@ -10,7 +10,9 @@ export async function checkPublished(current, fetcher = fetch) {
   return {state:classifyManifest(current,next), next};
 }
 if (typeof document !== 'undefined') {
+  document.documentElement.classList.add('has-js');
   const button=document.querySelector('#check-update'),status=document.querySelector('#update-status'),link=document.querySelector('#open-update');
+  if (button) button.closest('.update-box').hidden = false;
   if(button) button.addEventListener('click',async()=>{
     button.disabled=true;status.textContent='Checking the published case…';link.hidden=true;
     try { const result=await checkPublished(document.body.dataset.snapshot);

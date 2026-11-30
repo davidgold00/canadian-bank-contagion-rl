@@ -11,7 +11,8 @@ from stable_baselines3 import PPO
 from src.features.macro_features import make_macro_features
 from src.features.market_features import make_market_features
 from src.features.stress_features import make_contagion_risk_score
-from src.research.case import BANKS, PRESETS, scenario_network, scenario_paths, solve
+from src.research.case import solve
+from src.simulation.review_scenarios import BANKS, scenario_evidence
 from src.research.execution import ObservationSpec, simulate
 from src.research.provenance import ASSETS, digest, write_json
 from src.research.training import ppo_policy
@@ -39,11 +40,11 @@ def main() -> None:
     ppo = simulate(prices, features, start, end, ppo_policy(model, spec, prices, ordered))
     cvar = simulate(prices, features, start, end,
                     lambda p, f, w: solve(p, f, w).weights.reindex(ASSETS).to_numpy(), frequency=10)
-    network = scenario_network(prices)
+    scenario = scenario_evidence(prices)
     result = {"kind": "Model-derived synthetic demonstration", "start": cvar["start"], "end": cvar["end"],
               "inputs": {f: digest(sample / f) for f in ("market_prices.csv", "macro.csv")},
-              "score": float(features.contagion_risk_score.iloc[-1]), "banks": BANKS, "network": network.tolist(),
-              "liquidity_scenario": scenario_paths(network, PRESETS["Liquidity squeeze"]),
+              "score": float(features.contagion_risk_score.iloc[-1]), "banks": BANKS, "network": scenario["matrix"],
+              "liquidity_scenario": scenario["default_path"],
               "seed": chosen["seed"], "checkpoint_sha256": chosen["sha256"], "CVaR portfolio": cvar, "PPO agent": ppo}
     destination = Path("build/sample")
     write_json(destination / "sample.json", result)

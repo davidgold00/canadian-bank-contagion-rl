@@ -8,7 +8,7 @@ COLUMNS = ["cumulative_return", "cagr", "volatility", "sharpe", "sortino", "max_
 METRIC_NOTE = (
     "Average invested is the non-cash weight held over each close-to-close interval. "
     "Turnover counts absolute purchases and sales. Daily expected shortfall (ES) is the mean "
-    "loss in the worst 5% of daily returns, including ties. Sharpe and Sortino use zero as the "
+    "loss on days at or below the fifth percentile of daily returns. Sharpe and Sortino use zero as the "
     "reference return. Sortino uses root-mean-square downside deviation across all observations. "
     "The frozen daily risk and turnover statistics include the initial cash-only observation. "
     "CAGR uses the number of elapsed trading intervals and 252 trading days per year."
@@ -53,11 +53,15 @@ def findings(results: dict) -> list[str]:
         chosen = next(r for r in seeds if r["seed"] == results["selected_seed"])
         ret, dd = "cumulative_return", "max_drawdown"
         bullets.append(f"CVaR returned {cvar[ret]:.1%} versus {chosen[ret]:.1%} for the selected PPO agent. "
-                       f"Their deepest peak-to-trough losses were {abs(cvar[dd]):.1%} and {abs(chosen[dd]):.1%}, respectively.")
+                       f"Their deepest peak-to-trough losses were {abs(cvar[dd]):.1%} and {abs(chosen[dd]):.1%}, respectively. "
+                       f"Daily expected shortfall was {cvar['daily_cvar_95']:.2%} for CVaR and {chosen['daily_cvar_95']:.2%} for PPO.")
         returns = [r[ret] for r in seeds]
         bullets.append(f"PPO returns ranged from {min(returns):.1%} to {max(returns):.1%} across seeds "
                        + ", ".join(str(r["seed"]) for r in seeds)
                        + f". Validation selected seed {chosen['seed']} before the test. The equal-weight Big Six returned {banks[ret]:.1%}.")
+    feasible = rows["Equal-weight feasible"]
+    bullets.append(f"The feasible equal-weight portfolio returned {feasible['cumulative_return']:.1%} and lost up to "
+                   f"{abs(feasible['max_drawdown']):.1%} from a peak. It applied the same target caps as PPO.")
     if results["windows"] and cvar["other_exposure"] is not None:
         bullets.append(f"CVaR held {cvar['stress_exposure']:.1%} in risky assets during {len(results['windows'])} "
                        f"high-stress windows, versus {cvar['other_exposure']:.1%} in the remaining intervals.")
@@ -68,13 +72,20 @@ def findings(results: dict) -> list[str]:
                          else f"regained its local peak {recovery} trading sessions after the trough")
         bullets.append(f"In the longest stress window ({period['start']} to {period['end']}), "
                        f"CVaR lost up to {abs(observed['max_drawdown']):.1%} from a local peak and {recovery_text}.")
+    bullets.append(classifier_takeaway(results))
+    return bullets
+
+
+def classifier_takeaway(results: dict) -> str:
+    """Explain the selected model and same-row persistence baseline in plain English."""
     classifier = results["classifier"]
     model = classifier["test"][classifier["selected"]]["average_precision"]
     baseline = classifier["test"]["Current-score persistence"]["average_precision"]
-    if model is not None and baseline is not None:
-        bullets.append(f"For stress five observations ahead, the {classifier['selected'].lower()} scored "
-                       f"{model:.3f} on final-test average precision. Carrying forward the current score scored {baseline:.3f}.")
-    return bullets
+    if model is None or baseline is None:
+        return "The final test lacked the positive cases needed to report average precision."
+    horizon = classifier["horizon_observations"]
+    return (f"For elevated stress {horizon} observations ahead, final-test average precision was {model:.3f} for the "
+            f"{classifier['selected'].lower()} and {baseline:.3f} for carrying forward the current score.")
 
 
 def period_text(results: dict) -> str:

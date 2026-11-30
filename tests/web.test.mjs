@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {checkPublished,classifyManifest} from '../src/dashboard/assets/update.js';
-import {propagate} from '../src/dashboard/assets/scenario.js';
+import {propagate, scenarioResult} from '../src/dashboard/assets/scenario.js';
 const old='case-aaaaaaaaaaaaaaaa',fresh='case-bbbbbbbbbbbbbbbb';
 const manifest=id=>({schema_version:1,snapshot_id:id,feature_date:'2026-09-04',case_url:`/snapshots/${id}/`});
 test('public check only reads a noncached publication manifest',async()=>{
@@ -18,8 +18,17 @@ test('malformed/unavailable/offline responses cannot report success',async()=>{
 });
 test('scenario recurrence agrees with saved Python output and saturation',async()=>{
  const c=JSON.parse(await readFile(new URL('../artifacts/current/case.json',import.meta.url),'utf8'));const d=c.scenarios;
- const path=propagate(d.matrix,d.presets[d.default]);
- for(let i=0;i<6;i++)for(let j=0;j<6;j++)assert.ok(Math.abs(path[i][j]-d.default_path[i][j])<1e-10);
+ const selected = scenarioResult(d, d.default, 1);
+ for (const [actual, expected] of [[selected.path, d.default_path],
+   [selected.uniform, d.uniform_path], [selected.noSpill, d.isolated_path]]) {
+   assert.equal(actual.length, expected.length);
+   for (let i = 0; i < expected.length; i++) {
+     assert.equal(actual[i].length, expected[i].length);
+     for (let j = 0; j < expected[i].length; j++) {
+       assert.ok(Math.abs(actual[i][j] - expected[i][j]) < 1e-10);
+     }
+   }
+ }
  const uniform=Array.from({length:6},(_,i)=>Array.from({length:6},(_,j)=>i===j?0:.2));
  for(const initial of Object.values(d.presets))for(const severity of [.5,1,1.5]){
    const run=propagate(uniform,initial.map(x=>x*severity));

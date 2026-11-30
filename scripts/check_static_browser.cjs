@@ -53,6 +53,18 @@ async function main() {
           assert.ok((await page.locator('#scenario-status').innerText()).includes(preset + ' at ' + expected + '%'));
         }
       }
+      const sharedScenario = page.url();
+      const checks = await browser.newPage({javaScriptEnabled: false, viewport: { width, height: 900 }});
+      await checks.goto(base + '/scenarios');
+      assert.equal(await checks.locator('#scenario-rows tr').count(), 6);
+      assert.ok(await checks.getByRole('link', {name: 'Risk', exact: true}).isVisible());
+      await checks.close();
+      await page.reload();
+      assert.equal(page.url(), sharedScenario);
+      assert.match(await page.locator('#scenario-status').innerText(), /150%/);
+      await page.locator('#scenario-review').click();
+      assert.match(await page.locator('#attached-scenario').innerText(), /150%/);
+      await page.goto(base + '/scenarios' + new URL(sharedScenario).search);
       await page.locator('#scenario-reset').click();
       assert.equal(await page.locator('#severity').inputValue(), '100');
       await page.locator('#check-update').click();
@@ -68,7 +80,7 @@ async function main() {
       if (url.hash) assert.equal(await page.locator(url.hash).count(), 1, destination);
     }
     assert.deepEqual(errors, []);
-    console.log('All eight pages passed at four widths. Keyboard navigation, scenarios, update and all twelve redirects passed.');
+    console.log('All eight pages passed at four widths. Keyboard navigation, shared scenarios, no-script layouts, update and all twelve redirects passed.');
   } finally {
     await browser.close();
   }

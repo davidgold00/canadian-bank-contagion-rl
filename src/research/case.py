@@ -10,8 +10,8 @@ from src.portfolio.cvar_optimizer import optimize_cvar_portfolio
 from src.portfolio.portfolio_constraints import PortfolioConstraints,constraint_diagnostics
 from src.portfolio.regime_detection import regime_constraints, regime_label
 from src.portfolio.allocation_policy import bank_node_stress
-BANKS=TRADABLES[:6]
-PRESETS={'Housing crisis':[35,35,30,30,45,32],'Oil crash':[20,18,26,25,22,18],'Liquidity squeeze':[40,38,36,36,38,34],'Yield-curve inversion':[24,24,22,22,28,20],'Global risk-off':[32,32,30,31,33,29]}
+from src.simulation.review_scenarios import BANKS, PRESETS, scenario_evidence, scenario_network, scenario_paths
+
 COMPONENTS=[('Bank volatility','avg_bank_vol_21d','annualized volatility','21 sessions'),('Bank correlation','avg_pairwise_corr_63d','correlation','63 sessions'),('Financials drawdown','XFN.TO_drawdown_63d','return below recent peak','63 sessions'),('Global volatility','VIX_level','VIX index','daily level'),('Yield-curve inversion','slope_10y_2y','percentage-point slope','latest lagged observation')]
 
 def mandate(score):
@@ -34,19 +34,6 @@ def score_evidence(features):
     for r in available: r['weight']=1/len(available); r['contribution']=r['percentile']/len(available)
     count=pd.DataFrame(rank_columns).notna().sum(axis=1)
     return sorted(available,key=lambda r:-r['contribution']),count
-
-def scenario_network(prices: pd.DataFrame) -> np.ndarray:
-    """Normalize positive trailing bank-return correlations into outgoing shock weights."""
-    adjacency = prices[BANKS].pct_change(fill_method=None).tail(126).corr().fillna(0).clip(lower=0).to_numpy()
-    np.fill_diagonal(adjacency, 0)
-    outgoing = adjacency.sum(axis=1, keepdims=True)
-    return np.divide(adjacency, outgoing, out=np.zeros_like(adjacency), where=outgoing != 0)
-
-
-def scenario_paths(matrix,initial,severity=1.,spillover=.45):
-    s=np.clip(np.asarray(initial,float)*severity,0,100); out=[s.tolist()]
-    for _ in range(5): s=np.clip(.70*s+spillover*np.asarray(matrix).T@s,0,100); out.append(s.tolist())
-    return out
 
 def editorial(score):
     if score<30: return {'cash_min':.05,'cash_max':None,'cash_text':'5–10% minimum guidance; no hard upper bound','bank_text':'65–75% editorial range'}
@@ -166,9 +153,7 @@ def build_case(dataset,evaluation_dir,output,previous_case=None):
         sensitivities.append({'risk_aversion':risk,**summarize_solution(result,prices)})
     components,coverage=score_evidence(features); score=float(features.contagion_risk_score.iloc[-1]); guidance=editorial(score)
     corr=prices[BANKS].pct_change(fill_method=None).tail(63).corr()
-    adj = scenario_network(prices)
-    scenarios={'banks':BANKS,'matrix':adj.tolist(),'presets':PRESETS,'default':'Liquidity squeeze','steps':5,'persistence':.70,'spillover':.45}
-    scenarios['default_path']=scenario_paths(adj,PRESETS['Liquidity squeeze'])
+    scenarios = scenario_evidence(prices)
     evaluation=json.loads((evaluation_dir/'portfolio-evaluation.json').read_text())
     if evaluation['protocol']!=protocol: raise ValueError('Portfolio/classifier protocol mismatch')
     results_path = evaluation_dir / 'results.json'

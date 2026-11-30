@@ -1,47 +1,144 @@
-export function propagate(matrix, initial, severity=1, spillover=.45) {
-  let s=initial.map(v=>Math.max(0,Math.min(100,v*severity)));const path=[s];
-  for(let k=0;k<5;k++){s=s.map((v,j)=>Math.max(0,Math.min(100,.70*v+spillover*matrix.reduce((sum,row,i)=>sum+row[j]*s[i],0))));path.push(s);}
+const DEFAULTS = {steps: 5, persistence: .70, cap: 100};
+const sum = values => values.reduce((total, value) => total + value, 0);
+const mean = values => sum(values) / values.length;
+const draw = value => value.toFixed(1);
+
+export function propagate(matrix, initial, severity = 1, spillover = .45, options = DEFAULTS) {
+  const {steps, persistence, cap} = options;
+  const clip = value => Math.min(cap, Math.max(0, value));
+  let stress = initial.map(value => clip(value * severity));
+  const path = [stress];
+  for (let step = 0; step < steps; step++) {
+    stress = stress.map((value, target) => {
+      const arrival = matrix.reduce((total, row, origin) => total + row[target] * stress[origin], 0);
+      return clip(persistence * value + spillover * arrival);
+    });
+    path.push(stress);
+  }
   return path;
 }
-export function scenarioResult(data,name,severity) {
-  if(!Object.hasOwn(data.presets,name)||!Number.isFinite(severity)||severity<.5||severity>1.5)throw new Error('Invalid scenario');
-  const initial=data.presets[name],path=propagate(data.matrix,initial,severity),uniform=data.matrix.map((row,i)=>row.map((_,j)=>i===j?0:1/5));
-  return {path,uniform:propagate(uniform,initial,severity),noSpill:propagate(data.matrix,initial,severity,0)};
-}
-const rank=(values,v)=>1+values.filter(x=>Number(x.toFixed(1))>Number(v.toFixed(1))).length;
-if(typeof document!=='undefined'){
-  const source=document.querySelector('#scenario-data');
-  if(source){const data=JSON.parse(source.textContent),params=new URLSearchParams(location.search);
-    let name=Object.hasOwn(data.presets,params.get('scenario'))?params.get('scenario'):data.default;
-    let severity=Number(params.get('severity')||100);if(!Number.isFinite(severity)||severity<50||severity>150)severity=100;severity=Math.round(severity/10)*10;
-    const select=document.querySelector('#scenario-preset'),slider=document.querySelector('#severity');
-    if(select){select.value=name;slider.value=severity;}
-    function update(writeUrl=false){
-      if(select){name=select.value;severity=Number(slider.value);document.querySelector('#severity-label').textContent=severity+'%';}
-      const r=scenarioResult(data,name,severity/100),first=r.path[0],final=r.path[5];
-      const query=new URLSearchParams({scenario:name,severity:String(severity)});
-      if(writeUrl)history.replaceState(null,'',location.pathname+'?'+query.toString());
-      const attached=document.querySelector('#attached-scenario');
-      if(attached&&params.has('scenario')){attached.hidden=false;attached.textContent=`Supporting sensitivity: ${name}, ${severity}% severity. Initial mean ${(first.reduce((a,b)=>a+b,0)/6).toFixed(1)}; final mean ${(final.reduce((a,b)=>a+b,0)/6).toFixed(1)}. Five abstract steps; no optimizer rerun. URL: ${location.href}`;}
-      if(!select)return;
-      const set=(id,text)=>document.getElementById(id).textContent=text;
-      set('scenario-caption',`${name} · ${severity}% severity`);set('scenario-status',`${name} at ${severity}% severity. Outputs updated.`);
-      set('initial-mean',(first.reduce((a,b)=>a+b,0)/6).toFixed(1));set('final-mean',(final.reduce((a,b)=>a+b,0)/6).toFixed(1));const capped=final.filter(v=>v>=100).length;set('cap-count',`${capped} / 6`);
-      const tbody=document.querySelector('#scenario-rows');tbody.replaceChildren();
-      data.banks.forEach((bank,i)=>{const tr=document.createElement('tr');[bank,first[i].toFixed(1),final[i].toFixed(1),`${rank(first,first[i])} → ${rank(final,final[i])}`,r.uniform[5][i].toFixed(1),`${rank(final,final[i])} → ${rank(r.uniform[5],r.uniform[5][i])}`,r.noSpill[5][i].toFixed(1)].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});tbody.append(tr);});
-      set('scenario-totals',`Aggregate intensity: ${first.reduce((a,b)=>a+b,0).toFixed(1)} initially → ${final.reduce((a,b)=>a+b,0).toFixed(1)} after five steps. These sums are index units, not monetary losses.`);
-      const max=Math.max(...final),leaders=data.banks.filter((b,i)=>Number(final[i].toFixed(1))===Number(max.toFixed(1)));
-      set('leader-note',capped===6?'All six banks reach the cap. Saturation removes differentiation.':`Highest terminal modeled intensity at displayed precision: ${leaders.join(', ')}. This ranking is conditional on the assumptions.`);
-      const incoming=data.matrix.reduce((sum,row,i)=>sum+row[0]*first[i],0)*.45;
-      set('step-example',`Worked first step for ${data.banks[0]}: ${(first[0]*.70).toFixed(2)} retained + ${incoming.toFixed(2)} incoming = ${r.path[1][0].toFixed(2)} after clipping. Net change ${(r.path[1][0]-first[0]).toFixed(2)} is not spillover alone.`);
-      const normalized=data.matrix.every(row=>Math.abs(row.reduce((a,b)=>a+b,0)-1)<1e-8);
-      set('aggregate-explanation',`Without clipping${normalized?'': ' and if every outgoing row were normalized'}, the five-step aggregate multiplier is 1.15⁵ = 2.011. This preset starts at mean ${(first.reduce((a,b)=>a+b,0)/6).toFixed(2)}; the uncapped normalized-row reference is ${(first.reduce((a,b)=>a+b,0)/6*1.15**5).toFixed(2)}. ${capped?'Clipping changes the observed total.':'The network redistributes this configured amplification.'}`);
-      const pathNode=document.querySelector('#scenario-paths');pathNode.replaceChildren();r.path.forEach((step,k)=>{const p=document.createElement('p');p.textContent=`Step ${k}: `+data.banks.map((b,i)=>`${b} ${step[i].toFixed(2)}`).join('; ');pathNode.append(p);});
-      const link=document.querySelector('#scenario-review');link.href=link.href.split('?')[0]+'?'+query.toString();
-    }
-    select?.addEventListener('change',()=>update(true));slider?.addEventListener('input',()=>update(true));
-    document.querySelector('#scenario-reset')?.addEventListener('click',()=>{select.value=data.default;slider.value=100;update(true);});
-    document.querySelector('#copy-scenario')?.addEventListener('click',async()=>{update(true);try{await navigator.clipboard.writeText(location.href);document.querySelector('#scenario-status').textContent='Scenario link copied.';}catch{document.querySelector('#scenario-status').textContent='Copy this URL from the address bar: '+location.href;}});
-    update(false);
+
+export function scenarioResult(data, name, severity) {
+  if (!Object.hasOwn(data.presets, name) || !Number.isFinite(severity) || severity < .5 || severity > 1.5) {
+    throw new Error('Invalid scenario');
   }
+  const initial = data.presets[name];
+  const uniform = data.matrix.map((row, i) => row.map((_, j) => i === j ? 0 : 1 / (row.length - 1)));
+  const options = {...DEFAULTS, ...data};
+  return {
+    path: propagate(data.matrix, initial, severity, data.spillover, options),
+    uniform: propagate(uniform, initial, severity, data.spillover, options),
+    noSpill: propagate(data.matrix, initial, severity, 0, options)
+  };
+}
+
+function rank(values, value) {
+  return 1 + values.filter(other => Number(draw(other)) > Number(draw(value))).length;
+}
+
+function displayScenario(data, selection, result) {
+  const {name, severity} = selection;
+  const first = result.path[0];
+  const final = result.path.at(-1);
+  const uniform = result.uniform.at(-1);
+  const isolated = result.noSpill.at(-1);
+  const capCount = final.filter(value => value >= data.cap).length;
+  const set = (id, value) => { document.getElementById(id).textContent = value; };
+  set('severity-label', severity + '%');
+  set('scenario-caption', name + ' at ' + severity + '% severity');
+  set('scenario-status', name + ' at ' + severity + '% severity. Outputs updated.');
+  set('initial-mean', draw(mean(first)));
+  set('final-mean', draw(mean(final)));
+  set('cap-count', capCount + ' / ' + final.length);
+
+  const tbody = document.getElementById('scenario-rows');
+  tbody.replaceChildren();
+  data.banks.forEach((bank, i) => {
+    const row = tbody.insertRow();
+    const heading = document.createElement('th');
+    heading.scope = 'row';
+    heading.textContent = bank;
+    row.append(heading);
+    const values = [draw(first[i]), draw(final[i]), draw(uniform[i]), draw(isolated[i]),
+      rank(first, first[i]) + ' → ' + rank(final, final[i])];
+    for (const value of values) row.insertCell().textContent = value;
+  });
+
+  const leaders = data.banks.filter((_, i) => draw(final[i]) === draw(Math.max(...final)));
+  set('leader-note', capCount === final.length
+    ? 'Every bank reaches the intensity cap, leaving a tie at the final step.'
+    : 'The highest final intensity is ' + draw(Math.max(...final)) + ' for ' + leaders.join(', ') + '.');
+  const incoming = data.spillover * data.matrix.reduce((total, row, i) => total + row[0] * first[i], 0);
+  const retained = data.persistence * first[0];
+  set('step-example', 'In the first step, ' + data.banks[0] + ' retains ' + retained.toFixed(2)
+    + ' points of its own stress and receives ' + incoming.toFixed(2)
+    + ' points from peers. Its final first-step intensity is ' + result.path[1][0].toFixed(2) + '.');
+
+  const path = document.getElementById('scenario-paths');
+  path.replaceChildren(...result.path.map((step, i) => {
+    const line = document.createElement('p');
+    line.textContent = 'Step ' + i + ' · ' + data.banks.map((bank, j) => bank + ' ' + draw(step[j])).join(' · ');
+    return line;
+  }));
+}
+
+function mountScenario(source) {
+  const data = JSON.parse(source.textContent);
+  const params = new URLSearchParams(location.search);
+  const preset = document.getElementById('scenario-preset');
+  const slider = document.getElementById('severity');
+  const requested = Number(params.get('severity') || 100);
+  const validSeverity = Number.isFinite(requested) && requested >= 50 && requested <= 150;
+  let selection = {
+    name: Object.hasOwn(data.presets, params.get('scenario')) ? params.get('scenario') : data.default,
+    severity: validSeverity ? Math.round(requested / 10) * 10 : 100
+  };
+
+  if (!preset) {
+    const attached = document.getElementById('attached-scenario');
+    if (attached && Object.hasOwn(data.presets, params.get('scenario'))) {
+      const {path} = scenarioResult(data, selection.name, selection.severity / 100);
+      attached.hidden = false;
+      attached.textContent = selection.name + ' at ' + selection.severity + '% severity. Mean modeled intensity rises from '
+        + draw(mean(path[0])) + ' to ' + draw(mean(path.at(-1))) + ' over ' + data.steps + ' steps.';
+    }
+    return;
+  }
+
+  function update(writeUrl = false) {
+    selection = {name: preset.value, severity: Number(slider.value)};
+    const result = scenarioResult(data, selection.name, selection.severity / 100);
+    displayScenario(data, selection, result);
+    const query = new URLSearchParams({scenario: selection.name, severity: String(selection.severity)});
+    const review = document.getElementById('scenario-review');
+    review.search = query.toString();
+    if (writeUrl) history.replaceState(null, '', location.pathname + '?' + query);
+  }
+
+  preset.value = selection.name;
+  slider.value = selection.severity;
+  preset.addEventListener('change', () => update(true));
+  slider.addEventListener('input', () => update(true));
+  document.getElementById('scenario-reset').addEventListener('click', () => {
+    preset.value = data.default;
+    slider.value = 100;
+    update(true);
+  });
+  document.getElementById('copy-scenario').addEventListener('click', async () => {
+    update(true);
+    const status = document.getElementById('scenario-status');
+    try {
+      await navigator.clipboard.writeText(location.href);
+      status.textContent = 'Scenario link copied.';
+    } catch {
+      status.textContent = 'The address bar contains the shareable scenario link.';
+    }
+  });
+  update();
+  document.getElementById('scenario-controls').hidden = false;
+}
+
+if (typeof document !== 'undefined') {
+  const source = document.getElementById('scenario-data');
+  if (source) mountScenario(source);
 }

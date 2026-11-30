@@ -11,11 +11,12 @@ When bank stocks fall together, how much does a portfolio that limits tail losse
 <!-- results:start -->
 Historical backtest from 2024-06-28 to 2026-09-04. Each simulated paper portfolio started with CAD 100,000.
 
-- CVaR returned 59.9% versus 93.4% for the selected PPO agent. Their deepest peak-to-trough losses were 11.1% and 11.8%, respectively.
+- CVaR returned 59.9% versus 93.4% for the selected PPO agent. Their deepest peak-to-trough losses were 11.1% and 11.8%, respectively. Daily expected shortfall was 1.63% for CVaR and 1.65% for PPO.
 - PPO returns ranged from 93.4% to 100.2% across seeds 17, 42, 83. Validation selected seed 83 before the test. The equal-weight Big Six returned 135.9%.
+- The feasible equal-weight portfolio returned 105.1% and lost up to 11.2% from a peak. It applied the same target caps as PPO.
 - CVaR held 80.1% in risky assets during 17 high-stress windows, versus 83.0% in the remaining intervals.
 - In the longest stress window (2026-03-03 to 2026-04-09), CVaR lost up to 5.4% from a local peak and regained its local peak 12 trading sessions after the trough.
-- For stress five observations ahead, the random forest scored 0.342 on final-test average precision. Carrying forward the current score scored 0.471.
+- For elevated stress 5 observations ahead, final-test average precision was 0.342 for the random forest and 0.471 for carrying forward the current score.
 
 <details>
 <summary>Full historical results and metric definitions</summary>
@@ -33,7 +34,7 @@ Historical backtest from 2024-06-28 to 2026-09-04. Each simulated paper portfoli
 | XIU buy and hold | 73.20% | 29.40% | 12.94% | 2.05 | 3.01 | -12.36% | 1.89% | 99.81% | 0.19% |
 | Cash | 0.00% | 0.00% | 0.00% | N/A | N/A | 0.00% | 0.00% | 0.00% | 0.00% |
 
-Average invested is the non-cash weight held over each close-to-close interval. Turnover counts absolute purchases and sales. Daily expected shortfall (ES) is the mean loss in the worst 5% of daily returns, including ties. Sharpe and Sortino use zero as the reference return. Sortino uses root-mean-square downside deviation across all observations. The frozen daily risk and turnover statistics include the initial cash-only observation. CAGR uses the number of elapsed trading intervals and 252 trading days per year.
+Average invested is the non-cash weight held over each close-to-close interval. Turnover counts absolute purchases and sales. Daily expected shortfall (ES) is the mean loss on days at or below the fifth percentile of daily returns. Sharpe and Sortino use zero as the reference return. Sortino uses root-mean-square downside deviation across all observations. The frozen daily risk and turnover statistics include the initial cash-only observation. CAGR uses the number of elapsed trading intervals and 252 trading days per year.
 
 </details>
 <!-- results:end -->

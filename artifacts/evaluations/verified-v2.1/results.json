@@ -1,6 +1,7 @@
 {
   "capital": 100000.0,
   "classifier": {
+    "horizon_observations": 5,
     "partition": {
       "count": 531,
       "end": "2026-08-28",

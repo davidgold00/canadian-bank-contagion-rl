@@ -121,4 +121,5 @@ def generate_results(dataset: Path, evaluation: Path) -> dict:
             "capital": standard["capital"], "selected_seed": selected, "windows": windows,
             "stress_sessions": int(stressed.sum()), "intervals": len(stressed), "rows": rows,
             "classifier": {"selected": classifier["selected_model"], "test": classifier["test"],
+                           "horizon_observations": classifier["protocol"]["horizon_observations"],
                            "partition": classifier["partitions"]["test"]}}
