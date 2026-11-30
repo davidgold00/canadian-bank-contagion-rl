@@ -79,7 +79,6 @@ The second independent training run matched the input hashes and every result ro
 
 ## Remaining ideas
 
-- Promote the validated static package when the existing Vercel project has working deployment authorization.
 - Longer out-of-sample tests and date-stamped economic ETF holdings would expand the evidence beyond the matched comparison. The present release keeps those limitations visible.
 
 ## On-demand data refresh
@@ -89,3 +88,6 @@ The public button now calls a Python Vercel Function. Each sequential click requ
 Verified the end-to-end button with real observations on November 30, 2026 before the Toronto close. It returned November 27, a risk score of 82.0, and macro features aligned to November 26. Checked repeated clicks, stale and failed responses, tab navigation, keyboard access and mobile layout. The Vercel package includes the endpoint and a small runtime dependency set. Preview verification exercises the endpoint before promotion.
 
 The full suite passed 123 Python and three Node tests. The packaged site passed all eight routes and twelve legacy redirects, and the local Vercel Python builder compiled the refresh function for its Python 3.12 runtime.
+
+
+On November 30 the preview passed the live provider check and the full route verification. A retry with Vercel's archive upload completed after the individual-file upload stalled. The verifier now removes the injected Vercel preview toolbar before comparing otherwise identical pages. Promoted the checked preview to the existing production domain. Production passed all root and pinned routes, evidence files and legacy redirects. A real click on the public site returned the November 27 completed market session and displayed the refreshed results at mobile width.

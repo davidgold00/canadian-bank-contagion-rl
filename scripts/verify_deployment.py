@@ -5,9 +5,16 @@ from html.parser import HTMLParser
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
+
+
+def _page_content(html: bytes) -> bytes:
+    """Remove the Vercel preview toolbar that can be appended after the document."""
+    return re.sub(rb'<script\b[^>]*\bsrc="https://vercel\.live/_next-live/feedback/feedback\.js"[^>]*></script>',
+                  b"", html)
 
 
 class _Anchors(HTMLParser):
@@ -49,10 +56,10 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
         raise RuntimeError("Publication catalogue and manifest disagree")
     pages = {}
     for slug in ("", "risk", "scenarios", "models", "decision", "performance", "research", "review"):
-        pages["/" + slug] = root = get("/" + slug)
+        pages["/" + slug] = root = _page_content(get("/" + slug))
         if f'data-snapshot="{expected}"'.encode() not in root or b"Check for updated data" not in root:
             raise RuntimeError("Wrong case or incomplete route at /" + slug)
-        if root != get(pinned + slug):
+        if root != _page_content(get(pinned + slug)):
             raise RuntimeError("Pinned route differs from /" + slug)
 
     for filename in ("case.json", "results.json", "assets/update.js", "assets/live_view.js", "assets/scenario.js",
@@ -65,7 +72,7 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
     for redirect in redirects:
         target = urlsplit(redirect["destination"])
         html = pages[target.path]
-        if get(redirect["source"]) != html:
+        if _page_content(get(redirect["source"])) != html:
             raise RuntimeError("Redirect resolves to the wrong page at " + redirect["source"])
         if target.fragment and target.fragment not in _Anchors(html.decode()).anchors:
             raise RuntimeError("Redirect target fragment is missing at " + redirect["destination"])
