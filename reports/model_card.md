@@ -1,4 +1,4 @@
-# Northern Signal — model card, corrected research v2
+# Northern Signal model card
 
 ## Intended use
 A bounded research comparison, not autonomous investing, bank-failure prediction or proof of tactical superiority. CVaR proposes an allocation; evidence and editorial guidance determine a separate research-review disposition. PPO and classifiers are supporting experiments.
@@ -26,3 +26,5 @@ The corrected study uses newly verified downloaded inputs, a different frozen pe
 
 ## Promotion and reproducibility
 A compatible artifact requires recorded feature/asset order, matching hashes, method version and frozen training/evaluation protocol. New input versions or timing changes require new run identities. Data refresh and rendering cannot train or select a model. The owner must deliberately invoke the separate training/evaluation pipeline. Exact attempted/completed steps, architecture, dependencies, seed results, selected checkpoint and stopping condition are recorded in artifacts/evaluations/verified-v2.1/ppo.
+
+The generated results table reports the complete PPO seed range, standard Sortino and realized stress-window exposure beside the same-period CVaR and benchmark portfolios. The six-bank equal-weight reference is a supplemental comparison with a different mandate. Selection still uses validation reward. See the [canonical historical results](https://github.com/davidgold00/canadian-bank-contagion-rl/blob/main/artifacts/evaluations/verified-v2.1/results.json) for exact figures.

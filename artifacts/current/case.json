@@ -130168,15 +130168,15 @@
     "policy_rate": 2.25
   },
   "manifest": {
-    "case_url": "/snapshots/case-ac0158ac3c95fb87/",
+    "case_url": "/snapshots/case-2da3a29a6086d77d/",
     "classifier_id": "classifier-chronological-v2-9ae62b735b0c95c2",
     "feature_date": "2026-09-04",
     "feature_sha256": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
-    "generated_at": "2026-09-08T15:52:19+00:00",
+    "generated_at": "2026-11-30T06:47:06+00:00",
     "method": "research-review-v2",
     "model_id": "ppo-v2-935b4efa66041643",
     "schema_version": 1,
-    "snapshot_id": "case-ac0158ac3c95fb87",
+    "snapshot_id": "case-2da3a29a6086d77d",
     "source_observation_dates": {
       "macro": {
         "ca_10y": "2026-09-03",
@@ -130204,9 +130204,9 @@
         "^VIX": "2026-09-04"
       }
     },
-    "source_revision": "e40c67a308572aaa2ea507758a5f19bb3968d097",
+    "source_revision": "eb46c2aa61c3663368f36dc765db055ea0a086fa",
     "source_status": "downloaded_verified",
-    "source_tree_hash": "f844988d6c99063d"
+    "source_tree_hash": "c57321f80ce40f2f"
   },
   "mean_correlation": 0.8119516895938556,
   "node_stress": {
@@ -146261,6 +146261,1603 @@
     },
     "status": "downloaded_verified",
     "tradable_price_fill": "None; incomplete sessions excluded."
+  },
+  "regime": "High",
+  "results": {
+    "capital": 100000.0,
+    "classifier": {
+      "partition": {
+        "count": 531,
+        "end": "2026-08-28",
+        "last_outcome": "2026-09-04",
+        "start": "2024-06-28"
+      },
+      "selected": "Random forest",
+      "test": {
+        "Current-score persistence": {
+          "accuracy": 0.9585687382297552,
+          "auroc": 0.951598499732095,
+          "average_precision": 0.4705457447327695,
+          "confusion_matrix_tn_fp_fn_tp": [
+            499,
+            10,
+            12,
+            10
+          ],
+          "observations": 531,
+          "precision": 0.5,
+          "prevalence": 0.04143126177024482,
+          "recall": 0.45454545454545453
+        },
+        "Logistic regression": {
+          "accuracy": 0.4595103578154426,
+          "auroc": 0.8522057510269692,
+          "average_precision": 0.3168501348139833,
+          "confusion_matrix_tn_fp_fn_tp": [
+            224,
+            285,
+            2,
+            20
+          ],
+          "observations": 531,
+          "precision": 0.06557377049180328,
+          "prevalence": 0.04143126177024482,
+          "recall": 0.9090909090909091
+        },
+        "Random forest": {
+          "accuracy": 0.8851224105461394,
+          "auroc": 0.9220396499374888,
+          "average_precision": 0.3420815190151546,
+          "confusion_matrix_tn_fp_fn_tp": [
+            452,
+            57,
+            4,
+            18
+          ],
+          "observations": 531,
+          "precision": 0.24,
+          "prevalence": 0.04143126177024482,
+          "recall": 0.8181818181818182
+        },
+        "Training class prior": {
+          "accuracy": 0.9585687382297552,
+          "auroc": 0.5,
+          "average_precision": 0.04143126177024482,
+          "confusion_matrix_tn_fp_fn_tp": [
+            509,
+            0,
+            22,
+            0
+          ],
+          "observations": 531,
+          "precision": 0.0,
+          "prevalence": 0.04143126177024482,
+          "recall": 0.0
+        }
+      }
+    },
+    "end": "2026-09-04",
+    "evaluation_id": "comparison-v2-b65ba7d16a5d3911",
+    "input_hashes": {
+      "features": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
+      "macro": "5ef29460385ef89835da7111868ce18d20d17ea65543770068ee03550b4174ba",
+      "prices": "9c91136ce7d7a9f59e7aaf7fb2342307965cd9ee32339431abd06c2a4ea70a39"
+    },
+    "intervals": 537,
+    "kind": "Historical backtest of simulated paper portfolios",
+    "rows": [
+      {
+        "average_exposure": 0.8237481878146858,
+        "average_turnover": 0.01197206759927817,
+        "cagr": 0.24635232949601082,
+        "cumulative_return": 0.5988438614768563,
+        "daily_cvar_95": 0.01634894732332342,
+        "ending_value": 159884.38614768564,
+        "max_drawdown": -0.11078402514483343,
+        "name": "CVaR portfolio",
+        "other_exposure": 0.8295753377112111,
+        "seed": null,
+        "sharpe": 2.0975378769333295,
+        "sortino": 3.043526871346106,
+        "stress_exposure": 0.8011282513981743,
+        "volatility": 0.10760534502447747,
+        "windows": [
+          {
+            "average_exposure": 0.7010595250661026,
+            "max_drawdown": -0.01154457883317328,
+            "recovery_date": "2024-08-09",
+            "recovery_sessions": 2,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.8412829765678472,
+            "max_drawdown": -0.015108730040524265,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.7654435559304198,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.472807728122892,
+            "max_drawdown": -0.05104278004866336,
+            "recovery_date": "2025-04-28",
+            "recovery_sessions": 13,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.8893873700502971,
+            "max_drawdown": -0.05430666716657506,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.9601091909619128,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.9602193588063785,
+            "max_drawdown": -0.002297949898472429,
+            "recovery_date": "2026-04-30",
+            "recovery_sessions": 3,
+            "trough_date": "2026-04-27"
+          },
+          {
+            "average_exposure": 0.9597565140927898,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.8991298061268801,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.899817626501714,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.9004698750414004,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.9029692888756956,
+            "max_drawdown": -0.008541240552350504,
+            "recovery_date": "2026-06-02",
+            "recovery_sessions": 1,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.9038515774377475,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.9044444895665266,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.9610653439460672,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.9245072462188553,
+            "max_drawdown": -0.024195184450294338,
+            "recovery_date": "2026-08-12",
+            "recovery_sessions": 9,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.9315749377308072,
+            "max_drawdown": -0.02766527207258085,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.8762555146026699,
+        "average_turnover": 0.09819011921709864,
+        "cagr": 0.37166691721138667,
+        "cumulative_return": 0.9609673721995073,
+        "daily_cvar_95": 0.016666164174992233,
+        "ending_value": 196096.73721995074,
+        "max_drawdown": -0.11753545405668653,
+        "name": "PPO agent (seed 17)",
+        "other_exposure": 0.8766849967415596,
+        "seed": 17,
+        "sharpe": 2.8234366209685167,
+        "sortino": 4.2621926934506025,
+        "stress_exposure": 0.8745883430271615,
+        "volatility": 0.11409935177089156,
+        "windows": [
+          {
+            "average_exposure": 0.8850849147830502,
+            "max_drawdown": -0.012697288315433042,
+            "recovery_date": "2024-08-09",
+            "recovery_sessions": 2,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.876930884334071,
+            "max_drawdown": -0.01874613007981285,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.8728969901083772,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.8870895145644696,
+            "max_drawdown": -0.05884607835523992,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.8491015328879167,
+            "max_drawdown": -0.05843696789307329,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.8700247110672484,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.8768531919548053,
+            "max_drawdown": -0.003315172973561098,
+            "recovery_date": "2026-04-24",
+            "recovery_sessions": 2,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.875927007127947,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.8526046234663237,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.8931418297096998,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.8996478737509246,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.8883082483072174,
+            "max_drawdown": -0.016210053249887113,
+            "recovery_date": "2026-06-02",
+            "recovery_sessions": 1,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.9061749685852192,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.8754311129538193,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.8934713077531529,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.8809934018185617,
+            "max_drawdown": -0.03028641005808541,
+            "recovery_date": "2026-08-13",
+            "recovery_sessions": 10,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.8760996234527075,
+            "max_drawdown": -0.03693544904061319,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-08-20"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.8753257068229382,
+        "average_turnover": 0.08160528879289576,
+        "cagr": 0.38500388911226535,
+        "cumulative_return": 1.0018214113545754,
+        "daily_cvar_95": 0.016842381589106024,
+        "ending_value": 200182.14113545755,
+        "max_drawdown": -0.11459661375498298,
+        "name": "PPO agent (seed 42)",
+        "other_exposure": 0.8749930378563068,
+        "seed": 42,
+        "sharpe": 2.894714306522006,
+        "sortino": 4.341907377466726,
+        "stress_exposure": 0.8766170672661349,
+        "volatility": 0.11465332735283659,
+        "windows": [
+          {
+            "average_exposure": 0.8898723994044072,
+            "max_drawdown": -0.012405066394636344,
+            "recovery_date": "2024-08-09",
+            "recovery_sessions": 2,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.8593315566638811,
+            "max_drawdown": -0.018219801864545748,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.825124657018888,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.8822735698279294,
+            "max_drawdown": -0.05555003956888127,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.8659411820279025,
+            "max_drawdown": -0.05341391332228118,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.9009527096394648,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.89392883292656,
+            "max_drawdown": -0.003637456143201212,
+            "recovery_date": "2026-04-24",
+            "recovery_sessions": 2,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.8348618983357337,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.8703159701075095,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.876247155647696,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.9034301833548483,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.8778121306162553,
+            "max_drawdown": -0.017236383999809646,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 3,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.8495021849160329,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.8748546155952266,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.8665147061407146,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.8827826675208296,
+            "max_drawdown": -0.030202039220100008,
+            "recovery_date": "2026-08-13",
+            "recovery_sessions": 10,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.8808654820707095,
+            "max_drawdown": -0.03971130984293847,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.8628861473469269,
+        "average_turnover": 0.08671038924313348,
+        "cagr": 0.3628842316691092,
+        "cumulative_return": 0.9343081227522829,
+        "daily_cvar_95": 0.016512246203361846,
+        "ending_value": 193430.8122752283,
+        "max_drawdown": -0.11807910158401469,
+        "name": "PPO agent (seed 83)",
+        "other_exposure": 0.8702217645313034,
+        "seed": 83,
+        "sharpe": 2.782546957232701,
+        "sortino": 4.191674078390163,
+        "stress_exposure": 0.8344106151857561,
+        "volatility": 0.11344155037858832,
+        "windows": [
+          {
+            "average_exposure": 0.9057346593377732,
+            "max_drawdown": -0.01283083041414268,
+            "recovery_date": "2024-08-09",
+            "recovery_sessions": 2,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.8788215428676862,
+            "max_drawdown": -0.01766419459275581,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.8779241101216988,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.8604825843205046,
+            "max_drawdown": -0.05965423110621426,
+            "recovery_date": "2025-04-24",
+            "recovery_sessions": 11,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.758364096278699,
+            "max_drawdown": -0.054099347008614296,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.8364123714920398,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.839384199917295,
+            "max_drawdown": -0.002937194110159691,
+            "recovery_date": "2026-04-24",
+            "recovery_sessions": 2,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.8260117341416425,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.8295789452767269,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.8067458827457632,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.8311983633134774,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.8562044719169902,
+            "max_drawdown": -0.024471639484116126,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 3,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.8604641375134494,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.861054182483342,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.8930194535151372,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.8373470080558159,
+            "max_drawdown": -0.032217065952584,
+            "recovery_date": "2026-08-14",
+            "recovery_sessions": 11,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.8642716557235788,
+            "max_drawdown": -0.0450355313070675,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.9952120263859446,
+        "average_turnover": 0.0024294788170115644,
+        "cagr": 0.4958655163673473,
+        "cumulative_return": 1.35878141481182,
+        "daily_cvar_95": 0.019480874705021675,
+        "ending_value": 235878.141481182,
+        "max_drawdown": -0.1268245587002007,
+        "name": "Equal-weight Big Six",
+        "other_exposure": 0.9948120289640469,
+        "seed": null,
+        "sharpe": 3.076225362667443,
+        "sortino": 4.691644041730756,
+        "stress_exposure": 0.996764743650948,
+        "volatility": 0.1336770371637373,
+        "windows": [
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.012823888974044184,
+            "recovery_date": "2024-08-08",
+            "recovery_sessions": 1,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.9811901566236317,
+            "max_drawdown": -0.020214765507451715,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.9813790181702757,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.9928102512419784,
+            "max_drawdown": -0.0639033209364781,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": -0.06769206972870578,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": -0.0039361904232489975,
+            "recovery_date": "2026-04-24",
+            "recovery_sessions": 2,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.9895340771300973,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.9896300109568031,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.9897331539928176,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.9898759595545135,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.9950954614790231,
+            "max_drawdown": -0.024444519545700927,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 3,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": -0.038990781837459854,
+            "recovery_date": "2026-08-14",
+            "recovery_sessions": 11,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 1.0,
+            "max_drawdown": -0.04937760296161764,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-08-20"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.8924283852799464,
+        "average_turnover": 0.002048355547508462,
+        "cagr": 0.4008984032401155,
+        "cumulative_return": 1.0510940684074281,
+        "daily_cvar_95": 0.016792196037012447,
+        "ending_value": 205109.40684074283,
+        "max_drawdown": -0.11184915244566696,
+        "name": "Equal-weight feasible",
+        "other_exposure": 0.8937330929784731,
+        "seed": null,
+        "sharpe": 2.9775706077854545,
+        "sortino": 4.511810323680473,
+        "stress_exposure": 0.8873637472138473,
+        "volatility": 0.1153179686513427,
+        "windows": [
+          {
+            "average_exposure": 0.8915945440753289,
+            "max_drawdown": -0.012378377357153747,
+            "recovery_date": "2024-08-09",
+            "recovery_sessions": 2,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.878224229809056,
+            "max_drawdown": -0.017290959160662478,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.8793959250971329,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.8839086795281821,
+            "max_drawdown": -0.05805949134344335,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.8837734496693024,
+            "max_drawdown": -0.05880273372416134,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.8917068818301004,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.8846381263304104,
+            "max_drawdown": -0.002772496883049924,
+            "recovery_date": "2026-04-24",
+            "recovery_sessions": 2,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.8813362515322911,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.8823416409391622,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.8832886582154384,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.8845254510626471,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.8772066062698473,
+            "max_drawdown": -0.01787980991524618,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 3,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.8786438529311857,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.8796292263575161,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.8961818685551067,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.898082494114732,
+            "max_drawdown": -0.02961559737385422,
+            "recovery_date": "2026-08-13",
+            "recovery_sessions": 10,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.8962431908104589,
+            "max_drawdown": -0.03868985454312679,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-08-20"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.40951213946000026,
+        "average_turnover": 0.0010558233616675054,
+        "cagr": 0.13136591135929532,
+        "cumulative_return": 0.3008452345165442,
+        "daily_cvar_95": 0.007296727875197475,
+        "ending_value": 130084.52345165442,
+        "max_drawdown": -0.05379832576586052,
+        "name": "Development-fixed allocation",
+        "other_exposure": 0.4108149963553412,
+        "seed": null,
+        "sharpe": 2.4381903354957077,
+        "sortino": 3.637762733187508,
+        "stress_exposure": 0.4044546858753584,
+        "volatility": 0.05107526426137516,
+        "windows": [
+          {
+            "average_exposure": 0.4048613446055381,
+            "max_drawdown": -0.006093839536875367,
+            "recovery_date": "2024-08-08",
+            "recovery_sessions": 1,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.3926853837645671,
+            "max_drawdown": -0.006188794021174893,
+            "recovery_date": "2025-03-14",
+            "recovery_sessions": 1,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.3958228450365405,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.4035308153966572,
+            "max_drawdown": -0.02964736043783378,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.3967430085278163,
+            "max_drawdown": -0.026203315568786745,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.4118605639829326,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.40178642490768857,
+            "max_drawdown": -0.0010716216623177788,
+            "recovery_date": "2026-04-30",
+            "recovery_sessions": 3,
+            "trough_date": "2026-04-27"
+          },
+          {
+            "average_exposure": 0.39882073361399184,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.4013124097727816,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.4027389674949363,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.4036089205329093,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.40903194425043404,
+            "max_drawdown": -0.0029892488962720565,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 1,
+            "trough_date": "2026-06-03"
+          },
+          {
+            "average_exposure": 0.4105902578572803,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.41149952048863636,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.4119601053813221,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.4169137575399875,
+            "max_drawdown": -0.009066135092938188,
+            "recovery_date": "2026-08-12",
+            "recovery_sessions": 9,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.40771362316275994,
+            "max_drawdown": -0.013155313132706459,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.9981378026070762,
+        "average_turnover": 0.0018578071559016032,
+        "cagr": 0.3954559548750878,
+        "cumulative_return": 1.0341510013333308,
+        "daily_cvar_95": 0.020600418627553612,
+        "ending_value": 203415.10013333306,
+        "max_drawdown": -0.12262237180876656,
+        "name": "XFN buy and hold",
+        "other_exposure": 0.9976580796252926,
+        "seed": null,
+        "sharpe": 2.506682106539367,
+        "sortino": 3.68521978493952,
+        "stress_exposure": 0.9999999999999999,
+        "volatility": 0.13649821965125294,
+        "windows": [
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.021065409230338172,
+            "recovery_date": "2024-08-13",
+            "recovery_sessions": 4,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.9999999999999998,
+            "max_drawdown": -0.021343005407761684,
+            "recovery_date": "2025-03-17",
+            "recovery_sessions": 2,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.06764695617780159,
+            "recovery_date": "2025-04-23",
+            "recovery_sessions": 10,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.05714292179121461,
+            "recovery_date": "2026-04-08",
+            "recovery_sessions": 12,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.0033581800868617284,
+            "recovery_date": "2026-04-30",
+            "recovery_sessions": 6,
+            "trough_date": "2026-04-22"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.017101783349552924,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 3,
+            "trough_date": "2026-06-01"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.9999999999999998,
+            "max_drawdown": -0.03015020015599812,
+            "recovery_date": "2026-08-13",
+            "recovery_sessions": 10,
+            "trough_date": "2026-07-29"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.04205803651750273,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-08-20"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.9981378026070762,
+        "average_turnover": 0.0018578071559016032,
+        "cagr": 0.29403486441455984,
+        "cumulative_return": 0.7320145942689391,
+        "daily_cvar_95": 0.018924628676503085,
+        "ending_value": 173201.4594268939,
+        "max_drawdown": -0.12357224460491012,
+        "name": "XIU buy and hold",
+        "other_exposure": 0.9976580796252926,
+        "seed": null,
+        "sharpe": 2.0547314670943284,
+        "sortino": 3.0095336537925275,
+        "stress_exposure": 0.9999999999999999,
+        "volatility": 0.12935766066743826,
+        "windows": [
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.013037052676026617,
+            "recovery_date": "2024-08-08",
+            "recovery_sessions": 1,
+            "trough_date": "2024-08-07"
+          },
+          {
+            "average_exposure": 0.9999999999999998,
+            "max_drawdown": -0.012129211033939047,
+            "recovery_date": "2025-03-14",
+            "recovery_sessions": 1,
+            "trough_date": "2025-03-13"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.07295329648890359,
+            "recovery_date": "2025-04-22",
+            "recovery_sessions": 9,
+            "trough_date": "2025-04-08"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.06454874413399092,
+            "recovery_date": "2026-04-10",
+            "recovery_sessions": 14,
+            "trough_date": "2026-03-20"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.0037999584071111148,
+            "recovery_date": "2026-04-30",
+            "recovery_sessions": 3,
+            "trough_date": "2026-04-27"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.002814715334559348,
+            "recovery_date": "2026-05-06",
+            "recovery_sessions": 1,
+            "trough_date": "2026-05-05"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.008714166602556084,
+            "recovery_date": "2026-06-04",
+            "recovery_sessions": 1,
+            "trough_date": "2026-06-03"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.9999999999999998,
+            "max_drawdown": -0.015120431512878563,
+            "recovery_date": "2026-08-05",
+            "recovery_sessions": 2,
+            "trough_date": "2026-07-31"
+          },
+          {
+            "average_exposure": 0.9999999999999999,
+            "max_drawdown": -0.027154736666598955,
+            "recovery_date": null,
+            "recovery_sessions": null,
+            "trough_date": "2026-09-01"
+          }
+        ]
+      },
+      {
+        "average_exposure": 0.0,
+        "average_turnover": 0.0,
+        "cagr": 0.0,
+        "cumulative_return": 0.0,
+        "daily_cvar_95": -0.0,
+        "ending_value": 100000.0,
+        "max_drawdown": 0.0,
+        "name": "Cash",
+        "other_exposure": 0.0,
+        "seed": null,
+        "sharpe": null,
+        "sortino": null,
+        "stress_exposure": 0.0,
+        "volatility": 0.0,
+        "windows": [
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2024-08-02",
+            "recovery_sessions": 0,
+            "trough_date": "2024-08-02"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-10",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-10"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-03-18",
+            "recovery_sessions": 0,
+            "trough_date": "2025-03-18"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2025-04-03",
+            "recovery_sessions": 0,
+            "trough_date": "2025-04-03"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-03-03",
+            "recovery_sessions": 0,
+            "trough_date": "2026-03-03"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-16",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-16"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-21",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-21"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-04-29",
+            "recovery_sessions": 0,
+            "trough_date": "2026-04-29"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-04",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-04"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-13",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-13"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-15",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-15"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-05-27",
+            "recovery_sessions": 0,
+            "trough_date": "2026-05-27"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-05",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-05"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-06-10",
+            "recovery_sessions": 0,
+            "trough_date": "2026-06-10"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-08",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-08"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-07-17",
+            "recovery_sessions": 0,
+            "trough_date": "2026-07-17"
+          },
+          {
+            "average_exposure": 0.0,
+            "max_drawdown": 0.0,
+            "recovery_date": "2026-08-18",
+            "recovery_sessions": 0,
+            "trough_date": "2026-08-18"
+          }
+        ]
+      }
+    ],
+    "selected_seed": 83,
+    "start": "2024-06-28",
+    "stress_sessions": 110,
+    "windows": [
+      {
+        "end": "2024-08-13",
+        "end_index": 29,
+        "last_signal": "2024-08-12",
+        "sessions": 6,
+        "start": "2024-08-02",
+        "start_index": 23
+      },
+      {
+        "end": "2025-03-17",
+        "end_index": 174,
+        "last_signal": "2025-03-14",
+        "sessions": 5,
+        "start": "2025-03-10",
+        "start_index": 169
+      },
+      {
+        "end": "2025-03-19",
+        "end_index": 176,
+        "last_signal": "2025-03-18",
+        "sessions": 1,
+        "start": "2025-03-18",
+        "start_index": 175
+      },
+      {
+        "end": "2025-05-08",
+        "end_index": 211,
+        "last_signal": "2025-05-07",
+        "sessions": 24,
+        "start": "2025-04-03",
+        "start_index": 187
+      },
+      {
+        "end": "2026-04-09",
+        "end_index": 436,
+        "last_signal": "2026-04-08",
+        "sessions": 26,
+        "start": "2026-03-03",
+        "start_index": 410
+      },
+      {
+        "end": "2026-04-17",
+        "end_index": 442,
+        "last_signal": "2026-04-16",
+        "sessions": 1,
+        "start": "2026-04-16",
+        "start_index": 441
+      },
+      {
+        "end": "2026-04-27",
+        "end_index": 448,
+        "last_signal": "2026-04-24",
+        "sessions": 4,
+        "start": "2026-04-21",
+        "start_index": 444
+      },
+      {
+        "end": "2026-04-30",
+        "end_index": 451,
+        "last_signal": "2026-04-29",
+        "sessions": 1,
+        "start": "2026-04-29",
+        "start_index": 450
+      },
+      {
+        "end": "2026-05-05",
+        "end_index": 454,
+        "last_signal": "2026-05-04",
+        "sessions": 1,
+        "start": "2026-05-04",
+        "start_index": 453
+      },
+      {
+        "end": "2026-05-14",
+        "end_index": 461,
+        "last_signal": "2026-05-13",
+        "sessions": 1,
+        "start": "2026-05-13",
+        "start_index": 460
+      },
+      {
+        "end": "2026-05-19",
+        "end_index": 463,
+        "last_signal": "2026-05-15",
+        "sessions": 1,
+        "start": "2026-05-15",
+        "start_index": 462
+      },
+      {
+        "end": "2026-06-04",
+        "end_index": 475,
+        "last_signal": "2026-06-03",
+        "sessions": 6,
+        "start": "2026-05-27",
+        "start_index": 469
+      },
+      {
+        "end": "2026-06-08",
+        "end_index": 477,
+        "last_signal": "2026-06-05",
+        "sessions": 1,
+        "start": "2026-06-05",
+        "start_index": 476
+      },
+      {
+        "end": "2026-06-11",
+        "end_index": 480,
+        "last_signal": "2026-06-10",
+        "sessions": 1,
+        "start": "2026-06-10",
+        "start_index": 479
+      },
+      {
+        "end": "2026-07-09",
+        "end_index": 497,
+        "last_signal": "2026-07-08",
+        "sessions": 1,
+        "start": "2026-07-08",
+        "start_index": 496
+      },
+      {
+        "end": "2026-08-12",
+        "end_index": 520,
+        "last_signal": "2026-08-11",
+        "sessions": 17,
+        "start": "2026-07-17",
+        "start_index": 503
+      },
+      {
+        "end": "2026-09-04",
+        "end_index": 537,
+        "last_signal": "2026-09-03",
+        "sessions": 13,
+        "start": "2026-08-18",
+        "start_index": 524
+      }
+    ]
   },
   "review": {
     "economic_exposure": "Not assessable \u2014 verified ETF look-through unavailable",

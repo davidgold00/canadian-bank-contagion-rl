@@ -1,38 +1,99 @@
 # Northern Signal
 
-How does stress spread across Canadian bank stocks, and how would a governed CVaR portfolio and an experimental PPO agent have responded? Northern Signal uses historical backtests and simulated paper portfolios. Educational research, not investment advice.
+Northern Signal measures stress across Canada's Big Six bank stocks and tests how much downside protection two simulated portfolios bought.
 
-[Published site](https://canadian-bank-contagion-rl.vercel.app) · [Methodology](reports/methodology.md) · [Model card](reports/model_card.md) · [Owner operation](docs/owner-operation.md) · [Interview walkthrough](docs/interview-prep.md)
+## Research question
 
-The guided experience is **Overview → Risk → Decision → Performance → review brief**. Scenarios and Models are separate supporting research. Each case freezes its evidence, source status, portfolio identity and historical evaluation. It can conclude “held for review” even when the optimizer meets its own constraints.
+When bank stocks fall together, how much does a portfolio that limits tail losses give up in return? A governed CVaR allocator faces an experimental reinforcement learning agent (PPO), a bank-only portfolio and Canadian equity ETFs on the same dates.
 
-## Reproduce the saved site
+## Key findings
 
-Static rendering uses Python 3.11's standard library only:
+<!-- results:start -->
+Historical backtest from 2024-06-28 to 2026-09-04. Each simulated paper portfolio started with CAD 100,000.
 
-```sh
-python3 scripts/render_release.py
-python3 scripts/serve_site.py --port 8000
+- CVaR returned 59.9% versus 93.4% for the selected PPO agent. Their deepest peak-to-trough losses were 11.1% and 11.8%, respectively.
+- PPO returns ranged from 93.4% to 100.2% across seeds 17, 42, 83. Validation selected seed 83 before the test. The equal-weight Big Six returned 135.9%.
+- CVaR held 80.1% in risky assets during 17 high-stress windows, versus 83.0% in the remaining intervals.
+- In the longest stress window (2026-03-03 to 2026-04-09), CVaR lost up to 5.4% from a local peak and regained its local peak 12 trading sessions after the trough.
+- For stress five observations ahead, the random forest scored 0.342 on final-test average precision. Carrying forward the current score scored 0.471.
+
+<details>
+<summary>Full historical results and metric definitions</summary>
+
+| Simulated portfolio | Return | CAGR | Ann. vol. | Sharpe | Sortino | Max drawdown | Daily ES 95% | Avg. invested | Daily turnover |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| CVaR portfolio | 59.88% | 24.64% | 10.76% | 2.10 | 3.04 | -11.08% | 1.63% | 82.37% | 1.20% |
+| PPO agent (seed 17) | 96.10% | 37.17% | 11.41% | 2.82 | 4.26 | -11.75% | 1.67% | 87.63% | 9.82% |
+| PPO agent (seed 42) | 100.18% | 38.50% | 11.47% | 2.89 | 4.34 | -11.46% | 1.68% | 87.53% | 8.16% |
+| PPO agent (seed 83) (selected) | 93.43% | 36.29% | 11.34% | 2.78 | 4.19 | -11.81% | 1.65% | 86.29% | 8.67% |
+| Equal-weight Big Six | 135.88% | 49.59% | 13.37% | 3.08 | 4.69 | -12.68% | 1.95% | 99.52% | 0.24% |
+| Equal-weight feasible | 105.11% | 40.09% | 11.53% | 2.98 | 4.51 | -11.18% | 1.68% | 89.24% | 0.20% |
+| Development-fixed allocation | 30.08% | 13.14% | 5.11% | 2.44 | 3.64 | -5.38% | 0.73% | 40.95% | 0.11% |
+| XFN buy and hold | 103.42% | 39.55% | 13.65% | 2.51 | 3.69 | -12.26% | 2.06% | 99.81% | 0.19% |
+| XIU buy and hold | 73.20% | 29.40% | 12.94% | 2.05 | 3.01 | -12.36% | 1.89% | 99.81% | 0.19% |
+| Cash | 0.00% | 0.00% | 0.00% | N/A | N/A | 0.00% | 0.00% | 0.00% | 0.00% |
+
+Average invested is the non-cash weight held over each close-to-close interval. Turnover counts absolute purchases and sales. Daily expected shortfall (ES) is the mean loss in the worst 5% of daily returns, including ties. Sharpe and Sortino use zero as the reference return. Sortino uses root-mean-square downside deviation across all observations. The frozen daily risk and turnover statistics include the initial cash-only observation. CAGR uses the number of elapsed trading intervals and 252 trading days per year.
+
+</details>
+<!-- results:end -->
+
+The full-precision [results artifact](artifacts/evaluations/verified-v2.1/results.json) includes every stress window. Each figure above is generated from the matched historical evaluation.
+
+## From data to a decision
+
+```mermaid
+flowchart LR
+    A[Adjusted prices and lagged macro data] --> B[Market and macro features]
+    B --> C[Contagion risk score and bank network]
+    C --> D[CVaR limits and model proposal]
+    C --> S[Hypothetical shock scenarios]
+    B --> P[Experimental PPO policy]
+    B --> F[Stress classifier vs persistence]
+    D --> E[Next-close paper ledger]
+    P --> E
+    E --> R[Matched historical evaluation]
+    R --> W[Static research site]
+    D --> W
+    S --> W
+    F --> W
 ```
 
-Open http://127.0.0.1:8000. The server is read-only. A visitor's **Check for updated data** button compares the displayed case with a published JSON manifest; it cannot acquire data or train a model.
+[Open the live research site](https://canadian-bank-contagion-rl.vercel.app). Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the resulting historical trade-offs.
 
-## Research pipeline
+## Run locally
 
-Use a clean Python 3.11 environment and `requirements-research.txt`. Follow [owner operation](docs/owner-operation.md) for explicit data rebuild, model training, frozen evaluation and publication commands. Verified data and model artifacts are versioned under `artifacts/intake` and `artifacts/evaluations`. `configs/research-case.json` selects the active case input and evaluation. No training is an implicit side effect of export or refresh.
+With Python 3.11, Node and Make installed, run these commands from the repository root.
 
 ```sh
-python scripts/rebuild_research.py
-python -m pytest -q
-node --test tests/web.test.mjs
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-research.txt
+make all
 ```
 
-Fresh downloads require the explicit `--download` option. Provider failures never substitute synthetic data. Historical revisions stop for a new research evaluation rather than silently rewriting old comparisons. Local publication builds an immutable complete release and atomically changes a pointer. The owner workflow previews, verifies and promotes the complete static bundle to the existing Vercel project.
+Open the generated site with `make serve` at http://127.0.0.1:8000. For a quick read-only rendering of the saved case, `python3 scripts/render_release.py` uses only the standard library. `make sample` runs the model pipeline on the included synthetic data. `make reproduce` rebuilds features, trains the models and evaluates them in a separate research directory. [Owner operation](docs/owner-operation.md)
 
-## Evidence boundaries
+## Repository map
 
-The composite is an index, not a crisis probability. Return correlations are co-movement, not identified causal contagion. ETFs lack verified issuer look-through. Macro observation dates are not a complete release-time/vintage archive. The unchanged PPO reward includes allocation-independent market terms. Scenarios are hypothetical intensity propagation, not portfolio loss forecasts. Historical simulation omits real liquidity/slippage, taxes and positive cash interest.
+| Path | Role |
+| --- | --- |
+| `src/data`, `src/features` | Market and macro inputs, alignment, rolling indicators and contagion risk score |
+| `src/graph`, `src/portfolio`, `src/rl` | Bank network, constrained CVaR allocator and experimental PPO agent |
+| `src/research` | Verified intake, scenario propagation, next-close ledger, evaluation and publication |
+| `src/dashboard`, `scripts/render_release.py` | Static pages and the release renderer |
+| `artifacts/intake`, `artifacts/evaluations`, `artifacts/current` | Verified inputs, frozen models and ledgers, published case |
+| `archive` | Earlier interface and evaluation, with a map to the original snapshot |
 
-## Legacy material
+## Method
 
-The previous September 4 case evidence and model hashes are retained in `artifacts/legacy`. Superseded reports are under `docs/legacy`. Vercel serves the active release from `build/current`. [Archive map](archive/README.md)
+The model-derived contagion risk score combines historical ranks for bank volatility, bank correlation, financial-sector drawdown, global volatility and yield-curve inversion. Higher stress regimes tighten CVaR allocation limits. A scenario starts with an assumed shock and distributes it over the bank correlation network. Scenario outputs do not enter portfolio weights.
+
+Both simulated paper portfolios start in cash. Orders use information available at the decision close and fill at the next close, with costs on traded notional. The PPO checkpoint is selected on validation reward. The held-out classifier predicts a future elevated score. Carrying the current score forward is its baseline. [Methodology](reports/methodology.md) · [Model card](reports/model_card.md)
+
+## Limitations
+
+The test covers one historical period. The bank network measures price co-movement and cannot identify actual counterparty losses. Historical macro release vintages and bank exposures inside ETFs are incomplete. The ledger omits taxes, slippage and interest on cash. The PPO reward includes terms tied to market conditions irrespective of portfolio weights. Educational research, not investment advice. [Limitations](reports/limitations.md)
+
+## Tech stack
+
+Python, pandas, NumPy, SciPy, scikit-learn, NetworkX, PyTorch, Gymnasium and Stable Baselines3. The publication uses static HTML, CSS and JavaScript on Vercel. Pytest and Node exercise the research and publication contracts.

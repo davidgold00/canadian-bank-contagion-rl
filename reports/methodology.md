@@ -1,4 +1,4 @@
-# Northern Signal — research-review methodology v2
+# Northern Signal research methodology
 
 Northern Signal is a research workbench for examining Canadian bank market stress, reviewing a model-generated allocation, and deciding whether the evidence supports that proposal. It neither predicts bank failures nor places real trades. The case manifest connects every page to the same inputs, proposal, model artifacts and frozen evaluation.
 
@@ -55,3 +55,11 @@ Scenario recurrence: s[k+1] = clip(0.70s[k] + 0.45 Aᵀs[k], 0, 100), five abstr
 ## Reproduction and scope
 
 Download case.json, source manifests and frozen model/evaluation artifacts. Use the source revision plus source-tree hash and explicit environment requirements. Legacy documents are under docs/legacy. Owner operations, evidence changes and known limitations are documented separately. No human comprehension study has been claimed.
+
+## Matched results and historical stress windows
+
+The canonical results file sits beside the verified portfolio evaluation. It adds a six-bank equal-weight target assessed daily under the same delay, costs and threshold as the other daily-target references. This is distinct from the feasible equal-weight portfolio, which includes ETFs and cash. Every trained PPO seed appears in the table. The validation-selected seed remains the primary comparator.
+
+The generated Sortino uses zero as the target and root-mean-square downside deviation over all observations. The separately labelled legacy ratio uses only the dispersion of negative observations. Daily statistics retain the frozen ledger's cash-only first row. Mean invested exposure weights each elapsed interval once, using the preceding close's non-cash holdings.
+
+A stress window consists of consecutive decision closes in the existing High or Severe regime. Its dates run from the first signal through the following return interval of the last signal. Local drawdown uses the portfolio peak since the start of the window. Recovery is the first subsequent trading close at or above the local peak preceding the deepest trough. A window can end before recovery. Unrecovered losses are censored at the end of the evaluation. These are retrospective comparisons of actual simulated holdings, not estimates of the isolated effect of the score.

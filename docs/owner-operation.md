@@ -39,3 +39,10 @@ node --test tests/web.test.mjs
 ```
 
 No paid compute is needed. No retraining or hyperparameter search occurs as a publication side effect.
+
+## Working entry points
+
+- `make all` regenerates the results and README from frozen inputs, prepares the matching case, exercises the active test suites and renders the site. It works offline after dependencies are installed.
+- `make sample` uses only `data/sample` prices and macro observations. It runs the existing CVaR allocator and the validation-selected PPO checkpoint on synthetic returns, then writes a labelled page, ledgers, score, network and scenario to `build/sample`. It never publishes a case.
+- `make reproduce` starts with the recorded market and macro intake, regenerates features, refits the classifier, trains every declared PPO seed, evaluates the matched strategies and renders a separate local site under `build/reproductions`. Each invocation has its own directory. Floating-point libraries and hardware can affect independently trained policies. The saved comparison remains the recruiting baseline.
+- `make test` runs all active Python and Node tests and checks README result parity. The retired Streamlit suite and checked-in-HTML contract are in the pre-cleanup archive.

@@ -40,3 +40,17 @@ Removed both copies of the old seven-page export, the superseded Streamlit inter
 Updated the Vercel ignore rules so the release renderer, case, configuration and downloadable reports reach a standard Git build. Route, table and keyboard-accessibility contract tests now render into fresh temporary directories and inspect the deployed root and pinned views.
 
 The automatic approval review declined the initial deletion-only checkpoint because of the volume of retired material. The revised archive retains every retired file locally at its original relative path under archive/pre-cleanup. Every archived file was checked byte-for-byte against the merge commit. Duplicate legacy public HTML and identical evaluation artifacts use relative links. The active paths and tests continue to exercise the new release.
+
+### Historical evidence
+
+Derived the canonical results JSON from the verified-v2.1 ledgers, frozen classifier and matching input hashes. The supplementary equal-weight Big Six portfolio uses the existing next-close simulator and the existing costs and trade thresholds. It holds six banks only and is labelled separately from the frozen feasible equal-weight portfolio. The original simulations, selected seed and score equations are unchanged.
+
+Use the existing High or Severe regime at each decision close to classify the following return interval. Report every consecutive window. Average exposure is the non-cash weight actually carried into that interval. Measure drawdown against a peak within the window and recovery in trading sessions from its trough, looking only through the end of the test. The featured window is the longest, selected without looking at portfolio losses. Report the standard downside-deviation Sortino separately from the archived negative-only dispersion variant.
+
+### Reproduction and reader checks
+
+- The three-command local path regenerates the shared findings and table, rebuilds the case, runs all active tests and invokes the exact Vercel build. The synthetic demonstration reads only data/sample and writes to build/sample.
+- Ran a complete independent reproduction under build/reproductions: regenerated all input hashes, refit the classifier, trained seeds 17, 42 and 83 for 100,352 steps each and rebuilt every portfolio. All canonical result rows, including the stress windows, matched exactly on this Python 3.11 installation. The frozen historical ledgers and checkpoint selection did not change.
+- The README and Performance now show the same full metric table and all PPO seeds. Reports explain the bank-only control, exposure timing, standard Sortino, local drawdowns and right-censored recovery. The glossary and page takeaways describe what was measured and why the proposal was held.
+- The headless Chrome harness exercised Overview, Risk, Decision, Performance, Models, Scenarios, Research and the review brief at 320, 390, 768 and 1280 pixels, the skip link and mobile menu by keyboard, every scenario preset and slider endpoints, the update check and all twelve legacy redirects. No viewport overflow or browser exceptions were observed.
+- Production access check: the existing Vercel CLI token was rejected. GitHub returned no Vercel repository secrets and no accessible research-production environment secrets. The public production manifest can be read. A Git push does not itself establish deployment.

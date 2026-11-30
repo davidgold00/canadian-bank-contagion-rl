@@ -45,7 +45,7 @@ def rebuild(download=False,config='configs/research-case.json'):
             else:stage('Verify pinned inputs and frozen evaluations')
             from src.research.case import build_case
             stage('Prepare the current paper path and proposal; reuse frozen evaluation')
-            case=build_case(dataset,cfg['evaluation'],job/'prepared')
+            case=build_case(dataset,cfg['evaluation'],job/'prepared',cfg['current_case'])
             from src.dashboard.case_site import render_case
             stage('Render and validate every route in an immutable release')
             render_case(job/'prepared/case.json')

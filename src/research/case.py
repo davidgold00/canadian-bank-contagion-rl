@@ -8,7 +8,7 @@ from .provenance import ASSETS,TRADABLES,digest,object_id,write_json,utcnow
 from .execution import simulate,CloseLedger,constrained_ppo
 from src.portfolio.cvar_optimizer import optimize_cvar_portfolio
 from src.portfolio.portfolio_constraints import PortfolioConstraints,constraint_diagnostics
-from src.portfolio.regime_detection import regime_constraints
+from src.portfolio.regime_detection import regime_constraints, regime_label
 from src.portfolio.allocation_policy import bank_node_stress
 BANKS=TRADABLES[:6]
 PRESETS={'Housing crisis':[35,35,30,30,45,32],'Oil crash':[20,18,26,25,22,18],'Liquidity squeeze':[40,38,36,36,38,34],'Yield-curve inversion':[24,24,22,22,28,20],'Global risk-off':[32,32,30,31,33,29]}
@@ -34,6 +34,14 @@ def score_evidence(features):
     for r in available: r['weight']=1/len(available); r['contribution']=r['percentile']/len(available)
     count=pd.DataFrame(rank_columns).notna().sum(axis=1)
     return sorted(available,key=lambda r:-r['contribution']),count
+
+def scenario_network(prices: pd.DataFrame) -> np.ndarray:
+    """Normalize positive trailing bank-return correlations into outgoing shock weights."""
+    adjacency = prices[BANKS].pct_change(fill_method=None).tail(126).corr().fillna(0).clip(lower=0).to_numpy()
+    np.fill_diagonal(adjacency, 0)
+    outgoing = adjacency.sum(axis=1, keepdims=True)
+    return np.divide(adjacency, outgoing, out=np.zeros_like(adjacency), where=outgoing != 0)
+
 
 def scenario_paths(matrix,initial,severity=1.,spillover=.45):
     s=np.clip(np.asarray(initial,float)*severity,0,100); out=[s.tolist()]
@@ -127,7 +135,7 @@ def freeze_portfolio_evaluation(dataset,evaluation_dir):
     write_json(path,result,immutable=True)
     return result
 
-def build_case(dataset,evaluation_dir,output):
+def build_case(dataset,evaluation_dir,output,previous_case=None):
     dataset,evaluation_dir,output=map(Path,[dataset,evaluation_dir,output])
     provenance=json.loads((dataset/'provenance.json').read_text())
     for name in ['prices','features','macro']:
@@ -158,11 +166,15 @@ def build_case(dataset,evaluation_dir,output):
         sensitivities.append({'risk_aversion':risk,**summarize_solution(result,prices)})
     components,coverage=score_evidence(features); score=float(features.contagion_risk_score.iloc[-1]); guidance=editorial(score)
     corr=prices[BANKS].pct_change(fill_method=None).tail(63).corr()
-    adj=prices[BANKS].pct_change(fill_method=None).tail(126).corr().fillna(0).clip(lower=0).to_numpy(); np.fill_diagonal(adj,0); denom=adj.sum(axis=1,keepdims=True); adj=np.divide(adj,denom,out=np.zeros_like(adj),where=denom!=0)
+    adj = scenario_network(prices)
     scenarios={'banks':BANKS,'matrix':adj.tolist(),'presets':PRESETS,'default':'Liquidity squeeze','steps':5,'persistence':.70,'spillover':.45}
     scenarios['default_path']=scenario_paths(adj,PRESETS['Liquidity squeeze'])
     evaluation=json.loads((evaluation_dir/'portfolio-evaluation.json').read_text())
     if evaluation['protocol']!=protocol: raise ValueError('Portfolio/classifier protocol mismatch')
+    results_path = evaluation_dir / 'results.json'
+    results = json.loads(results_path.read_text())
+    if results['evaluation_id'] != evaluation['id'] or results['input_hashes'] != evaluation['input_hashes']:
+        raise ValueError('Historical results do not match the frozen comparison')
     benchmarks=evaluation['benchmarks']; ppo_manifest=evaluation['ppo']
     if ppo_manifest: validate_ppo(evaluation_dir,ppo_manifest,protocol)
     legacy=json.loads(Path('artifacts/legacy/2026-09-04/run-evidence.json').read_text())
@@ -172,7 +184,7 @@ def build_case(dataset,evaluation_dir,output):
     review=review_status(provenance['status']=='downloaded_verified',proposal['diagnostics'].get('status')=='optimal',all(r['Status']=='Pass' for r in proposal['constraint_checks']),proposal['weights'][-1],guidance)
     source_hash=object_id({str(p):digest(p) for folder in ['src','scripts','configs','reports','docs','.github'] for p in sorted(Path(folder).rglob('*')) if p.is_file() and p.suffix in ['.py','.js','.css','.yaml','.yml','.md']})
     revision=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
-    snapshot_id='case-'+object_id({'source':source_hash,'revision':revision,'input':provenance['hashes'],'proposal':proposal['id'],'classifier':classifier['id'] if classifier else None,'ppo':ppo_manifest['id'] if ppo_manifest else None,'method':'research-review-v2'})
+    snapshot_id='case-'+object_id({'source':source_hash,'results':object_id(results),'input':provenance['hashes'],'proposal':proposal['id'],'classifier':classifier['id'] if classifier else None,'ppo':ppo_manifest['id'] if ppo_manifest else None,'method':'research-review-v2'})
     manifest={'schema_version':1,'snapshot_id':snapshot_id,'generated_at':utcnow(),'feature_date':end,'source_status':provenance['status'],
               'case_url':f'/snapshots/{snapshot_id}/','source_revision':revision,
               'source_tree_hash':source_hash,
@@ -185,7 +197,7 @@ def build_case(dataset,evaluation_dir,output):
         state=ledger.advance(last_returns,target)
         terms={'return':state['daily_return'],'dispersion':-.20*np.std(last_returns)*np.sqrt(252),'drawdown':-.30*abs(state['drawdown']),'turnover':-.02*state['turnover'],'contagion':-.15*score/100,'stress':-.10*score/100,'excess':.25*(state['daily_return']-last_returns[6])}
         reward_rows.append({'action':label,'terms':terms,'total':float(sum(terms.values()))})
-    case={'reward_diagnostic':{'date':end,'rows':reward_rows,'scope':'Same prior holdings, peak and next-close market returns; only queued target differs. This is a diagnostic, not a model action.'},'manifest':manifest,'provenance':provenance,'score':score,'score_percentile':float(features.contagion_risk_score.rank(pct=True).iloc[-1]*100),'components':components,'component_coverage':{'current':int(coverage.iloc[-1]),'incomplete_history_rows':int((coverage<5).sum())},
+    case={'results':results,'reward_diagnostic':{'date':end,'rows':reward_rows,'scope':'Same prior holdings, peak and next-close market returns; only queued target differs. This is a diagnostic, not a model action.'},'manifest':manifest,'provenance':provenance,'score':score,'regime':regime_label(score),'score_percentile':float(features.contagion_risk_score.rank(pct=True).iloc[-1]*100),'components':components,'component_coverage':{'current':int(coverage.iloc[-1]),'incomplete_history_rows':int((coverage<5).sum())},
           'history':[{'date':str(d.date()),'score':float(v),'components':int(coverage.loc[d])} for d,v in features.contagion_risk_score.tail(252).items()],
           'correlation':corr.to_dict(),'mean_correlation':mean_corr,'node_stress':node,'proposal':proposal,'allocation_rows':rows,'review':review,'guidance':guidance,
           'scenarios':scenarios,'classifier':classifier,'ppo':ppo_manifest,'benchmarks':benchmarks,'legacy':legacy,'alternative':summarize_solution(alt,prices),
@@ -193,8 +205,15 @@ def build_case(dataset,evaluation_dir,output):
           'last_scheduled_target':cvar['targets'][-1],'macro':{c:float(macro[c].dropna().iloc[-1]) for c in ['ca_2y','ca_10y','policy_rate']}}
     output.mkdir(parents=True,exist_ok=True)
     archive=output.parent/'cases'/snapshot_id/'case.json'
-    if archive.exists():
-        saved=json.loads(archive.read_text()); case['manifest']['generated_at']=saved['manifest']['generated_at']
+    # Rebuilding the exact same source and evidence in a fresh job must preserve
+    # the original preparation timestamp and revision of the immutable case.
+    for candidate in (archive, previous_case):
+        if candidate and Path(candidate).is_file():
+            saved = json.loads(Path(candidate).read_text())
+            if saved['manifest']['snapshot_id'] == snapshot_id:
+                for key in ('generated_at', 'source_revision'):
+                    case['manifest'][key] = saved['manifest'][key]
+                break
     write_json(archive,case,immutable=True); write_json(output/'case.json',case)
     print('Prepared',snapshot_id,review['status'],flush=True)
     return case

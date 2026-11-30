@@ -12,3 +12,5 @@ Use the [case-specific methodology](methodology.md) and [model card](model_card.
 - The final period, three seeds, simplified five-basis-point execution costs, zero cash interest, and omitted liquidity/tax effects limit generalization. Corrected and legacy periods cannot be interchanged.
 - Public users can check for published updates; only authenticated owners rebuild. External provider access and owner deployment configuration can prevent a refresh. The prior case remains available on failure.
 - Automated and implementer visual checks do not constitute independent human comprehension testing.
+
+Stress windows in the final period differ in length and can share recovery dates. Conditioning on the observed score describes portfolio behavior. It does not isolate the effect of any risk limit or establish protection in a future crisis. The bank-only reference carries materially different exposure from a mandate that can hold cash and ETFs.
