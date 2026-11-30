@@ -93,23 +93,27 @@ def prepare_dataset(market_path, macro_path, destination):
     quality = validate_panel(prices, TRADABLES + ['^VIX'], positive=True, minimum_rows=252)
     validate_panel(macro, ['policy_rate', 'ca_2y', 'ca_5y', 'ca_10y'], minimum_rows=252)
     # A complete close across the actual tradable universe is required.
+    last_market_observation = prices.dropna(how='all').index[-1]
     prices = prices.loc[prices[TRADABLES + ['^VIX']].notna().all(axis=1)].copy()
     if len(prices) < 252:
         raise ValueError('Insufficient complete market sessions.')
-    latest=prices.index[-1]
-    for column in TRADABLES+['^VIX']:
-        if (latest-prices[column].dropna().index[-1]).days>7:raise ValueError(f'Stale market series: {column}')
-    for column in ['policy_rate','ca_2y','ca_5y','ca_10y']:
-        if (latest-macro[column].dropna().index[-1]).days>7:raise ValueError(f'Stale macro series: {column}')
+    latest = prices.index[-1]
+    if (last_market_observation - latest).days > 7:
+        raise ValueError('Last complete market session is stale relative to the provider panel')
+    # The last aligned feature uses the preceding market close. Newer source
+    # observations cannot repair a stale series at that information cutoff.
+    eligible_macro = macro.loc[:prices.index[-2]]
+    macro_dates = {}
+    for column in ['policy_rate', 'ca_2y', 'ca_5y', 'ca_10y']:
+        observed = eligible_macro[column].last_valid_index()
+        if observed is None or (latest - observed).days > 7:
+            raise ValueError(f'Stale macro series at the feature cutoff: {column}')
+        macro_dates[column] = observed
     macro['slope_10y_2y'] = macro.ca_10y - macro.ca_2y
     macro['curvature'] = 2 * macro.ca_5y - macro.ca_2y - macro.ca_10y
     # No historical release-time archive exists: use an explicit conservative
     # one-market-session delay after observation date, rather than inventing one.
     aligned = make_macro_features(macro).reindex(prices.index, method='ffill').shift(1)
-    observed_date = pd.Series(macro.index, index=macro.index).reindex(prices.index, method='ffill').shift(1)
-    age = pd.Series(prices.index, index=prices.index).sub(observed_date).dt.days
-    if age.iloc[-1] > 7 or pd.isna(age.iloc[-1]):
-        raise ValueError('Macro observations are stale by more than seven calendar days.')
     mf = make_market_features(prices)
     features = mf.join(aligned, how='left')
     features['contagion_risk_score'] = make_contagion_risk_score(features)
@@ -118,7 +122,8 @@ def prepare_dataset(market_path, macro_path, destination):
     for name, frame in [('prices', prices), ('features', features), ('macro', macro)]:
         frame.to_csv(destination / f'{name}.csv', index_label='date')
     source = {'status': 'downloaded_verified', 'market': market_manifest, 'macro': macro_manifest,
-              'quality': quality, 'macro_age_days_latest': int(age.iloc[-1]),
+              'quality': quality, 'macro_age_days_latest': max((latest - d).days for d in macro_dates.values()),
+              'last_macro_dates_used': {key: str(d.date()) for key, d in macro_dates.items()},
               'macro_alignment': 'Forward aligned with one market-session delay; actual release timestamps unavailable.',
               'tradable_price_fill': 'None; incomplete sessions excluded.',
               'feature_date': str(features.index[-1].date()),

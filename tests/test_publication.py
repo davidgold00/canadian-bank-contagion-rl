@@ -79,3 +79,51 @@ def test_out_of_order_publication_is_rejected():
     may_publish(current,current)
     with pytest.raises(ValueError,match='older data'):may_publish({**current,'snapshot_id':'case-old','feature_date':'2026-09-03'},current)
     with pytest.raises(ValueError,match='older prepared'):may_publish({**current,'snapshot_id':'case-old','generated_at':'2026-09-07T09:00:00+00:00'},current)
+
+
+def test_restore_checks_archive_bytes_before_publishing(tmp_path, monkeypatch):
+    from scripts import restore_publication
+    from hashlib import sha256
+
+    first = "snapshots/case-first/case.json"
+    second = "snapshots/case-second/case.json"
+    payload = b"shared evidence"
+    catalogue = {"schema_version": 1, "files": {
+        first: sha256(payload).hexdigest(),
+        second: sha256(payload).hexdigest(),
+    }}
+    downloads = []
+
+    def fetch(path):
+        downloads.append(path)
+        if path == "publication-catalog.json":
+            return json.dumps(catalogue).encode()
+        return payload
+
+    monkeypatch.setattr(restore_publication, "fetch", fetch)
+    pointer = tmp_path / "current"
+    catalogue["files"][first] = "0" * 64
+    with pytest.raises(ValueError, match="hash mismatch"):
+        restore_publication.restore(pointer)
+    assert list(tmp_path.iterdir()) == []
+
+    catalogue["files"][first] = catalogue["files"][second]
+    downloads.clear()
+    restore_publication.restore(pointer)
+    assert (pointer / first).read_bytes() == (pointer / second).read_bytes() == payload
+    assert downloads == ["publication-catalog.json", first]
+
+
+def test_packaging_rejects_changed_evidence_and_preserves_prior_bundle(tmp_path):
+    from scripts.package_deployment import package
+
+    source = render_case("artifacts/current/case.json", tmp_path / "current")
+    destination = tmp_path / "deploy"
+    package(source, destination)
+    manifest = json.loads((destination / "snapshot-manifest.json").read_text())
+    results = Path(manifest["case_url"].strip("/")) / "results.json"
+    original = (destination / results).read_bytes()
+    (source / results).write_text("{}")
+    with pytest.raises(ValueError, match="Catalogue mismatch"):
+        package(source, destination)
+    assert (destination / results).read_bytes() == original

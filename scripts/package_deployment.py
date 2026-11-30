@@ -1,11 +1,53 @@
-"""Package exactly the validated static release; no server-side recomputation."""
-import json,shutil
+"""Package the validated release and all retained snapshots with the Vercel routing rules."""
+import argparse
+import json
+import shutil
+import sys
+import tempfile
 from pathlib import Path
-root=Path('build/current').resolve();dest=Path('build/deploy')
-if dest.exists():shutil.rmtree(dest)
-shutil.copytree(root,dest)
-config=json.loads(Path('vercel.json').read_text())
-for key in ['buildCommand','outputDirectory','installCommand']:config.pop(key,None)
-config['buildCommand']='';config['installCommand']='';config['framework']=None
-(dest/'vercel.json').write_text(json.dumps(config,indent=2)+'\n')
-print('Prepared build/deploy from',root.name)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.dashboard.case_site import validate_site
+from src.research.provenance import digest
+
+
+def package(source: Path, destination: Path) -> None:
+    """Check every catalogued hash before replacing a local deployment bundle."""
+    source = source.resolve()
+    validate_site(source)
+    manifest = json.loads((source / "snapshot-manifest.json").read_text())
+    catalog = json.loads((source / "publication-catalog.json").read_text())
+    if catalog["snapshot_id"] != manifest["snapshot_id"]:
+        raise ValueError("Release and catalogue identities differ")
+    for name, expected in catalog["files"].items():
+        if digest(source / name) != expected:
+            raise ValueError(f"Catalogue mismatch for {name}")
+    config = json.loads(Path("vercel.json").read_text())
+    config.pop("outputDirectory", None)
+    config.update(buildCommand="", installCommand="", framework=None)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
+        payload = Path(temporary) / "bundle"
+        shutil.copytree(source, payload)
+        (payload / "vercel.json").write_text(json.dumps(config, indent=2) + "\n")
+        previous = Path(temporary) / "previous"
+        if destination.exists():
+            # Replace only an existing deployment bundle created by this command.
+            if not (destination / "publication-catalog.json").is_file():
+                raise ValueError(f"Destination contains unrelated files: {destination}")
+            destination.rename(previous)
+        try:
+            payload.rename(destination)
+        except OSError:
+            if previous.exists():
+                previous.rename(destination)
+            raise
+    print(f"Prepared {destination} for {manifest['snapshot_id']}")
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--source", type=Path, default=Path("build/current"))
+    parser.add_argument("--output", type=Path, default=Path("build/deploy"))
+    args = parser.parse_args()
+    package(args.source, args.output)

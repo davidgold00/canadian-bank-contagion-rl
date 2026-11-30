@@ -94,3 +94,21 @@ def test_scenario_controls_and_uncapped_identity(preset,q):
 def test_zero_row_not_assumed_to_amplify():
     a=np.zeros((6,6));path=np.asarray(scenario_paths(a,PRESETS['Liquidity squeeze']))
     assert path[-1].mean()==pytest.approx(37*.7**5)
+
+
+@pytest.mark.parametrize("missing", ["bank", "macro"])
+def test_staleness_uses_observation_cutoff_before_dropping_or_filling(tmp_path, missing):
+    from src.research.provenance import prepare_dataset
+    prices, _ = fixture_frames()
+    prices["^VIX"] = 15.
+    macro = pd.DataFrame(2., index=prices.index, columns=["policy_rate", "ca_2y", "ca_5y", "ca_10y"])
+    if missing == "bank":
+        prices.loc[prices.index[-10:], TRADABLES[0]] = np.nan
+    else:
+        macro.loc[macro.index[-10:-1], "ca_2y"] = np.nan
+    for name, frame in [("market", prices), ("macro", macro)]:
+        path = tmp_path / (name + ".csv")
+        frame.to_csv(path)
+        write_json(str(path) + ".manifest.json", {"status": "downloaded_verified", "sha256": digest(path)})
+    with pytest.raises(ValueError, match="(?i)stale"):
+        prepare_dataset(tmp_path / "market.csv", tmp_path / "macro.csv", tmp_path / "result")

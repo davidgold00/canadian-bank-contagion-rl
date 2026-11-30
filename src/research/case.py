@@ -140,7 +140,7 @@ def build_case(dataset,evaluation_dir,output,previous_case=None):
     provenance=json.loads((dataset/'provenance.json').read_text())
     for name in ['prices','features','macro']:
         if digest(dataset/f'{name}.csv')!=provenance['hashes'][name]: raise ValueError('Dataset modified after provenance')
-    prices=pd.read_csv(dataset/'prices.csv',index_col=0,parse_dates=True); features=pd.read_csv(dataset/'features.csv',index_col=0,parse_dates=True); macro=pd.read_csv(dataset/'macro.csv',index_col=0,parse_dates=True)
+    prices=pd.read_csv(dataset/'prices.csv',index_col=0,parse_dates=True); features=pd.read_csv(dataset/'features.csv',index_col=0,parse_dates=True)
     classifier=json.loads((evaluation_dir/'classifier.json').read_text())
     protocol=classifier['protocol']
     start=protocol['test_start']; end=str(prices.index[-1].date())
@@ -202,7 +202,7 @@ def build_case(dataset,evaluation_dir,output,previous_case=None):
           'correlation':corr.to_dict(),'mean_correlation':mean_corr,'node_stress':node,'proposal':proposal,'allocation_rows':rows,'review':review,'guidance':guidance,
           'scenarios':scenarios,'classifier':classifier,'ppo':ppo_manifest,'benchmarks':benchmarks,'legacy':legacy,'alternative':summarize_solution(alt,prices),
           'diagnostics':diags,'sensitivities':sensitivities,'evaluation_directory':str(evaluation_dir),'evaluation_id':evaluation['id'],'evaluation_input_hashes':evaluation['input_hashes'],'static_weights':evaluation['static_weights'],'static_fixed_on':evaluation['static_fixed_on'],'paper_run':cvar,'actual_weights':current.tolist(),
-          'last_scheduled_target':cvar['targets'][-1],'macro':{c:float(macro[c].dropna().iloc[-1]) for c in ['ca_2y','ca_10y','policy_rate']}}
+          'last_scheduled_target':cvar['targets'][-1],'macro':{c:float(features[c].iloc[-1]) for c in ['ca_2y','ca_10y','policy_rate']}}
     output.mkdir(parents=True,exist_ok=True)
     archive=output.parent/'cases'/snapshot_id/'case.json'
     # Rebuilding the exact same source and evidence in a fresh job must preserve
