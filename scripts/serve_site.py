@@ -1,10 +1,24 @@
 """Read-only local preview of the atomically published static release."""
-import argparse,sys
+import argparse,json,sys
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 ROOT=Path(__file__).resolve().parents[1]
 class ReadOnlyHandler(SimpleHTTPRequestHandler):
+    redirects = {item['source']: item['destination']
+                 for item in json.loads((ROOT / 'vercel.json').read_text())['redirects']}
+
+    def send_head(self):
+        """Honor the publication redirects for both GET and HEAD."""
+        url = urlsplit(self.path)
+        destination = self.redirects.get(url.path.rstrip('/'))
+        if destination:
+            path, anchor, fragment = destination.partition('#')
+            self.send_response(308)
+            self.send_header('Location', path + ('?' + url.query if url.query else '') + anchor + fragment)
+            self.end_headers()
+            return None
+        return super().send_head()
     def do_GET(self):
         # Resolve once per request; an in-flight request retains its complete release.
         self.directory=str(self.server.release_pointer.resolve())

@@ -29,7 +29,7 @@ LEGACY_REDIRECTS = {
     "/stress-testing-lab": "/scenarios",
     "/rl-portfolio-agent": "/models#rl-strategy",
     "/cvar-optimization-lab": "/models#cvar-strategy",
-    "/rl-vs-cvar-comparison": "/models#comparison",
+    "/rl-vs-cvar-comparison": "/performance#strategy-performance",
     "/model-validation": "/models#validation",
     "/investment-decision-center": "/decision",
     "/performance-tracker": "/performance#strategy-performance",

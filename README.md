@@ -1,6 +1,6 @@
 # Northern Signal
 
-A research workbench for examining Canadian bank market stress, reviewing a model-generated allocation, and deciding whether the evidence supports that proposal.
+How does stress spread across Canadian bank stocks, and how would a governed CVaR portfolio and an experimental PPO agent have responded? Northern Signal uses historical backtests and simulated paper portfolios. Educational research, not investment advice.
 
 [Published site](https://canadian-bank-contagion-rl.vercel.app) · [Methodology](reports/methodology.md) · [Model card](reports/model_card.md) · [Owner operation](docs/owner-operation.md) · [Interview walkthrough](docs/interview-prep.md)
 

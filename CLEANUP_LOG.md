@@ -26,3 +26,9 @@ Market adjusted closes and Bank of Canada observations are hashed at intake. Com
 ## Remaining ideas
 
 Implement the branch integration, active route checks, canonical results, exposure and recovery diagnostics, reproducible entry points and recruiter walkthrough. Record validation with each pass.
+
+### Merge resolution
+
+The merge brought in simplified’s model package and scoped ignore rule. The four conflicts were in README, reporting, its disclosure module and its tests. The README uses simplified’s bank-stress question and names both portfolios while retaining main’s working reproduction commands. The reporting conflicts concerned two incompatible classifier signatures. The legacy reporting path keeps its legacy labels through an explicit import and the verified path retains its frozen-protocol interface. No classifier was refit.
+
+One of twelve redirect destinations had a missing anchor in the active site. The RL-vs-CVaR redirect now opens the actual comparison on Performance. The remaining eleven already resolved. The local preview now serves the same legacy redirects as Vercel.

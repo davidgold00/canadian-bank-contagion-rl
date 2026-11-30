@@ -33,7 +33,7 @@
     },
     {
       "source": "/rl-vs-cvar-comparison",
-      "destination": "/models#comparison",
+      "destination": "/performance#strategy-performance",
       "permanent": true
     },
     {
