@@ -54,8 +54,7 @@ jobs:
           fi
       - name: Required behavior tests
         run: |
-          python -m pytest tests/test_research_v2.py tests/test_publication.py
-          node --test tests/web.test.mjs
+          make test PYTHON=python
       - name: Prepare the validated static bundle
         run: python scripts/package_deployment.py
       - name: Preview complete artifact set

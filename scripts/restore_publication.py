@@ -4,12 +4,16 @@ import hashlib
 import json
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path, PurePosixPath
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
-BASE = json.loads(Path("configs/research-case.json").read_text())["production_url"].rstrip("/")
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from src.research.config import load_research_config
+
+BASE = load_research_config().production_url
 
 
 def fetch(path: str) -> bytes:

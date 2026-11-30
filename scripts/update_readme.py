@@ -6,12 +6,13 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.dashboard.results_view import markdown_results
+from src.research.config import load_research_config
 
 
 def update(check: bool = False) -> None:
     """Preserve all prose outside the generated section and detect stale findings in CI."""
-    config = json.loads(Path("configs/research-case.json").read_text())
-    results = json.loads((Path(config["evaluation"]) / "results.json").read_text())
+    config = load_research_config()
+    results = json.loads((config.evaluation / "results.json").read_text())
     path = Path("README.md")
     original = path.read_text()
     before, start, rest = original.partition("<!-- results:start -->")

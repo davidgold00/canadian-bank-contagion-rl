@@ -1,11 +1,13 @@
 """Static presentation of saved research artifacts. No downloads, fits or solves."""
 from html import escape as e
+from html.parser import HTMLParser
 import json
 import shutil
 from itertools import combinations
 from pathlib import Path
+from urllib.parse import unquote, urlsplit
 from .results_view import HEADERS, METRIC_NOTE, classifier_takeaway, display_name, findings, formatted_rows, period_text
-from src.research.provenance import digest, write_json
+from src.research.provenance import digest, verify_case_evidence, write_json
 PAGES=['overview','risk','scenarios','models','decision','performance','research']
 LABELS={'overview':'Overview','risk':'Risk','decision':'Decision','performance':'Performance','scenarios':'Scenarios','models':'Models','research':'Research'}
 COLORS=['#73d4da','#ffcb85','#9cafef','#db9dc0','#87c693','#c4bca7']
@@ -109,7 +111,7 @@ def overview(c):
     content+=f'<div class="actions"><a class="button secondary" href="{base}scenarios">Explore a hypothetical shock</a><a class="button secondary" href="{base}review">Open the review brief</a></div>'
     return shell(c,'overview','Canadian bank stress and the portfolio response',f"The {c['regime'].lower()} stress regime calls for a closer look at the CVaR proposal, which puts {c['proposal']['weights'][-1]:.1%} in cash against guidance of {c['guidance']['cash_text']}." ,content)
 
-def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]]) -> str:
+def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]], sessions: int) -> str:
     """Show the signed correlation matrix with labels and color as a secondary cue."""
     headers = ''.join(f'<th scope="col">{e(bank)}</th>' for bank in banks)
     rows = []
@@ -122,7 +124,7 @@ def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]
             cells.append(f'<td class="{tone}" style="--strength:{strength:.3f}">{number(value, 2)}</td>')
         rows.append('<tr>' + ''.join(cells) + '</tr>')
     return ('<div class="table-wrap" tabindex="0" role="region" aria-label="Bank return correlations">'
-            '<table class="correlation"><caption>Bank return correlations over 63 sessions</caption>'
+            f'<table class="correlation"><caption>Bank return correlations over {sessions} sessions</caption>'
             f'<thead><tr><th scope="col">Bank</th>{headers}</tr></thead><tbody>{"".join(rows)}</tbody></table></div>')
 
 
@@ -137,7 +139,7 @@ def risk(c):
     body+=f'<div class="callout"><strong>The curve is {"not inverted" if slope is not None and slope>=0 else "inverted"}.</strong><p>The feature uses a 10Y-minus-2Y slope of {number(slope,2)} percentage points. Inversion ranks max(−slope, 0). Tied zero values can have a nonzero percentile, so a non-inverted curve can still contribute index points. This is a ranking convention, not evidence of inversion.</p></div>'
     body+=details('How to interpret the scale and missing inputs',f'<p>The index is not a crisis probability. The historical index percentile ranks the composite itself, a different quantity from the five input ranks. Equal weights and overlapping indicators are modeling choices.</p><p>{c["component_coverage"]["incomplete_history_rows"]} historical rows have fewer than five available components. Early ranks and filled scores must not be interpreted as equally complete evidence. Oil, CAD and node stress do not directly enter the five-component composite.</p>')
     body+=linechart([('Composite index',[r['score'] for r in c['history']])],'Recent market-stress index','0–100 index; '+c['history'][0]['date']+' to '+c['history'][-1]['date'])
-    body+=details('Dated score observations',table(['Date','Index','Available components'],[[r['date'],number(r['score']),r['components']] for r in c['history']],'Last 252 observations'))
+    body+=details('Dated score observations',table(['Date','Index','Available components'],[[r['date'],number(r['score']),r['components']] for r in c['history']],f"Last {len(c['history'])} observations"))
     corr = c['correlation']
     banks = list(corr)
     left, right = max(combinations(banks, 2), key=lambda pair: corr[pair[0]][pair[1]])
@@ -145,7 +147,7 @@ def risk(c):
                     f'<p>The mean pairwise return correlation was {number(c["mean_correlation"], 2)}. '
                     f'{e(left)} and {e(right)} had the highest pairwise correlation at '
                     f'{number(corr[left][right], 2)}. Strong co-movement reduces diversification across the banks.</p>'
-                    + correlation_table(banks, corr)
+                    + correlation_table(banks, corr, c.get('correlation_lookback', 63))
                     + table(['Bank', 'Node stress'], [[b, number(c['node_stress'][b]) + '/100']
                             for b in sorted(banks, key=lambda b: -c['node_stress'][b])],
                             'Model-derived bank-level stress'))
@@ -225,7 +227,8 @@ def performance(c):
     if 'PPO corrected comparator' in runs:
         equal=runs['Equal-weight feasible']['metrics'];ppo=runs['PPO corrected comparator']['metrics'];wealth=equal['ending_value']-ppo['ending_value'];draw=abs(ppo['max_drawdown'])-abs(equal['max_drawdown'])
         body+=f'<p>The equal-weight feasible reference ends {money(abs(wealth))} {"higher" if wealth>=0 else "lower"} than PPO, with a {number(abs(draw)*100,2)}-percentage-point {"smaller" if draw>=0 else "larger"} drawdown magnitude. This simple reference is an essential part of the result.</p>'
-    body+=details('Benchmark construction and comparability',f'<p>All new runs use 5 basis points per absolute risky-asset trade, a 1% per-asset trade threshold, next-close execution and zero cash interest. CVaR assesses a target every ten observations. PPO and the fixed target references assess daily.</p><p>Equal-weight feasible uses the existing PPO caps. Development-fixed allocation was solved on {c["static_fixed_on"]}, before the final period, then frozen. XFN/XIU buy-and-hold are costed exposure references with different constraints. The fixed reference weights use no final-test outcomes. Targets are constrained; drift, costs and the per-asset trade threshold can leave realized holdings temporarily beyond a target cap. The variability table reports those realized ranges instead of claiming continuous cap compliance.</p>'+table(['Asset','Development-fixed target'],[[a,pct(w)] for a,w in zip(common['assets'],c['static_weights'])],'Weights fixed before final evaluation'))
+    execution = c.get('execution', {'cost_bps': 5, 'trade_threshold': .01})
+    body+=details('Benchmark construction and comparability',f'<p>All runs use {number(execution["cost_bps"], 0)} basis points per absolute risky-asset trade, a {pct(execution["trade_threshold"], 0)} per-asset trade threshold, next-close execution and zero cash interest. CVaR assesses a target every {common["frequency"]} observations. PPO, equal-weight and development-fixed references assess targets daily. XFN and XIU buy once and hold.</p><p>Equal-weight feasible uses the existing PPO caps. Development-fixed allocation was solved on {c["static_fixed_on"]}, before the final period, then frozen. XFN/XIU buy-and-hold are costed exposure references with different constraints. The fixed reference weights use no final-test outcomes. Targets are constrained; drift, costs and the per-asset trade threshold can leave realized holdings temporarily beyond a target cap. The variability table reports those realized ranges instead of claiming continuous cap compliance.</p>'+table(['Asset','Development-fixed target'],[[a,pct(w)] for a,w in zip(common['assets'],c['static_weights'])],'Weights fixed before final evaluation'))
     body+=section('paper-portfolio','Current simulated portfolio',
                   f'<p>Holdings as of {c["paper_run"]["end"]}.</p>'
                   + table(['Asset','Actual weight','Last scheduled target'],[[a,pct(w),pct(c['last_scheduled_target']['weights'][i])] for i,(a,w) in enumerate(zip(common['assets'],c['actual_weights']))],'Holdings can drift between scheduled decisions'))
@@ -251,10 +254,10 @@ def performance(c):
     return shell(c,'performance','Challenge the historical evidence',takeaway,body+nextlink(c,'review','Read the final review brief'))
 
 def models_page(c):
-    p=c['proposal'];base=c['manifest']['case_url'];body=section('cvar-strategy','CVaR: an allocation proposal under a stated mandate', '<p>Inputs are return history, covariance, graph metrics, the market-stress score and actual prior holdings. Output is a constrained allocation. Its role is to propose a research portfolio; the review process can still hold that proposal.</p>'+metrics([('Clipped trailing return estimate',pct(p['expected_return'])),('Historical daily CVaR 95%',pct(p['daily_cvar_95'])),('Tail observations',str(p['tail_count'])+' / '+str(p['sample_count']))])+f'<p>The return input blends 35% of the 63-observation mean and 65% of the 126-observation mean, annualizes them, and clips individual estimates to −25% to +35%. It is not a forecast of a {pct(p["expected_return"])} gain. Current-target CVaR applies fixed weights to the last 126 returns; Performance evaluates the rebalanced strategy over its full period.</p>')
+    p=c['proposal'];base=c['manifest']['case_url'];body=section('cvar-strategy','CVaR: an allocation proposal under a stated mandate', '<p>Inputs are return history, covariance, graph metrics, the market-stress score and actual prior holdings. Output is a constrained allocation. Its role is to propose a research portfolio; the review process can still hold that proposal.</p>'+metrics([('Clipped trailing return estimate',pct(p['expected_return'])),('Historical daily CVaR 95%',pct(p['daily_cvar_95'])),('Tail observations',str(p['tail_count'])+' / '+str(p['sample_count']))])+f'<p>The return input blends a short and a longer trailing average and clips individual estimates before optimization. This is a model-derived input. The current-target CVaR applies fixed weights to {p["sample_count"]} observed returns. Performance evaluates the rebalanced strategy over the historical test.</p>')
     body+=table(['Graph diagnostic','XFN','XIU','Cash','Daily CVaR'],[[r['name'],pct(r['weights'][6]),pct(r['weights'][7]),pct(r['weights'][8]),pct(r['daily_cvar_95'])] for r in c['diagnostics']],'Same inputs, mandate and prior holdings; only the identified graph mechanism changes')
     body+='<p class="muted">These controlled model comparisons test sensitivity to explicit graph treatment. They do not identify economic causality or establish an additive allocation explanation. ETF ordinary return/covariance risk remains present.</p>'
-    body+=section('sensitivity','Risk-preference sensitivity',table(['Risk aversion','Annual return estimate','Annual volatility estimate','Daily CVaR','Cash'],[[r['risk_aversion'],pct(r['expected_return']),pct(r['volatility']),pct(r['daily_cvar_95']),pct(r['weights'][-1])] for r in c['sensitivities']],'Independent solves with the same prior; the selected proposal uses risk aversion 6'))
+    body+=section('sensitivity','Risk-preference sensitivity',table(['Risk aversion','Annual return estimate','Annual volatility estimate','Daily CVaR','Cash'],[[r['risk_aversion'],pct(r['expected_return']),pct(r['volatility']),pct(r['daily_cvar_95']),pct(r['weights'][-1])] for r in c['sensitivities']],f"Independent solves with the same prior. The proposal uses risk aversion {p['configuration']['risk_aversion']:g}"))
     body+=details('Alternative configuration and covariance interpretation',f'<p>The former snapshot is retained separately: risk aversion 7, CVaR penalty 9, node penalty 0.9, turnover penalty 0.15, equal-weight prior, 20% direct-bank cap, 70% proxy cap and 5–60% cash.</p><p>Its current cash is {pct(c["alternative"]["weights"][-1])}; it does not replace the primary paper-mandate proposal.</p><p>Graph pressure = 0.45 × score/100 + 0.30 × density + 0.25 × average absolute correlation. At strength 0.40 this multiplies direct-bank covariance entries by 1 + 0.40 × pressure, with additional per-bank factors and a positive-semidefinite projection. A covariance uplift is not the same percentage increase in volatility.</p>')
     body+=section('rl-strategy','PPO: an experimental comparator', '<p>The corrected policy observes 21 sessions of asset returns, forty explicitly named market features and current holdings. It uses the same next-close ledger as evaluation. Architectural nonlinearity does not prove useful adaptation.</p>')
     if c['ppo']:
@@ -266,8 +269,12 @@ def models_page(c):
     if c.get('reward_diagnostic'):
         reward=c['reward_diagnostic']
         body+=details('Worked reward decomposition for alternative queued allocations',f'<p>Fixed observed market state on {reward["date"]}; same prior holdings and peak. Under next-close timing, target changes affect this step through execution costs/turnover; new holdings cannot earn its already-observed market move.</p>'+table(['Queued target','Return','Dispersion','Drawdown','Turnover','Contagion','Stress','Excess','Total'],[[r['action']]+[number(r['terms'][k],6) for k in ['return','dispersion','drawdown','turnover','contagion','stress','excess']]+[number(r['total'],6)] for r in reward['rows']],'Each cell is its weighted reward contribution; identical market terms are visible'))
-    body+=section('validation','Can a classifier improve on simply carrying the score forward?','<p>The target is the composite score five dataset observations ahead at or above a training-only 80th-percentile threshold. It does not predict bank failure, portfolio approval or profitable timing.</p>')
-    classifier=c['classifier']
+    classifier = c['classifier']
+    protocol = classifier['protocol']
+    body += section('validation', 'Can a classifier improve on simply carrying the score forward?',
+                    f'<p>The target is the contagion risk score {protocol["horizon_observations"]} observations ahead. '
+                    f'A positive label means the future score meets the {number(protocol["label_quantile"] * 100, 0)}th '
+                    'percentile of training outcomes. The test compares one model and simple baselines on the same dates.</p>')
     if classifier:
         body+=table(['Model / baseline','AUROC','Average precision','Precision','Recall','Positive prevalence'],[[n,number(m['auroc'],3),number(m['average_precision'],3),pct(m['precision']),pct(m['recall']),pct(m['prevalence'])] for n,m in classifier['test'].items()],'Final-test results on identical eligible observations')
         rf=classifier['test'][classifier['selected_model']];pers=classifier['test']['Current-score persistence'];word='does not beat' if rf['average_precision']<=pers['average_precision'] else 'beats'
@@ -375,8 +382,13 @@ def brief(c):
     body+='<script id="scenario-data" type="application/json">'+json.dumps(c['scenarios']).replace('<','\\u003c')+'</script>'+f'<script type="module" src="{c["manifest"]["case_url"]}assets/scenario.js"></script>'
     return shell(c,'decision','Research review brief',f"The model-derived proposal is {c['review']['status'].split(' — ')[0].lower()} under the stated cash guidance.",body)
 
-def render_case(case_path,output='build/current'):
-    c=json.loads(Path(case_path).read_text());output=Path(output);sid=c['manifest']['snapshot_id']
+def render_case(case_path: str | Path, output: str | Path = 'build/current') -> Path:
+    """Render a complete static release from one prepared case file."""
+    payload = Path(case_path).read_bytes()
+    c = json.loads(payload)
+    verify_case_evidence(c)
+    output = Path(output)
+    sid = c['manifest']['snapshot_id']
     from src.research.publication import release_transaction
     with release_transaction(output,sid) as staging:
         if (output/'snapshots').exists(): shutil.copytree(output/'snapshots',staging/'snapshots')
@@ -389,7 +401,8 @@ def render_case(case_path,output='build/current'):
             html=fn(c).replace(' — ', ', ');filename='index.html' if name=='overview' else name+'.html'
             (fresh/filename).write_text(html);(staging/filename).write_text(html)
         shutil.copytree(Path(__file__).with_name('assets'),fresh/'assets')
-        shutil.copyfile(case_path,fresh/'case.json');write_json(fresh/'legacy-evidence.json',c['legacy'])
+        (fresh / 'case.json').write_bytes(payload)
+        write_json(fresh/'legacy-evidence.json',c['legacy'])
         if 'results' in c:
             write_json(fresh/'results.json', c['results'])
         (fresh/'review.md').write_text(brief_markdown(c).replace(' — ', ', '))
@@ -409,20 +422,51 @@ def render_case(case_path,output='build/current'):
 def tree_hashes(path):
     return {str(p.relative_to(path)):digest(p) for p in Path(path).rglob('*') if p.is_file()}
 
-def validate_site(root):
-    from html.parser import HTMLParser
-    from urllib.parse import urlsplit,unquote
-    class Links(HTMLParser):
-        def __init__(self): super().__init__();self.links=[]
-        def handle_starttag(self,tag,attrs):
-            for k,v in attrs:
-                if k in ['href','src'] and v:self.links.append(v)
-    root=Path(root)
-    for html in root.rglob('*.html'):
-        parser=Links();parser.feed(html.read_text())
+class _PageLinks(HTMLParser):
+    """Collect local resource references and fragment targets in one pass."""
+
+    def __init__(self, html: Path) -> None:
+        super().__init__()
+        self.links: list[str] = []
+        self.anchors: set[str] = set()
+        self.feed(html.read_text())
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        for name, value in attrs:
+            if not value:
+                continue
+            if name in ('href', 'src'):
+                self.links.append(value)
+            elif name == 'id':
+                self.anchors.add(value)
+
+
+def validate_site(root: str | Path) -> bool:
+    """Validate resources for the full archive and fragments for the current case."""
+    root = Path(root).resolve()
+    manifest = json.loads((root / 'snapshot-manifest.json').read_text())
+    active = root / manifest['case_url'].strip('/')
+    documents = {path: _PageLinks(path) for path in root.rglob('*.html')}
+    for page, parser in documents.items():
         for link in parser.links:
-            url=urlsplit(link)
-            if url.scheme or url.netloc or not url.path: continue
-            target=root/unquote(url.path).lstrip('/') if url.path.startswith('/') else html.parent/unquote(url.path)
-            if not any(p.is_file() for p in [target,target.with_suffix('.html'),target/'index.html']):raise ValueError(f'Broken local link: {html} → {link}')
+            url = urlsplit(link)
+            if url.scheme or url.netloc:
+                continue
+            path = unquote(url.path)
+            if not path:
+                target = page
+            elif path.startswith('/'):
+                target = root / path.lstrip('/')
+            else:
+                target = page.parent / path
+            target = target.resolve()
+            if not target.is_relative_to(root):
+                raise ValueError(f'Broken local link in {page.name}: {link}')
+            candidates = (target, target.with_name(target.name + '.html'), target / 'index.html')
+            found = next((candidate for candidate in candidates if candidate.is_file()), None)
+            if found is None:
+                raise ValueError(f'Broken local link in {page.name}: {link}')
+            if (url.fragment and found.suffix == '.html' and page.parent in {root, active}
+                    and unquote(url.fragment) not in documents[found].anchors):
+                raise ValueError(f'Broken fragment in {page.name}: {link}')
     return True

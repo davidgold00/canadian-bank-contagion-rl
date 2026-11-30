@@ -124387,6 +124387,7 @@
       "TD.TO": 1.0
     }
   },
+  "correlation_lookback": 63,
   "diagnostics": [
     {
       "daily_cvar_95": 0.015219948267945994,
@@ -124931,6 +124932,10 @@
     "features": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
     "macro": "5ef29460385ef89835da7111868ce18d20d17ea65543770068ee03550b4174ba",
     "prices": "9c91136ce7d7a9f59e7aaf7fb2342307965cd9ee32339431abd06c2a4ea70a39"
+  },
+  "execution": {
+    "cost_bps": 5.0,
+    "trade_threshold": 0.01
   },
   "guidance": {
     "bank_text": "35\u201350% editorial range",
@@ -130168,15 +130173,16 @@
     "policy_rate": 2.25
   },
   "manifest": {
-    "case_url": "/snapshots/case-26c61f08bc79920f/",
+    "case_url": "/snapshots/case-0530a309beda3f21/",
     "classifier_id": "classifier-chronological-v2-9ae62b735b0c95c2",
+    "evidence_hash": "da9eb5bab398b33b",
     "feature_date": "2026-09-04",
     "feature_sha256": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
-    "generated_at": "2026-11-30T16:01:45+00:00",
+    "generated_at": "2026-11-30T16:11:15+00:00",
     "method": "research-review-v2",
     "model_id": "ppo-v2-935b4efa66041643",
     "schema_version": 1,
-    "snapshot_id": "case-26c61f08bc79920f",
+    "snapshot_id": "case-0530a309beda3f21",
     "source_observation_dates": {
       "macro": {
         "ca_10y": "2026-09-03",
@@ -130204,9 +130210,9 @@
         "^VIX": "2026-09-04"
       }
     },
-    "source_revision": "ea9e565d631f41fbdf7b65b512d4666b4a210419",
+    "source_revision": "2b577379854ea247374250963b321f1d5c30d58b",
     "source_status": "downloaded_verified",
-    "source_tree_hash": "25f6a25bf9a58cc3"
+    "source_tree_hash": "868a3b5e97ac55be"
   },
   "mean_correlation": 0.8119516895938556,
   "node_stress": {
@@ -143202,13 +143208,14 @@
   "proposal": {
     "as_of": "2026-09-04",
     "configuration": {
+      "confidence_level": 0.95,
       "contagion_penalty": 0.8,
-      "cvar_penalty": 8,
+      "cvar_penalty": 8.0,
       "graph_strength": 0.4,
       "lookback": 126,
-      "risk_aversion": 6,
+      "risk_aversion": 6.0,
       "turnover_penalty": 0.2,
-      "volatility_penalty": 1
+      "volatility_penalty": 1.0
     },
     "constraint_checks": [
       {
@@ -147917,7 +147924,7 @@
         "total": -0.19829239802107518
       }
     ],
-    "scope": "Same prior holdings, peak and next-close market returns; only queued target differs. This is a diagnostic, not a model action."
+    "scope": "Prior holdings, peak and market returns are held fixed while the queued target varies."
   },
   "scenarios": {
     "banks": [

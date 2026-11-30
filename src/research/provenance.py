@@ -81,6 +81,23 @@ def verify_download(path):
     return manifest
 
 
+def verify_prepared_dataset(directory: str | Path) -> dict:
+    """Read a prepared dataset's provenance and verify all three input files."""
+    directory = Path(directory)
+    provenance = json.loads((directory / "provenance.json").read_text())
+    for name in ("prices", "features", "macro"):
+        if digest(directory / f"{name}.csv") != provenance["hashes"][name]:
+            raise ValueError(f"Prepared {name} data differs from its provenance")
+    return provenance
+
+
+def verify_case_evidence(case: dict) -> None:
+    """Check the generated evidence fingerprint for cases that carry one."""
+    expected = case["manifest"].get("evidence_hash")
+    if expected and object_id({key: val for key, val in case.items() if key != "manifest"}) != expected:
+        raise ValueError("Prepared case evidence was modified")
+
+
 def prepare_dataset(market_path, macro_path, destination):
     """Strict production intake. No synthetic fallback or tradable price filling."""
     import pandas as pd

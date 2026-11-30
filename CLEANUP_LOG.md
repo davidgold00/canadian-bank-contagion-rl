@@ -23,10 +23,6 @@ Market adjusted closes and Bank of Canada observations are hashed at intake. Com
 - The verified case shows materially lower CVaR ending wealth than PPO. It also shows persistence beating the selected stress classifier on final-test average precision. Stress-window experience, all-seed dispersion and standard downside deviation need a shared presentation.
 - Earlier evaluation files overlap the latest verified run. Research, render and synthetic demonstration entry points need clear roles. A changed template must receive a new publication identity before promotion.
 
-## Remaining ideas
-
-Implement the branch integration, active route checks, canonical results, exposure and recovery diagnostics, reproducible entry points and recruiter walkthrough. Record validation with each pass.
-
 ### Merge resolution
 
 The merge brought in simplified’s model package and scoped ignore rule. The four conflicts were in README, reporting, its disclosure module and its tests. The README uses simplified’s bank-stress question and names both portfolios while retaining main’s working reproduction commands. The reporting conflicts concerned two incompatible classifier signatures. The legacy reporting path keeps its legacy labels through an explicit import and the verified path retains its frozen-protocol interface. No classifier was refit.
@@ -64,3 +60,16 @@ Restored all 94 files from the five published cases by catalogue hash into an in
 ### Website review pass
 
 The Risk page now pairs a readable correlation matrix with the strongest pair. Scenarios use the saved Python case assumptions and show all six bank rows even without JavaScript. Interactive checks cover the initial, equal-link and no-spillover paths, shared URLs, the scenario attachment on the review brief and the keyboard-only mobile menu. Performance shows the longest stress window directly and links to the full set. The generated findings call out the feasible equal-weight portfolio, which earned more than CVaR with a very similar maximum drawdown. Compared with the previous checkpoint, the score, proposal, classifier, seed metrics, frozen portfolio rows and default scenario path matched exactly.
+
+### Publication and reproduction pass
+
+The active scripts now share the case configuration and verify the data hashes at every research entry point. The retired features and supervised-training scripts are preserved in the archive. The checked-in owner workflow runs the full test suite before deployment.
+
+A repeat-build regression exposed different snapshot identities for the same source and data. Two builds differed by at most 5.42 × 10⁻¹⁶ in proposal weights and 6.67 × 10⁻¹⁶ in sensitivity weights. Those differences also reordered effectively zero-weight rows. Frozen performance rows and displayed proposal weights matched. The snapshot now identifies the verified inputs and source, with a separate hash for the generated case contents. Rebuilding identical evidence reuses the exact saved case, including its original timestamp, and the renderer rejects edited case data. Both the frozen comparison and the prepared allocation are still inspectable.
+
+The second independent training run matched the input hashes and every result row again. A new case is checked for broken anchors before its release pointer changes. The deployment verifier also checks every root and pinned route, legacy redirect destination and required evidence download.
+
+## Remaining ideas
+
+- Promote the validated static package when the existing Vercel project has working deployment authorization.
+- Longer out-of-sample tests and date-stamped economic ETF holdings would expand the evidence beyond the matched comparison. The present release keeps those limitations visible.

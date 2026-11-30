@@ -13,6 +13,7 @@ from src.features.market_features import make_market_features
 from src.features.stress_features import make_contagion_risk_score
 from src.research.case import solve
 from src.simulation.review_scenarios import BANKS, scenario_evidence
+from src.research.config import load_research_config
 from src.research.execution import ObservationSpec, simulate
 from src.research.provenance import ASSETS, digest, write_json
 from src.research.training import ppo_policy
@@ -20,8 +21,7 @@ from src.research.training import ppo_policy
 
 def main() -> None:
     """Run both policies over the last quarter of sample sessions and show their toy ledgers."""
-    cfg = json.loads(Path("configs/research-case.json").read_text())
-    baseline = Path(cfg["evaluation"]) / "ppo"
+    baseline = load_research_config().evaluation / "ppo"
     manifest = json.loads((baseline / "manifest.json").read_text())
     chosen = next(r for r in manifest["candidates"] if r["seed"] == manifest["selected_seed"])
     checkpoint = baseline / chosen["artifact"]

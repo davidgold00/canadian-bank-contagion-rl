@@ -5,6 +5,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.dashboard.case_site import render_case
+from src.research.config import load_research_config
 
 
 def main() -> None:
@@ -12,7 +13,7 @@ def main() -> None:
     if os.environ.get("VERCEL_ENV") == "production" and not Path("build/current").exists():
         from scripts.restore_publication import restore
         restore()
-    render_case("artifacts/current/case.json")
+    render_case(load_research_config().current_case)
 
 
 if __name__ == "__main__":

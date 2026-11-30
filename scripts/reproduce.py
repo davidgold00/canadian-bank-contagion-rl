@@ -9,6 +9,7 @@ import pandas as pd
 
 from src.dashboard.case_site import render_case
 from src.research.case import build_case, freeze_portfolio_evaluation
+from src.research.config import load_research_config
 from src.research.evaluation import evaluate_classifier
 from src.research.provenance import digest, prepare_dataset, write_json
 from src.research.results import generate_results
@@ -17,9 +18,9 @@ from src.research.training import train_and_evaluate
 
 def main() -> None:
     """Train all declared seeds and publish a local, isolated reproduction."""
-    cfg = json.loads(Path("configs/research-case.json").read_text())
-    reference = Path(cfg["evaluation"])
-    intake = Path(cfg["dataset"]).parent
+    config = load_research_config()
+    reference = config.evaluation
+    intake = config.dataset.parent
     root = Path("build/reproductions")
     root.mkdir(parents=True, exist_ok=True)
     job = Path(tempfile.mkdtemp(prefix="run-", dir=root))

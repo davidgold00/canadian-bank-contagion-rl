@@ -127,3 +127,29 @@ def test_packaging_rejects_changed_evidence_and_preserves_prior_bundle(tmp_path)
     with pytest.raises(ValueError, match="Catalogue mismatch"):
         package(source, destination)
     assert (destination / results).read_bytes() == original
+
+
+def test_render_verification_catches_a_broken_current_fragment(tmp_path):
+    source = render_case("artifacts/current/case.json", tmp_path / "current")
+    page = source / "index.html"
+    page.write_text(page.read_text().replace('href="#main-content"', 'href="#missing"'))
+    with pytest.raises(ValueError, match="Broken fragment"):
+        validate_site(source)
+
+
+def test_rebuild_keeps_metadata_from_a_restored_snapshot(tmp_path, monkeypatch):
+    from src.research import case
+    from src.research.config import load_research_config
+
+    config = load_research_config()
+    original = case.build_case(config.dataset, config.evaluation, tmp_path / "first")
+    snapshot = original["manifest"]["snapshot_id"]
+    write_json(tmp_path / "published" / snapshot / "case.json", original)
+    monkeypatch.setattr(case, "utcnow", lambda: "2030-01-01T00:00:00+00:00")
+    rebuilt = case.build_case(config.dataset, config.evaluation, tmp_path / "rebuild" / "case",
+                              prior_snapshots=tmp_path / "published")
+    assert rebuilt == original
+    restored = tmp_path / "published" / snapshot / "case.json"
+    write_json(restored, {**original, "score": original["score"] + 1})
+    with pytest.raises(ValueError, match="evidence was modified"):
+        render_case(restored, tmp_path / "current")
