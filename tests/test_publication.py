@@ -120,13 +120,19 @@ def test_packaging_rejects_changed_evidence_and_preserves_prior_bundle(tmp_path)
     source = render_case("artifacts/current/case.json", tmp_path / "current")
     destination = tmp_path / "deploy"
     package(source, destination)
-    manifest = json.loads((destination / "snapshot-manifest.json").read_text())
+    public = destination / "public"
+    manifest = json.loads((public / "snapshot-manifest.json").read_text())
     results = Path(manifest["case_url"].strip("/")) / "results.json"
-    original = (destination / results).read_bytes()
+    original = (public / results).read_bytes()
+    assert (destination / "api/refresh.py").is_file()
+    assert (destination / "src/research/live_refresh.py").is_file()
+    assert (destination / "artifacts/current/case.json").read_bytes() == (
+        public / manifest["case_url"].strip("/") / "case.json").read_bytes()
+    assert not (public / "api").exists()
     (source / results).write_text("{}")
     with pytest.raises(ValueError, match="Catalogue mismatch"):
         package(source, destination)
-    assert (destination / results).read_bytes() == original
+    assert (public / results).read_bytes() == original
 
 
 def test_render_verification_catches_a_broken_current_fragment(tmp_path):

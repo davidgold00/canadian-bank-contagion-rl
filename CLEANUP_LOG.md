@@ -81,3 +81,11 @@ The second independent training run matched the input hashes and every result ro
 
 - Promote the validated static package when the existing Vercel project has working deployment authorization.
 - Longer out-of-sample tests and date-stamped economic ETF holdings would expand the evidence beyond the matched comparison. The present release keeps those limitations visible.
+
+## On-demand data refresh
+
+The public button now calls a Python Vercel Function. Each sequential click requests adjusted prices from Yahoo Finance and macro observations from Bank of Canada Valet. Concurrent requests can share one fetch within a warm instance. The agent validates observed dates and recalculates the contagion risk score, bank network, hypothetical shocks and simulated CVaR portfolio. Its live replay uses the current provider history. The archived matched backtest, PPO seed results and research snapshots retain their original input versions.
+
+Verified the end-to-end button with real observations on November 30, 2026 before the Toronto close. It returned November 27, a risk score of 82.0, and macro features aligned to November 26. Checked repeated clicks, stale and failed responses, tab navigation, keyboard access and mobile layout. The Vercel package includes the endpoint and a small runtime dependency set. Preview verification exercises the endpoint before promotion.
+
+The full suite passed 123 Python and three Node tests. The packaged site passed all eight routes and twelve legacy redirects, and the local Vercel Python builder compiled the refresh function for its Python 3.12 runtime.

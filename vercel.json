@@ -66,7 +66,25 @@
   "trailingSlash": false,
   "headers": [
     {
-      "source": "/(.*)",
+      "source": "/snapshots/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/snapshot-manifest.json",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=0, must-revalidate"
+        }
+      ]
+    },
+    {
+      "source": "/publication-catalog.json",
       "headers": [
         {
           "key": "Cache-Control",
@@ -78,5 +96,11 @@
   "buildCommand": "python3 scripts/render_release.py",
   "outputDirectory": "build/current",
   "installCommand": "",
-  "framework": null
+  "framework": null,
+  "functions": {
+    "api/refresh.py": {
+      "maxDuration": 60,
+      "excludeFiles": "{.git/**,.venv/**,archive/**,artifacts/evaluations/**,artifacts/intake/**,artifacts/legacy/**,artifacts/rl/**,artifacts/supervised/**,build/**,public/**,data/**,docs/**,notebooks/**,reports/**,scripts/**,tests/**}"
+    }
+  }
 }

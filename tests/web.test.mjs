@@ -1,21 +1,42 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {checkPublished,classifyManifest} from '../src/dashboard/assets/update.js';
+import {refreshData, validateRefresh} from '../src/dashboard/assets/update.js';
 import {propagate, scenarioResult} from '../src/dashboard/assets/scenario.js';
-const old='case-aaaaaaaaaaaaaaaa',fresh='case-bbbbbbbbbbbbbbbb';
-const manifest=id=>({schema_version:1,snapshot_id:id,feature_date:'2026-09-04',case_url:`/snapshots/${id}/`});
-test('public check only reads a noncached publication manifest',async()=>{
- let calls=[];const unchanged=await checkPublished(old,async(...args)=>{calls.push(args);return {ok:true,json:async()=>manifest(old)}});
- assert.equal(unchanged.state,'current');assert.deepEqual(calls,[['/snapshot-manifest.json',{cache:'no-store'}]]);
- const updated=await checkPublished(old,async()=>({ok:true,json:async()=>manifest(fresh)}));assert.equal(updated.state,'new');
+const saved = JSON.parse(await readFile(new URL('../artifacts/current/case.json', import.meta.url), 'utf8'));
+const featureDate = saved.manifest.feature_date;
+const example = {
+  schema_version: 1, feature_date: featureDate, frozen_through: saved.results.end,
+  checked_at: saved.manifest.generated_at, score: saved.score, regime: saved.regime,
+  components: saved.components, correlations: saved.correlation, correlation_lookback: 63,
+  mean_correlation: saved.mean_correlation, scenarios: saved.scenarios,
+  portfolio: {start: saved.paper_run.start, value: saved.paper_run.metrics.ending_value,
+    target_cash: saved.proposal.weights.at(-1), review: saved.review, allocation: saved.allocation_rows},
+  sources: {market: {provider: 'Yahoo Finance'}, macro: {provider: 'Bank of Canada Valet'}},
+  macro: {...saved.macro, ca_5y: 3.5},
+  macro_dates_used: Object.fromEntries(['policy_rate', 'ca_2y', 'ca_5y', 'ca_10y'].map(key => [key, featureDate]))
+};
+
+test('each check reaches the live provider endpoint', async () => {
+  const calls = [];
+  const fetcher = async (url, options) => {
+    calls.push({url, cache: options.cache});
+    return {ok: true, json: async () => example};
+  };
+  assert.equal(await refreshData(fetcher), example);
+  assert.equal(await refreshData(fetcher), example);
+  assert.deepEqual(calls, Array.from({length: 2}, () => ({url: '/api/refresh', cache: 'no-store'})));
 });
-test('malformed/unavailable/offline responses cannot report success',async()=>{
- for(const payload of [{},manifest(old).case_url,{...manifest(fresh),case_url:'https://evil.example'},null])assert.throws(()=>classifyManifest(old,payload));
- await assert.rejects(checkPublished(old,async()=>({ok:false})),/unavailable/);
- await assert.rejects(checkPublished(old,async()=>({ok:true,json:async()=>{throw new SyntaxError()}})),/malformed/);
- await assert.rejects(checkPublished(old,async()=>{throw new TypeError('offline')}),/offline/);
+
+test('bad upstream and incomplete responses cannot report success', async () => {
+  for (const payload of [{}, null, {...example, portfolio: null}, {...example, score: null}]) {
+    assert.throws(() => validateRefresh(payload), /incomplete/);
+  }
+  await assert.rejects(refreshData(async () => ({ok: false, json: async () => ({error: 'Provider unavailable'})})), /unavailable/);
+  await assert.rejects(refreshData(async () => ({ok: false, json: async () => {throw new SyntaxError()}})), /unavailable/);
+  await assert.rejects(refreshData(async () => {throw new TypeError('offline')}), /offline/);
 });
+
 test('scenario recurrence agrees with saved Python output and saturation',async()=>{
  const c=JSON.parse(await readFile(new URL('../artifacts/current/case.json',import.meta.url),'utf8'));const d=c.scenarios;
  const selected = scenarioResult(d, d.default, 1);

@@ -201,6 +201,11 @@ def _cvar_weights(prices: pd.DataFrame, features: pd.DataFrame, holdings: np.nda
     return solve(prices, features, holdings).weights.reindex(ASSETS).to_numpy()
 
 
+def run_cvar_portfolio(prices: pd.DataFrame, features: pd.DataFrame, start: str, end: str) -> dict:
+    """Replay the CVaR paper mandate on the given dated market and feature panel."""
+    return simulate(prices, features, start, end, _cvar_weights, frequency=CVAR_FREQUENCY)
+
+
 def freeze_portfolio_evaluation(dataset: str | Path, evaluation_dir: str | Path) -> dict:
     """Freeze the matched chronological comparison with the selected PPO checkpoint."""
     dataset, evaluation_dir = Path(dataset), Path(evaluation_dir)
@@ -225,7 +230,7 @@ def freeze_portfolio_evaluation(dataset: str | Path, evaluation_dir: str | Path)
     initial_cash = CloseLedger().weights
     static = _cvar_weights(prices.loc[:dev_end], features.loc[:dev_end], initial_cash)
     benchmarks = {
-        "CVaR paper mandate": simulate(prices, features, start, end, _cvar_weights, frequency=CVAR_FREQUENCY),
+        "CVaR paper mandate": run_cvar_portfolio(prices, features, start, end),
         "Equal-weight feasible": simulate(prices, features, start, end, lambda p, f, w: equal),
         "Development-fixed allocation": simulate(prices, features, start, end, lambda p, f, w: static),
     }
@@ -278,9 +283,10 @@ def _reward_diagnostic(prices: pd.DataFrame, cvar: dict, score: float) -> dict:
 
 def _source_tree_hash() -> str:
     extensions = {".py", ".js", ".cjs", ".css", ".json", ".yaml", ".yml", ".md"}
-    sources = [path for folder in ("src", "scripts", "configs", "reports", "docs", ".github")
+    sources = [path for folder in ("api", "src", "scripts", "configs", "reports", "docs", ".github")
                for path in Path(folder).rglob("*") if path.is_file() and path.suffix in extensions]
-    sources += [Path(name) for name in ("requirements-research.txt", "Makefile", "vercel.json", ".vercelignore")]
+    sources += [Path(name) for name in ("pyproject.toml", "requirements-research.txt", "Makefile",
+                                       "vercel.json", ".vercelignore")]
     return object_id({path.as_posix(): digest(path) for path in sources})
 
 
@@ -330,7 +336,7 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
     if evaluation["input_hashes"] == provenance["hashes"] and end == protocol["portfolio_evaluation_end"]:
         cvar = benchmarks["CVaR paper mandate"]
     else:
-        cvar = simulate(prices, features, protocol["test_start"], end, _cvar_weights, frequency=CVAR_FREQUENCY)
+        cvar = run_cvar_portfolio(prices, features, protocol["test_start"], end)
 
     current = np.asarray(cvar["weights"][-1])
     score = float(features.contagion_risk_score.iloc[-1])

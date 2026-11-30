@@ -10,6 +10,8 @@ archive
 data
 notebooks
 tests
+requirements.txt
+requirements-research.txt
 artifacts/intake
 artifacts/evaluations
 artifacts/legacy

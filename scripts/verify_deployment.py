@@ -20,7 +20,7 @@ class _Anchors(HTMLParser):
         self.anchors.update(value for name, value in attrs if name == "id" and value)
 
 
-def verify(base: str, expected: str, vercel_cli: bool = False) -> None:
+def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: bool = False) -> None:
     """Prove that root, pinned, evidence and redirect URLs serve this exact release."""
     headers = {"Cache-Control": "no-cache"}
     bypass = os.environ.get("VERCEL_AUTOMATION_BYPASS_SECRET")
@@ -35,7 +35,7 @@ def verify(base: str, expected: str, vercel_cli: bool = False) -> None:
             )
             return response.stdout
         request = Request(urljoin(base.rstrip("/") + "/", path.lstrip("/")), headers=headers)
-        with urlopen(request, timeout=30) as response:
+        with urlopen(request, timeout=65 if path == "/api/refresh" else 30) as response:
             if response.status != 200:
                 raise RuntimeError(f"HTTP {response.status} for {path}")
             return response.read()
@@ -55,7 +55,7 @@ def verify(base: str, expected: str, vercel_cli: bool = False) -> None:
         if root != get(pinned + slug):
             raise RuntimeError("Pinned route differs from /" + slug)
 
-    for filename in ("case.json", "results.json", "assets/update.js", "assets/scenario.js",
+    for filename in ("case.json", "results.json", "assets/update.js", "assets/live_view.js", "assets/scenario.js",
                      "assets/review.css", "review.md", "methodology.md", "model-card.md"):
         path = pinned + filename
         if sha256(get(path)).hexdigest() != catalogue["files"][path.lstrip("/")]:
@@ -70,6 +70,12 @@ def verify(base: str, expected: str, vercel_cli: bool = False) -> None:
         if target.fragment and target.fragment not in _Anchors(html.decode()).anchors:
             raise RuntimeError("Redirect target fragment is missing at " + redirect["destination"])
     print(f"Verified {expected} on all root and pinned routes, evidence assets and legacy redirects")
+    if verify_refresh:
+        result = json.loads(get("/api/refresh"))
+        if (result.get("schema_version") != 1 or not result.get("feature_date")
+                or result["feature_date"] < manifest["feature_date"] or not result.get("portfolio")):
+            raise RuntimeError("The live refresh did not return a complete current view")
+        print(f"Verified provider refresh through {result['feature_date']}")
 
 
 if __name__ == "__main__":
@@ -77,5 +83,6 @@ if __name__ == "__main__":
     parser.add_argument("url")
     parser.add_argument("--case", type=Path, default=Path("artifacts/current/case.json"))
     parser.add_argument("--vercel-cli", action="store_true")
+    parser.add_argument("--refresh", action="store_true")
     args = parser.parse_args()
-    verify(args.url, json.loads(args.case.read_text())["manifest"]["snapshot_id"], args.vercel_cli)
+    verify(args.url, json.loads(args.case.read_text())["manifest"]["snapshot_id"], args.vercel_cli, args.refresh)

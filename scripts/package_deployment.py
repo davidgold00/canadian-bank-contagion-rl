@@ -1,4 +1,4 @@
-"""Package the validated release and all retained snapshots with the Vercel routing rules."""
+"""Package the saved site, retained snapshots and refresh function for Vercel."""
 import argparse
 import json
 import shutil
@@ -23,17 +23,28 @@ def package(source: Path, destination: Path) -> None:
         if digest(source / name) != expected:
             raise ValueError(f"Catalogue mismatch for {name}")
     config = json.loads(Path("vercel.json").read_text())
-    config.pop("outputDirectory", None)
-    config.update(buildCommand="", installCommand="", framework=None)
+    config.update(buildCommand="", installCommand="", framework=None, outputDirectory="public")
     destination.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory(dir=destination.parent) as temporary:
         payload = Path(temporary) / "bundle"
-        shutil.copytree(source, payload)
+        shutil.copytree(source, payload / "public")
+        shutil.copytree("src", payload / "src", ignore=shutil.ignore_patterns("__pycache__", "*.pyc"))
+        api = payload / "api"
+        api.mkdir()
+        shutil.copyfile("api/refresh.py", api / "refresh.py")
+        shutil.copyfile("pyproject.toml", payload / "pyproject.toml")
+        settings = json.loads(Path("configs/research-case.json").read_text())
+        settings["current_case"] = "artifacts/current/case.json"
+        case = payload / settings["current_case"]
+        case.parent.mkdir(parents=True)
+        shutil.copyfile(source / manifest["case_url"].strip("/") / "case.json", case)
+        (payload / "configs").mkdir()
+        (payload / "configs/research-case.json").write_text(json.dumps(settings, indent=2) + "\n")
         (payload / "vercel.json").write_text(json.dumps(config, indent=2) + "\n")
         previous = Path(temporary) / "previous"
         if destination.exists():
             # Replace only an existing deployment bundle created by this command.
-            if not (destination / "publication-catalog.json").is_file():
+            if not any((destination / subdir / "publication-catalog.json").is_file() for subdir in (".", "public")):
                 raise ValueError(f"Destination contains unrelated files: {destination}")
             destination.rename(previous)
         try:

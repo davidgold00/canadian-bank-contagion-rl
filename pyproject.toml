@@ -2,7 +2,16 @@
 name = "canadian-bank-contagion-rl"
 version = "0.1.0"
 description = "Canadian Bank Contagion Simulator Using Graph Reinforcement Learning"
-requires-python = ">=3.11"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "numpy==1.26.4",
+    "pandas==2.3.3",
+    "scipy==1.13.1",
+    "scikit-learn==1.9.0",
+    "networkx==3.2.1",
+    "yfinance==1.7.0",
+    "requests==2.34.2",
+]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -60,7 +60,7 @@ flowchart LR
     F --> W
 ```
 
-[Open the live research site](https://canadian-bank-contagion-rl.vercel.app). Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the resulting historical trade-offs.
+[Open the live research site](https://canadian-bank-contagion-rl.vercel.app). Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the historical trade-offs. **Check for updated data** fetches the latest complete trading session and recalculates the current risk score, bank network, scenarios and simulated CVaR portfolio. The live panel shows its observation date and keeps the matched study’s dates visible.
 
 ## Run locally
 
@@ -72,7 +72,7 @@ python3 -m venv .venv
 make all
 ```
 
-Open the generated site with `make serve` at http://127.0.0.1:8000. For a quick read-only rendering of the saved case, `python3 scripts/render_release.py` uses only the standard library. `make sample` runs the model pipeline on the included synthetic data. `make reproduce` rebuilds features, trains the models and evaluates them in a separate research directory. [Owner operation](docs/owner-operation.md)
+Open the generated site with `make serve` at http://127.0.0.1:8000. The update button requires internet access for the two providers. For a quick read-only rendering of the saved case, `python3 scripts/render_release.py` uses only the standard library. `make sample` runs the model pipeline on the included synthetic data. `make reproduce` rebuilds features, trains the models and evaluates them in a separate research directory. [Owner operation](docs/owner-operation.md)
 
 ## Repository map
 
@@ -97,4 +97,4 @@ The test covers one historical period. The bank network measures price co-moveme
 
 ## Tech stack
 
-Python, pandas, NumPy, SciPy, scikit-learn, NetworkX, PyTorch, Gymnasium and Stable Baselines3. The publication uses static HTML, CSS and JavaScript on Vercel. Pytest and Node exercise the research and publication contracts.
+Python, pandas, NumPy, SciPy, scikit-learn, NetworkX, PyTorch, Gymnasium and Stable Baselines3. The publication uses static HTML, CSS and JavaScript with a Python Vercel Function for refresh. Pytest and Node exercise the research and publication contracts.

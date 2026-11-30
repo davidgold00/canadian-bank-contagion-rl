@@ -2,6 +2,13 @@ from pathlib import Path
 import requests, pandas as pd
 from .sample_data import make_sample_macro_data
 
+BOC_SERIES = {
+    'policy_rate': 'V39079',
+    'ca_2y': 'BD.CDN.2YR.DQ.YLD',
+    'ca_5y': 'BD.CDN.5YR.DQ.YLD',
+    'ca_10y': 'BD.CDN.10YR.DQ.YLD',
+}
+
 class BankOfCanadaValetClient:
     def __init__(self, base_url='https://www.bankofcanada.ca/valet'):
         self.base_url=base_url.rstrip('/')
@@ -15,13 +22,14 @@ class BankOfCanadaValetClient:
             for sid in series_ids:
                 row[sid]=pd.to_numeric(obs.get(sid,{}).get('v', float('nan')), errors='coerce')
             rows.append(row)
-        return pd.DataFrame(rows).assign(date=lambda d: pd.to_datetime(d.date)).set_index('date')
+        return pd.DataFrame(rows).assign(date=lambda d: pd.to_datetime(d.date)).set_index('date').sort_index()
 
-def download_boc_series(series_map, output='data/raw/boc_yields.csv', fallback=False):
+def download_boc_series(series_map, output='data/raw/boc_yields.csv', fallback=False, *,
+                        start_date: str | None = None, end_date: str | None = None):
     if fallback and 'sample' not in Path(output).parts:
         raise ValueError('Synthetic fallback is permitted only in data/sample, never a production cache.')
     try:
-        df=BankOfCanadaValetClient().fetch_series(list(series_map.values()))
+        df=BankOfCanadaValetClient().fetch_series(list(series_map.values()), start_date, end_date)
         df=df.rename(columns={v:k for k,v in series_map.items()})
         if df.empty: raise ValueError('empty BoC response')
         from src.research.provenance import validate_panel, record_download

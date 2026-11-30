@@ -10,3 +10,12 @@ main[id],section[id]{scroll-margin-top:5.5rem}
 .correlation td.positive{background:rgb(115 212 218 / calc(.22 * var(--strength)))}
 .correlation td.negative{background:rgb(255 211 137 / calc(.22 * var(--strength)))}
 .correlation th[scope=row]{text-align:left}
+
+.update-box > .muted{margin:.7rem 0 0}
+.update-box .status:empty{display:none}
+#live-results{margin-top:1.2rem;border-top:1px solid var(--line);padding-top:1.2rem}
+#live-results .metrics{margin:1rem 0}
+#live-results details > :not(summary){margin-inline:1rem}
+#live-results .live-scenario-controls{display:flex;flex-wrap:wrap;gap:1rem;padding-block:1rem}
+.live-scenario-controls label{display:grid;gap:.4rem;max-width:100%}
+.live-scenario-controls select{width:100%;background:var(--bg);color:var(--ink);padding:.4rem;border:1px solid var(--line);border-radius:4px}

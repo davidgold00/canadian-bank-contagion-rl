@@ -20,7 +20,7 @@ render:
 	python3 scripts/render_release.py
 
 serve:
-	python3 scripts/serve_site.py --port 8000
+	$(PYTHON) scripts/serve_site.py --port 8000
 
 sample:
 	$(PYTHON) scripts/sample_research.py

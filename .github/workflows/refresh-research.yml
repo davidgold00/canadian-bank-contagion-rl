@@ -55,17 +55,17 @@ jobs:
       - name: Required behavior tests
         run: |
           make test PYTHON=python
-      - name: Prepare the validated static bundle
+      - name: Prepare the validated site and refresh function
         run: python scripts/package_deployment.py
       - name: Preview complete artifact set
         run: |
           vercel deploy build/deploy --yes --token "$VERCEL_TOKEN" > build/preview-url.txt
-          python scripts/verify_deployment.py "$(cat build/preview-url.txt)"
+          python scripts/verify_deployment.py "$(cat build/preview-url.txt)" --refresh
       - name: Promote the verified preview
         run: |
           python scripts/guard_publication.py https://canadian-bank-contagion-rl.vercel.app
           vercel promote "$(cat build/preview-url.txt)" --yes --token "$VERCEL_TOKEN"
-          python scripts/verify_deployment.py https://canadian-bank-contagion-rl.vercel.app
+          python scripts/verify_deployment.py https://canadian-bank-contagion-rl.vercel.app --refresh
       - name: Save complete published bundle
         if: success()
         run: |

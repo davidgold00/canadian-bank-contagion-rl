@@ -58,7 +58,7 @@ def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
   <title>{e(title)} | Northern Signal</title>
   <link rel="stylesheet" href="{base}assets/review.css">
 </head>
-<body data-snapshot="{e(manifest['snapshot_id'])}">
+<body data-snapshot="{e(manifest['snapshot_id'])}" data-feature-date="{e(manifest['feature_date'])}">
   <a class="skip button" href="#main-content">Skip to main content</a>
   <nav class="global" aria-label="Primary navigation">
     <div class="nav-inner">
@@ -68,15 +68,16 @@ def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
     </div>
   </nav>
   <main id="main-content" tabindex="-1">
-    <p class="case-meta"><a href="{base}research#data">{e(source)} through {e(manifest['feature_date'])}</a></p>
+    <p class="case-meta"><a href="{base}research#data">Saved research case · {e(source)} through {e(manifest['feature_date'])}</a></p>
     <h1>{e(title)}</h1>
     <p class="intro">{e(subtitle)}</p>
-    {body}
-    <div class="update-box" hidden>
+    <section class="update-box" aria-label="Latest market data" hidden>
       <button id="check-update" class="secondary">Check for updated data</button>
+      <p class="muted">Fetch the latest completed market session and refresh the risk score and simulated CVaR portfolio.</p>
       <p class="status" id="update-status" role="status" aria-live="polite"></p>
-      <a id="open-update" class="button" hidden>Open updated case</a>
-    </div>
+      <div id="live-results" hidden></div>
+    </section>
+    {body}
   </main>
   <footer>
     <p>Educational research, not investment advice. Portfolios are simulated.</p>
@@ -366,7 +367,7 @@ def research(c):
     ], 'Terms used in the research'))
     body+=section('limitations','What the evidence cannot establish?', '<ul><li>Observed return correlations do not identify funding, counterparty or balance-sheet contagion.</li><li>ETF look-through is unavailable. Economic bank/issuer exposure remains unassessable.</li><li>Editorial guidance is not an optimized or empirically validated investment mandate.</li><li>Historical adjusted data lacks a complete vintage/release-time archive.</li><li>Zero cash interest, simplified 5-basis-point costs and next-close execution omit taxes, market impact and liquidity/slippage.</li><li>PPO retains allocation-independent market-risk reward terms; its architecture does not establish tactical value.</li><li>The classifier predicts the site’s own score, not bank failure or profitable timing.</li><li>Final-test coverage is one historical period, not evidence of future robustness.</li></ul>')
     body+=section('reproduce','Reproduce the same review', f'<p>Snapshot <code>{m["snapshot_id"]}</code> fixes the evidence used by the research pages and brief. Downloads include exact weights, dates, model identities, labels and NAV histories.</p><div class="actions"><a class="button secondary" href="{base}case.json" download>Case evidence JSON</a><a class="button secondary" href="{base}review.md" download>Review brief Markdown</a><a class="button secondary" href="{base}legacy-evidence.json" download>Legacy evidence</a></div>'+details('Source and artifact identities',f'<pre>{e(json.dumps(m,indent=2))}</pre><p>The source revision identifies the base commit; the source-tree hash additionally identifies the reviewed working implementation. Trained artifact and input hashes are preserved in the case evidence.</p>'))
-    body+=section('references','Methods and owner operation', '<p>Market series: Yahoo Finance via yfinance. Macro series: Bank of Canada Valet. Production ingestion never substitutes synthetic data. A public update check reads the published manifest; only the owner workflow can rebuild and publish.</p><div class="footer-links">'+''.join(f'<a href="{base}{name}" download>{label}</a>' for name,label in [('methodology.md','Current methodology'),('model-card.md','Current model card'),('interview-prep.md','Interview walkthrough'),('implementation-log.md','Change classification'),('verification.md','Verification record')])+'</div>')
+    body+=section('references','Methods and owner operation', '<p>Yahoo Finance supplies adjusted prices and Bank of Canada Valet supplies macro observations. The update button fetches both sources and recalculates the current model-derived view. The saved case and its historical portfolio comparison stay available for reproduction.</p><div class="footer-links">'+''.join(f'<a href="{base}{name}" download>{label}</a>' for name,label in [('methodology.md','Current methodology'),('model-card.md','Current model card'),('interview-prep.md','Interview walkthrough'),('implementation-log.md','Change classification'),('verification.md','Verification record')])+'</div>')
     return shell(c,'research','Trace the evidence behind the review','Verified prices and lagged macro observations support the backtest, with limited release-date history and ETF holdings coverage.',body)
 
 def brief_markdown(c):

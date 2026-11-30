@@ -1,9 +1,10 @@
-"""Read-only local preview of the atomically published static release."""
+"""Local preview of the saved site and its read-only provider refresh."""
 import argparse,json,sys
 from http.server import SimpleHTTPRequestHandler,ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlsplit,unquote
 ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
 class ReadOnlyHandler(SimpleHTTPRequestHandler):
     redirects = {item['source']: item['destination']
                  for item in json.loads((ROOT / 'vercel.json').read_text())['redirects']}
@@ -21,7 +22,13 @@ class ReadOnlyHandler(SimpleHTTPRequestHandler):
         return super().send_head()
     def do_GET(self):
         # Resolve once per request; an in-flight request retains its complete release.
-        self.directory=str(self.server.release_pointer.resolve())
+        release = self.server.release_pointer.resolve()
+        if urlsplit(self.path).path == '/api/refresh':
+            from api.refresh import send_refresh
+            manifest = json.loads((release / 'snapshot-manifest.json').read_text())
+            send_refresh(self, release / manifest['case_url'].strip('/') / 'case.json')
+            return
+        self.directory=str(release)
         super().do_GET()
     def do_HEAD(self):
         self.directory=str(self.server.release_pointer.resolve());super().do_HEAD()

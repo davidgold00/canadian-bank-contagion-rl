@@ -1,15 +1,19 @@
 # Owner operation
 
-Northern Signal publishes complete, immutable static cases. Visitors can check a JSON manifest for another published case. They cannot download market data, train, or deploy. Existing cases remain pinned when an update is available.
+Northern Signal publishes immutable research cases and offers a separate live view on demand. **Check for updated data** calls `GET /api/refresh`. The refresh agent fetches adjusted closes and macro observations from the existing providers, validates the joined calendar and recalculates the model-derived risk, scenarios and CVaR portfolio. The response includes the latest completed session and the exact observation dates used for macro features.
+
+The agent uses the existing Python pipeline and runs within the Vercel function. It needs no LLM, API key, scheduler or database. Sequential checks fetch fresh inputs. Concurrent checks on the same warm process can share in-flight work. Published artifacts remain available during provider failures.
+
+The live view uses the provider's current adjusted history. Its CVaR path is a model-derived replay from the saved comparison's start date. Historical adjustments can revise that replay. The matched evaluation, PPO results and saved case remain reproducible from the versioned research inputs.
 
 ## Four explicit stages
 
 1. **Data and current proposal:** `python scripts/rebuild_research.py --download`. Downloads into a unique staging directory, validates provenance and completeness, compares historical inputs, prepares a current paper path/proposal and renders a complete release. It reads the frozen evaluation; it never trains or changes final-test boundaries.
 2. **Training (only intentional new research):** `python scripts/train_research.py --dataset DATASET --output NEW_EVALUATION_DIRECTORY --ppo --steps 100000`. Three seeds, unchanged architecture and reward. New input versions require new run directories. Never overwrite the baseline.
 3. **Evaluation (only intentional new research):** `python scripts/evaluate_research.py --dataset DATASET --evaluation NEW_EVALUATION_DIRECTORY`. Freezes the matched comparison once. Update `configs/research-case.json` only after inspecting the new artifacts. A refresh never invokes this stage.
-4. **Publication:** render with `python scripts/render_release.py`, preview with `python scripts/serve_site.py`, then deploy the complete release. Vercel serves `build/current`; Python rendering requires only the standard library. Research rebuilds use the pinned research requirements.
+4. **Publication:** render with `python scripts/render_release.py`, preview with `python scripts/serve_site.py`, then deploy the complete release. Vercel serves the compiled site and the refresh function. Rendering the saved case uses Python's standard library. The refresh runtime uses the dependencies in `pyproject.toml`. Research rebuilds and training use `requirements-research.txt`.
 
-For the checked-in baseline, use `python scripts/rebuild_research.py` without `--download`. It verifies existing input hashes, prepares the case and publishes locally through one atomic symlink swap. Failed rendering or validation leaves the prior symlink active. Local serving is read-only, bound to localhost, and resolves each request to a complete release. GET or POST `/api/refresh` cannot start work.
+For the checked-in baseline, use `python scripts/rebuild_research.py` without `--download`. It verifies existing input hashes, prepares the case and publishes locally through one atomic symlink swap. Failed rendering or validation leaves the prior symlink active. Local serving binds to localhost. `make serve` uses the same refresh function as Vercel. Provider requests and derived calculations run on demand. Owner publication stays a separate authenticated operation.
 
 ## Authenticated GitHub workflow
 
@@ -17,7 +21,7 @@ For the checked-in baseline, use `python scripts/rebuild_research.py` without `-
 
 Configure the GitHub environment `research-production` with secrets `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Use the existing `canadian-bank-contagion-rl` Vercel project. Credentials are never put in HTML or JSON. A linked local CLI login is not a GitHub Actions secret.
 
-The job checks out the requested revision, installs the tested Python/Node dependencies, runs the staged rebuild and tests, creates a preview deployment, checks its expected manifest and all routes, then promotes exactly that deployment. Concurrency prevents overlapping publications. A final production-manifest check establishes success. Logs and the built artifact bundle upload even on failure. Review/approval protection can be configured on the GitHub environment without changing the public site.
+The job checks out the requested revision, installs the tested Python/Node dependencies, runs the staged rebuild and tests, creates a preview deployment, checks its expected manifest, routes and refresh endpoint, then promotes that deployment. Concurrency prevents overlapping publications. A final production-manifest check establishes success. Logs and the built artifact bundle upload even on failure. Review/approval protection can be configured on the GitHub environment without changing the public site.
 
 Use the workflow's `download` input for fresh data. The default is a reproducible build from the pinned dataset. Historical vendor revisions (including adjusted-price revisions) cause fresh-data builds to stop for explicit research review. Reacquire into a new intake directory and deliberately train/evaluate that input version; do not silently reinterpret an old final-test result. This restriction may prevent an everyday update after a dividend adjustment. It is intentional evidence protection, not a promise of uninterrupted live pricing.
 
