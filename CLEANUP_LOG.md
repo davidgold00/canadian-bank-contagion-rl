@@ -69,6 +69,14 @@ A repeat-build regression exposed different snapshot identities for the same sou
 
 The second independent training run matched the input hashes and every result row again. A new case is checked for broken anchors before its release pointer changes. The deployment verifier also checks every root and pinned route, legacy redirect destination and required evidence download.
 
+### Release verification on November 30, 2026
+
+- A clean Git export ran the configured production build. The package for `case-0530a309beda3f21` contains the five prior live snapshots with all 94 original file hashes plus 21 files for the new case.
+- Served the actual deployment package locally. All eight root and pinned pages, required evidence assets and twelve legacy redirects resolved to the expected case. Chrome exercised four viewport widths, keyboard navigation, scenarios, share links, the review attachment and layouts without JavaScript.
+- The repeat build passed 117 Python tests and three Node tests. Running `make all` again reproduced the same case bytes, results JSON and 100-line README. The score formula, CVaR solver, PPO environment and shared execution ledger were compared with the archived main sources.
+- A recruiter read can follow the dated risk reading, the guidance conflict and the historical comparison. The quant read can reach the frozen classifier protocol, all seed outcomes, stress-window definitions and input hashes. No independent interview or user study was run.
+- GitHub confirmed both development branches point to the same cleanup history, the backup references the original main commit and Prod retains its original head. The live Vercel alias still returned the earlier snapshot. The new package was verified locally.
+
 ## Remaining ideas
 
 - Promote the validated static package when the existing Vercel project has working deployment authorization.
