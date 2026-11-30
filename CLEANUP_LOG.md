@@ -32,3 +32,11 @@ Implement the branch integration, active route checks, canonical results, exposu
 The merge brought in simplified’s model package and scoped ignore rule. The four conflicts were in README, reporting, its disclosure module and its tests. The README uses simplified’s bank-stress question and names both portfolios while retaining main’s working reproduction commands. The reporting conflicts concerned two incompatible classifier signatures. The legacy reporting path keeps its legacy labels through an explicit import and the verified path retains its frozen-protocol interface. No classifier was refit.
 
 One of twelve redirect destinations had a missing anchor in the active site. The RL-vs-CVaR redirect now opens the actual comparison on Performance. The remaining eleven already resolved. The local preview now serves the same legacy redirects as Vercel.
+
+### Structure and publication
+
+Removed both copies of the old seven-page export, the superseded Streamlit interface and the duplicate generators. The old export command still renders a saved case. Archived the calculations used by legacy regression tests and recorded the original tree in archive/README.md. Retained simplified's restored models and the verified training source bundle. The earlier verified-v2 attempt remains recoverable by SHA in the backup branch. The canonical directory is verified-v2.1. Its separate decision-time seed selection record and per-seed evidence retain their audit roles.
+
+Updated the Vercel ignore rules so the release renderer, case, configuration and downloadable reports reach a standard Git build. Route, table and keyboard-accessibility contract tests now render into fresh temporary directories and inspect the deployed root and pinned views.
+
+The automatic approval review declined the initial deletion-only checkpoint because of the volume of retired material. The revised archive retains every retired file locally at its original relative path under archive/pre-cleanup. Every archived file was checked byte-for-byte against the merge commit. Duplicate legacy public HTML and identical evaluation artifacts use relative links. The active paths and tests continue to exercise the new release.

@@ -69,7 +69,7 @@ def test_case_reconciles_every_asset_and_comparison():
 def test_frozen_evaluation_identity_and_reward_terms():
     from src.research.case import validate_ppo
     c=json.loads(Path('artifacts/current/case.json').read_text())
-    validate_ppo(c.get('evaluation_directory','artifacts/evaluations/verified-v2'),c['ppo'],c['classifier']['protocol'])
+    validate_ppo(c['evaluation_directory'],c['ppo'],c['classifier']['protocol'])
     terms=[r['terms'] for r in c['reward_diagnostic']['rows']]
     for k in ['dispersion','contagion','stress']:assert len(set(r[k] for r in terms))==1
 

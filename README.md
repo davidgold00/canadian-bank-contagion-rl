@@ -35,6 +35,4 @@ The composite is an index, not a crisis probability. Return correlations are co-
 
 ## Legacy material
 
-The previous September 4 case evidence and model hashes are retained in `artifacts/legacy`. Superseded reports are under `docs/legacy`. Original root/public HTML and `legacy_export_static_site.py` remain archive material; Vercel's active output is `build/current`. Legacy Streamlit, old paper-trader and DQN examples are explicitly separate from the corrected published pipeline. No old NAV path was edited to improve a new comparison.
-
-[Implementation categories and before/after changes](docs/implementation-log.md) · [Verification record](docs/verification.md)
+The previous September 4 case evidence and model hashes are retained in `artifacts/legacy`. Superseded reports are under `docs/legacy`. Vercel serves the active release from `build/current`. [Archive map](archive/README.md)

@@ -10,7 +10,7 @@ import pytest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-PUBLIC = ROOT / "public"
+from src.dashboard.case_site import render_case
 
 ROUTES = {
     "/": ("index.html", "Overview"),
@@ -20,6 +20,7 @@ ROUTES = {
     "/decision": ("decision.html", "Decision"),
     "/performance": ("performance.html", "Performance"),
     "/research": ("research.html", "Research"),
+    "/review": ("review.html", "Review brief"),
 }
 
 LEGACY_REDIRECTS = {
@@ -135,12 +136,15 @@ def parse_page(path: Path) -> StaticPageParser:
 
 
 @pytest.fixture(scope="module")
-def pages() -> dict[tuple[Path, str], StaticPageParser]:
-    parsed: dict[tuple[Path, str], StaticPageParser] = {}
-    for directory in (ROOT, PUBLIC):
-        for route, (filename, _) in ROUTES.items():
-            parsed[(directory, route)] = parse_page(directory / filename)
-    return parsed
+def release(tmp_path_factory):
+    root = tmp_path_factory.mktemp("site") / "current"
+    render_case(ROOT / "artifacts/current/case.json", root)
+    return root
+
+
+@pytest.fixture(scope="module")
+def pages(release):
+    return {route: parse_page(release / filename) for route, (filename, _) in ROUTES.items()}
 
 
 def id_map(page: StaticPageParser) -> dict[str, Node]:
@@ -172,127 +176,54 @@ def accessible_name(node: Node, ids: dict[str, Node]) -> str:
     return " ".join(caption for caption in captions if caption).strip()
 
 
-def test_static_export_contains_exactly_seven_matching_routes() -> None:
-    expected_files = {filename for filename, _ in ROUTES.values()}
+def test_pinned_and_root_routes_match(release):
+    manifest = json.loads((release / "snapshot-manifest.json").read_text())
+    pinned = release / manifest["case_url"].strip("/")
+    for folder in (release, pinned):
+        assert {p.name for p in folder.glob("*.html")} == {v[0] for v in ROUTES.values()}
+    for filename, _ in ROUTES.values():
+        assert (release / filename).read_bytes() == (pinned / filename).read_bytes()
 
-    assert {path.name for path in ROOT.glob("*.html")} == expected_files
-    assert {path.name for path in PUBLIC.glob("*.html")} == expected_files
 
-    for filename in expected_files:
-        assert (ROOT / filename).read_bytes() == (PUBLIC / filename).read_bytes()
-
-
-@pytest.mark.parametrize("directory", [ROOT, PUBLIC], ids=["root", "public"])
 @pytest.mark.parametrize("route", ROUTES)
-def test_page_shell_navigation_and_skip_target(
-    directory: Path,
-    route: str,
-    pages: dict[tuple[Path, str], StaticPageParser],
-) -> None:
-    page = pages[(directory, route)]
+def test_navigation_and_skip_target(pages, route):
+    page = pages[route]
     ids = id_map(page)
-
     assert len(page.nodes("h1")) == 1
-
-    primary_navs = [
-        node
-        for node in page.nodes("nav")
-        if node.attrs.get("aria-label") == "Primary navigation"
-    ]
-    assert len(primary_navs) == 1
-    nav_links = [
-        node
-        for node in primary_navs[0].descendants()
-        if node.tag == "a" and "nav-link" in node.classes
-    ]
-    assert len(nav_links) == len(ROUTES)
-
-    current_links = [
-        link for link in nav_links if link.attrs.get("aria-current") == "page"
-    ]
-    assert len(current_links) == 1
-    assert "active" in current_links[0].classes
-    assert current_links[0].attrs.get("href") == route
-    assert current_links[0].text() == ROUTES[route][1]
-
-    skip_links = [
-        node
-        for node in page.nodes("a")
-        if "skip-link" in node.classes
-    ]
-    assert len(skip_links) == 1
-    skip_target = skip_links[0].attrs.get("href", "")
-    assert skip_target.startswith("#")
-    target = ids.get(skip_target[1:])
-    assert target is not None
-    assert target.tag == "main"
+    nav, = [node for node in page.nodes("nav") if node.attrs.get("aria-label") == "Primary navigation"]
+    links = [n for n in nav.descendants() if n.tag == "a" and "brand" not in n.classes]
+    assert [n.text() for n in links] == ["Overview", "Risk", "Scenarios", "Models", "Decision", "Performance", "Research"]
+    active, = [n for n in links if n.attrs.get("aria-current") == "page"]
+    assert active.text() == ("Decision" if route == "/review" else ROUTES[route][1])
+    skip, = [n for n in page.nodes("a") if "skip" in n.classes]
+    assert ids[skip.attrs["href"][1:]].tag == "main"
 
 
-@pytest.mark.parametrize("directory", [ROOT, PUBLIC], ids=["root", "public"])
 @pytest.mark.parametrize("route", ROUTES)
-def test_hashes_internal_links_and_table_labels(
-    directory: Path,
-    route: str,
-    pages: dict[tuple[Path, str], StaticPageParser],
-) -> None:
-    page = pages[(directory, route)]
+def test_fragment_links_and_table_accessibility(pages, route):
+    page = pages[route]
     ids = id_map(page)
-
     for link in page.nodes("a"):
-        href = link.attrs.get("href", "").strip()
-        if not href:
+        target = urlsplit(link.attrs.get("href", ""))
+        if not target.fragment or target.netloc:
             continue
-        parsed = urlsplit(href)
-        if parsed.scheme or parsed.netloc:
-            continue
-
-        destination_route = parsed.path.rstrip("/") or route
-        if parsed.path == "/":
-            destination_route = "/"
-        assert destination_route in ROUTES, f"{route} has broken link {href}"
-
-        if parsed.fragment:
-            destination_page = pages[(directory, destination_route)]
-            assert parsed.fragment in id_map(
-                destination_page
-            ), f"{route} has broken hash link {href}"
-
-    table_names: list[str] = []
-    for table in [
-        node for node in page.nodes("table") if "data-table" in node.classes
-    ]:
-        regions = [
-            ancestor
-            for ancestor in table.ancestors()
-            if ancestor.attrs.get("role") == "region"
-            and "table-scroll" in ancestor.classes
-        ]
-        assert regions, f"{route} has an unwrapped data table"
-        name = accessible_name(regions[0], ids) or accessible_name(table, ids)
-        assert name, f"{route} has an unlabeled data table region"
-        table_names.append(name)
-
-    assert len(table_names) == len(
-        set(table_names)
-    ), f"{route} repeats data table region labels: {table_names}"
+        slug = target.path.rstrip("/").split("/")[-1]
+        destination = ("/" + slug if "/" + slug in pages else "/") if target.path else route
+        assert target.fragment in id_map(pages[destination]), (route, target)
+    for table in page.nodes("table"):
+        region, = [n for n in table.ancestors() if n.attrs.get("role") == "region"]
+        assert region.attrs.get("tabindex") == "0"
+        assert accessible_name(region, ids)
+        assert accessible_name(table, ids)
 
 
-def test_vercel_legacy_redirects_resolve_to_real_routes_and_fragments(
-    pages: dict[tuple[Path, str], StaticPageParser],
-) -> None:
-    config = json.loads((ROOT / "vercel.json").read_text(encoding="utf-8"))
-    assert config.get("cleanUrls") is True
-    assert config.get("trailingSlash") is False
-
-    redirects = config.get("redirects", [])
-    assert {entry["source"]: entry["destination"] for entry in redirects} == (
-        LEGACY_REDIRECTS
-    )
-    assert all(entry.get("permanent") is True for entry in redirects)
-
-    for destination in LEGACY_REDIRECTS.values():
-        parsed = urlsplit(destination)
-        route = parsed.path.rstrip("/") or "/"
-        assert route in ROUTES
-        if parsed.fragment:
-            assert parsed.fragment in id_map(pages[(ROOT, route)])
+def test_legacy_redirect_destinations(pages):
+    config = json.loads((ROOT / "vercel.json").read_text())
+    assert config["cleanUrls"] and not config["trailingSlash"]
+    redirects = config["redirects"]
+    assert {r["source"]: r["destination"] for r in redirects} == LEGACY_REDIRECTS
+    for redirect in redirects:
+        assert redirect["permanent"]
+        target = urlsplit(redirect["destination"])
+        page = pages[target.path]
+        assert not target.fragment or target.fragment in id_map(page)

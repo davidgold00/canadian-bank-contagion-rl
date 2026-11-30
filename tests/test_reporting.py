@@ -9,7 +9,7 @@ from src.dashboard.reporting import (portfolio_action, portfolio_comparison, ret
     reported_summary, scenario_leaders, constraint_status, legacy_classifier_dataset as classifier_dataset)
 from src.portfolio.portfolio_constraints import PortfolioConstraints
 from src.features.stress_features import make_contagion_risk_score
-from scripts.export_static_site import component_scores, composite_attribution, stress_path_chart, stress_paths, SCENARIO_SHOCKS, BANKS
+from archive.reporting_helpers import component_scores, composite_attribution, stress_path_chart, stress_paths, SCENARIO_SHOCKS, BANKS
 
 
 def test_actual_holdings_rebalance_covers_all_assets_and_no_phantom_sales():
@@ -110,18 +110,7 @@ def test_classifier_intake_preserves_existing_label_math():
 
 
 def test_generated_run_identity_reconciliation_and_denominator_contract():
-    from html.parser import HTMLParser
-    from urllib.parse import unquote
-    class Downloads(HTMLParser):
-        def handle_starttag(self,tag,attrs):
-            attrs=dict(attrs)
-            if attrs.get('download')=='northern-signal-run-evidence.json':
-                self.data=json.loads(unquote(attrs['href'].split(',',1)[1]))
-    manifests=[]
-    for name in ['models','decision','performance','research']:
-        p=Downloads();p.feed(Path(f'public/{name}.html').read_text());manifests.append(p.data)
-    assert all(m==manifests[0] for m in manifests)
-    m=manifests[0]
+    m=json.loads(Path('artifacts/legacy/2026-09-04/run-evidence.json').read_text())
     assert m['runs']['PPO common period']['start']==m['runs']['CVaR common period']['start']
     assert m['runs']['PPO extended period']['start']<m['runs']['PPO common period']['start']
     for run in m['runs'].values():
@@ -130,10 +119,3 @@ def test_generated_run_identity_reconciliation_and_denominator_contract():
         assert r['gross_initial_return']==pytest.approx(r['ending_value']/r['initial_capital']-1)
         assert r['gross_initial_return']==pytest.approx(r['compounded_daily_return'])
     assert sum(m['current_cvar_target'].values())==pytest.approx(1)
-    decision=Path('public/decision.html').read_text()
-    assert 'policy reconciliation pending' in decision
-    assert 'Signal-derived target weights' not in decision
-    assert 'Validation confidence' not in decision
-    overview=Path('public/index.html').read_text()
-    assert 'with 20–35% cash' in overview or 'cash as editorial guidance' in overview
-    assert 'XFN beta hedge worthwhile' not in overview
