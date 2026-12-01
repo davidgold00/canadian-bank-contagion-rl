@@ -79,16 +79,19 @@ function mountRefresh() {
   const section = button.closest('.update-box');
   const session = document.querySelector('#live-session');
   const receipt = document.querySelector('#agent-receipt');
-  const {featureDate, page, caseUrl} = document.body.dataset;
+  const {featureDate, page, caseUrl, publishedMarket} = document.body.dataset;
+  const publishedScore = document.querySelector('#published-market');
+  const earliestDate = publishedMarket || featureDate;
   section.hidden = false;
   let current;
   const lastChecked = update => 'Providers checked ' + timestamp.format(new Date(update.checked_at)) + ' ET.';
 
-  function display(update) {
+  function display(update, published = false) {
     const firstDisplay = !current;
     showLiveView(results, update, page, caseUrl);
     showAgentReceipt(receipt, update);
-    session.textContent = 'Complete inputs through ' + update.feature_date;
+    session.textContent = (published ? 'Last verified close ' : 'Complete inputs through ') + update.feature_date;
+    publishedScore?.remove();
     current = update;
     const fragment = document.getElementById(location.hash.slice(1));
     if (firstDisplay && fragment?.closest('#live-results')) fragment.scrollIntoView();
@@ -96,12 +99,23 @@ function mountRefresh() {
 
   try {
     const saved = validateRefresh(JSON.parse(sessionStorage.getItem(SESSION_KEY)));
-    if (saved.feature_date >= featureDate) {
+    if (saved.feature_date >= earliestDate) {
       display(saved);
       status.textContent = lastChecked(saved);
     }
   } catch {
     // The refresh works with storage disabled or when starting a new tab.
+  }
+
+  async function displayPublished() {
+    try {
+      const response = await fetch(caseUrl + 'market-snapshot.json');
+      if (!response.ok) return;
+      const baseline = validateRefresh(await response.json());
+      if (!current && baseline.feature_date === publishedMarket) display(baseline, true);
+    } catch {
+      // The provider check and the static market reading remain available.
+    }
   }
 
   async function check() {
@@ -112,7 +126,7 @@ function mountRefresh() {
     const timer = setTimeout(() => controller.abort(), 65000);
     try {
       const update = await refreshData(fetch, controller.signal);
-      const previousDate = current?.feature_date || featureDate;
+      const previousDate = current?.feature_date || earliestDate;
       const previousId = current?.refresh_id;
       if (previousDate && update.feature_date < previousDate) {
         throw new Error('The provider response was older than the displayed session.');
@@ -124,7 +138,7 @@ function mountRefresh() {
       const message = error.name === 'AbortError' ? 'The refresh timed out.' : error.message;
       status.textContent = (navigator.onLine === false ? 'You appear to be offline.' : message)
         + (current ? ' Showing the previous successful check. ' + lastChecked(current)
-          : ' Try another check or open the saved analysis below.');
+          : ' Try checking again.');
     } finally {
       clearTimeout(timer);
       section.removeAttribute('aria-busy');
@@ -133,6 +147,7 @@ function mountRefresh() {
   }
 
   button.addEventListener('click', check);
+  if (!current && publishedMarket) displayPublished();
   if (!current || Date.now() - Date.parse(current.checked_at) >= RECHECK_AFTER_MS) check();
 }
 

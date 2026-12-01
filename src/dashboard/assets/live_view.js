@@ -183,7 +183,7 @@ function overview(container, update, base) {
   const record = update.score_record;
   const pair = largestPair(update);
   const driver = update.components[0];
-  context.append(element('h2', 'How unusual is today?'),
+  context.append(element('h2', 'How unusual was the latest reading?'),
     element('strong', 'Above ' + percent(record.pct_below) + ' of earlier readings', 'history-rank'),
     element('p', 'Historical median ' + record.median.toFixed(1) + ' across '
       + record.prior_sessions.toLocaleString('en-CA') + ' complete sessions since '
@@ -259,7 +259,7 @@ function researchReview({portfolio, feature_date}, base) {
   reasons.append(...portfolio.review.reasons.map(reason => element('li', reason)));
   panel.append(element('strong', disposition(portfolio.review)), element('p', cashSummary(portfolio)), reasons);
   return [
-    element('p', 'Live lab inputs through ' + feature_date + '.', 'snapshot-note'),
+    element('p', 'Model inputs through ' + feature_date + '.', 'snapshot-note'),
     panel,
     element('p', 'Dated ETF holdings would be needed to assess total bank and issuer exposure. The review applies to a simulated portfolio.'),
     explain('cash-explanation', 'Why does the simulation hold cash?', base + 'models#cvar-strategy'),

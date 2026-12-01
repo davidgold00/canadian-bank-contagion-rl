@@ -9,7 +9,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.research.config import CONFIG_PATH, load_research_config
-from src.research.provenance import digest, object_id, prepare_dataset, utcnow, write_json
+from src.research.provenance import digest, object_id, prepare_dataset, utcnow, verify_case_evidence, write_json
 
 PPO_STUDY = Path("experiments/ppo-stress-observation-v1")
 
@@ -80,7 +80,7 @@ def check_history(previous: str | Path, current: str | Path) -> None:
                              "Retain this intake and explicitly evaluate a new input version.")
 
 
-def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
+def rebuild(download: bool = False, config: str | Path = CONFIG_PATH, *, capture_live: bool = False) -> dict:
     """Update the proposal and site while preserving the frozen evaluation period."""
     settings = load_research_config(config)
     job = Path("build/jobs") / (utcnow().replace(":", "-") + "-" + uuid4().hex[:8])
@@ -119,6 +119,21 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
                 check_history(previous, dataset)
             else:
                 stage("Verify pinned inputs and frozen evaluations")
+            previous_case = (json.loads(settings.current_case.read_text())
+                             if settings.current_case.is_file() else None)
+            live_snapshot = previous_case.get("live_snapshot") if previous_case and not download else None
+            if live_snapshot or (capture_live and previous_case):
+                verify_case_evidence(previous_case)
+            if capture_live:
+                from src.research.live_refresh import RefreshReference, update_observations
+
+                if previous_case is None:
+                    raise ValueError("Prepare a research case before capturing current market data")
+                stage("Capture the latest verified market reading")
+                captured = update_observations(RefreshReference.from_case(previous_case))
+                if live_snapshot and captured["feature_date"] < live_snapshot["feature_date"]:
+                    raise ValueError("Provider inputs are older than the published market reading")
+                live_snapshot = captured
             from src.research.case import build_case
             stage("Prepare the current paper path and proposal")
             case = build_case(dataset, settings.evaluation, job / "prepared",
@@ -126,7 +141,7 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
                               evaluation_dataset=settings.dataset,
                               ppo_stress_study=published_ppo_study(),
                               ppo_stress_exposure=published_ppo_exposure(),
-                              ppo_fixed_cash=published_fixed_cash())
+                              ppo_fixed_cash=published_fixed_cash(), live_snapshot=live_snapshot)
             from src.dashboard.case_site import render_case
             stage("Render and validate the immutable release")
             render_case(job / "prepared/case.json")
@@ -149,6 +164,8 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--download", action="store_true")
+    parser.add_argument("--capture-live", action="store_true",
+                        help="publish the latest complete provider check alongside the frozen studies")
     parser.add_argument("--config", type=Path, default=CONFIG_PATH)
     args = parser.parse_args()
-    rebuild(args.download, args.config)
+    rebuild(args.download, args.config, capture_live=args.capture_live)

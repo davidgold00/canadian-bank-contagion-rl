@@ -72,6 +72,8 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
     for name in ("ppo-stress-exposure.json", "fixed-cash-evidence.json", "fixed-cash-results.csv"):
         if (pinned + name).lstrip("/") in catalogue["files"]:
             evidence.append(name)
+    if "market_date" in manifest:
+        evidence.append("market-snapshot.json")
     if "fixed-cash-evidence.json" in evidence:
         if "fixed-cash-study" not in _Anchors(pages["/performance"].decode()).anchors:
             raise RuntimeError("Published fixed-cash evidence is missing from the performance page")
@@ -92,7 +94,8 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
     if verify_refresh:
         result = json.loads(get("/api/refresh"))
         if (result.get("schema_version") != 1 or not result.get("feature_date")
-                or result["feature_date"] < manifest["feature_date"] or not result.get("portfolio")):
+                or result["feature_date"] < manifest.get("market_date", manifest["feature_date"])
+                or not result.get("portfolio")):
             raise RuntimeError("The live refresh did not return a complete current view")
         print(f"Verified provider refresh through {result['feature_date']}")
 

@@ -295,7 +295,7 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
                previous_case: str | Path | None = None, prior_snapshots: Path | None = None,
                *, evaluation_dataset: str | Path | None = None,
                ppo_stress_study: dict | None = None, ppo_stress_exposure: list | None = None,
-               ppo_fixed_cash: dict | None = None) -> dict:
+               ppo_fixed_cash: dict | None = None, live_snapshot: dict | None = None) -> dict:
     """Build a current proposal and tie it to a reproducible, immutable historical comparison."""
     dataset, evaluation_dir, output = Path(dataset), Path(evaluation_dir), Path(output)
     provenance = verify_prepared_dataset(dataset)
@@ -307,6 +307,8 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
     results = json.loads((evaluation_dir / "results.json").read_text())
     if results["evaluation_id"] != evaluation["id"] or results["input_hashes"] != evaluation["input_hashes"]:
         raise ValueError("Historical results do not match the frozen comparison")
+    if live_snapshot and live_snapshot["frozen_through"] != results["end"]:
+        raise ValueError("Published market reading refers to a different frozen evaluation")
     ppo = evaluation["ppo"]
     if ppo:
         validate_ppo(evaluation_dir, ppo, protocol)
@@ -319,7 +321,7 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
     supplemental = {
         key: evidence for key, evidence in {
             "ppo_stress_study": ppo_stress_study, "ppo_stress_exposure": ppo_stress_exposure,
-            "ppo_fixed_cash": ppo_fixed_cash,
+            "ppo_fixed_cash": ppo_fixed_cash, "live_snapshot": live_snapshot,
         }.items() if evidence is not None
     }
     snapshot_id = "case-" + object_id({
@@ -352,6 +354,8 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
         frozen_prices = pd.read_csv(frozen_dataset / "prices.csv", index_col=0, parse_dates=True)
         frozen_features = pd.read_csv(frozen_dataset / "features.csv", index_col=0, parse_dates=True)
     end = str(prices.index[-1].date())
+    if live_snapshot and live_snapshot["feature_date"] < end:
+        raise ValueError("Published market reading is older than the prepared case")
     benchmarks = evaluation["benchmarks"]
     if evaluation["input_hashes"] == provenance["hashes"] and end == protocol["portfolio_evaluation_end"]:
         cvar = benchmarks["CVaR paper mandate"]
@@ -460,6 +464,7 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
     evidence_hash = object_id(case)
     case["manifest"] = {
         "schema_version": 1, "snapshot_id": snapshot_id, "generated_at": utcnow(), "feature_date": end,
+        **({"market_date": live_snapshot["feature_date"]} if live_snapshot else {}),
         "source_status": provenance["status"], "case_url": f"/snapshots/{snapshot_id}/",
         "source_revision": subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip(),
         "source_tree_hash": source_hash, "method": method, "evidence_hash": evidence_hash,

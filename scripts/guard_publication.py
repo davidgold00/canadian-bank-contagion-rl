@@ -6,7 +6,8 @@ from urllib.error import HTTPError
 
 def may_publish(candidate,current):
     if candidate['snapshot_id']==current['snapshot_id']:return
-    if candidate['feature_date']<current['feature_date']:raise ValueError('Refusing to publish an older data snapshot')
+    if candidate.get('market_date', candidate['feature_date']) < current.get('market_date', current['feature_date']):
+        raise ValueError('Refusing to publish an older data snapshot')
     if datetime.fromisoformat(candidate['generated_at'])<datetime.fromisoformat(current['generated_at']):raise ValueError('Refusing to publish an older prepared case after a newer one')
 
 def guard(url,case):

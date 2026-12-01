@@ -274,3 +274,18 @@ def test_fixed_cash_snapshot_matches_verified_follow_up(release, pages):
     study = id_map(pages["/performance"])["fixed-cash-study"]
     assert "inconclusive" in study.text()
     assert "-10.37 [-23.00, +1.10]" in study.text()
+
+
+def test_current_market_date_and_historical_dates_have_distinct_places(release, pages):
+    manifest = json.loads((release / "snapshot-manifest.json").read_text())
+    pinned = release / manifest["case_url"].strip("/")
+    case = json.loads((pinned / "case.json").read_text())
+    live = json.loads((pinned / "market-snapshot.json").read_text())
+    assert live == case["live_snapshot"]
+    assert live["feature_date"] == manifest["market_date"]
+    assert live["frozen_through"] == case["results"]["end"]
+    overview = id_map(pages["/"])
+    assert manifest["market_date"] in overview["published-market"].text()
+    assert f"{live['score']:.1f}" in overview["published-market"].text()
+    assert "Outcomes observed through" not in overview["forward-test"].text()
+    assert "Outcomes observed through" in id_map(pages["/risk"])["forward-test"].text()

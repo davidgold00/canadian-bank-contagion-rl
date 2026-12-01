@@ -15,8 +15,8 @@ LABELS = {'overview': 'Overview', 'risk': 'Score history', 'performance': 'PPO r
           'scenarios': 'Scenarios', 'models': 'Methods', 'decision': 'CVaR lab', 'research': 'Data'}
 COLORS=['#006d68','#985b20','#4857a4','#984470','#527241','#6b6260']
 PAGE_TITLES = {
-    'overview': ('Canadian bank contagion score', 'See how stressed the Big Six are, where today ranks in history, and what similar readings have signaled five sessions ahead.'),
-    'risk': ('Contagion score history', 'Compare today’s reading with past stress, then trace changes to the five inputs and the bank return network.'),
+    'overview': ('Canadian bank contagion score', 'See the latest complete market reading for the Big Six, its recent trend, and what drove it.'),
+    'risk': ('Contagion score history', 'Compare the latest complete session with past stress, then trace changes to the five inputs and the bank return network.'),
     'decision': ('CVaR allocation lab', 'Test how a downside-focused optimizer reacts to the current stress regime in a simulated portfolio.'),
     'performance': ('PPO results', 'Two matched studies test what the bank-stress score adds to simulated allocation across 2020–25.'),
     'scenarios': ('Shock scenarios', 'See how the same shock plays out across the observed return network and a network with equal links.'),
@@ -128,7 +128,7 @@ CASH_EXPLANATION = (
 )
 
 
-def shell(c: dict, page: str, body: str, *, brief: bool = False, lead: str = "") -> str:
+def shell(c: dict, page: str, body: str, *, brief: bool = False) -> str:
     """Wrap one page with pinned navigation, provenance and publication controls."""
     manifest = c['manifest']
     base = e(manifest['case_url'])
@@ -147,18 +147,36 @@ def shell(c: dict, page: str, body: str, *, brief: bool = False, lead: str = "")
         f'<section id="{anchor}" class="live-section"><h2>{heading}</h2><div data-live-section="{anchor}"></div></section>'
         for anchor, heading in zip(slots[::2], slots[1::2], strict=True)
     )
+    market = c.get('live_snapshot')
+    published_date = market['feature_date'] if market else manifest['feature_date']
+    published_score = ''
+    if page == 'overview':
+        score = market if market else c
+        label = 'Last verified market close' if market else 'Archived market close'
+        published_score = f'''<section class="market-lead" id="published-market">
+          <div class="stress-panel">
+            <h2>Contagion risk score</h2>
+            <p class="score-change">{label} · <time datetime="{e(published_date)}">{e(published_date)}</time></p>
+            <div class="score-row">
+              <div class="metric-number"><strong>{number(score['score'])}</strong><small>/ 100</small></div>
+              <span class="regime" data-regime="{e(score['regime'].lower())}">{e(score['regime'])}</span>
+            </div>
+          </div>
+        </section>'''
+    session_label = f'Last verified close {published_date}' if market else 'Awaiting provider check'
     toolbar = f'''<section class="update-box" aria-label="Market data refresh agent" hidden>
       <div class="update-row">
         <div>
           <p class="agent-label">Live market data</p>
-          <strong id="live-session">Awaiting provider check</strong>
+          <strong id="live-session">{e(session_label)}</strong>
         </div>
         <button id="check-update">Check for updated data</button>
       </div>
       <p class="status" id="update-status" role="status" aria-live="polite"></p>
       {help_link('agent-evidence', 'Learn about the refresh agent', base + 'research#agents')}
     </section>
-    <noscript><p class="callout">Enable JavaScript to check the data providers. The dated research remains available below.</p></noscript>
+    <noscript><p class="callout">Enable JavaScript to check for a newer market close.</p></noscript>
+    {published_score}
     <div id="live-results" hidden>{live_content}</div>''' if live else ''
     explanations = ''
     if live:
@@ -175,8 +193,6 @@ def shell(c: dict, page: str, body: str, *, brief: bool = False, lead: str = "")
                                CASH_EXPLANATION + '<p id="cash-evidence"></p>')
     if not live and not brief:
         body = ''.join(f'<span id="{anchor}"></span>' for anchor in slots[::2]) + body
-    snapshot_note = (f'<p class="snapshot-note">Frozen lab inputs · {e(manifest["feature_date"])}</p>'
-                     if brief else '')
     content = body + toolbar if page in ('performance', 'models') else toolbar + body
     return f'''<!doctype html>
 <html lang="en">
@@ -187,22 +203,20 @@ def shell(c: dict, page: str, body: str, *, brief: bool = False, lead: str = "")
   <title>{e(title)} | Northern Signal</title>
   <link rel="stylesheet" href="{base}assets/review.css">
 </head>
-<body data-page="{page}" data-case-url="{base}" data-snapshot="{e(manifest['snapshot_id'])}" data-feature-date="{e(manifest['feature_date'])}">
+<body data-page="{page}" data-case-url="{base}" data-snapshot="{e(manifest['snapshot_id'])}" data-feature-date="{e(manifest['feature_date'])}"{f' data-published-market="{e(published_date)}"' if market and live else ''}>
   <a class="skip button" href="#main-content">Skip to main content</a>
   <nav class="global" aria-label="Primary navigation">
     <div class="nav-inner">
-      <a class="brand" href="{base}">Northern Signal</a>
+      <a class="brand" href="/" aria-label="Northern Signal, latest market view">Northern Signal</a>
       <button id="nav-toggle" class="secondary" aria-expanded="false" aria-controls="nav-links">Menu</button>
       <div class="nav-links" id="nav-links">{"".join(links)}</div>
     </div>
   </nav>
   <main id="main-content" tabindex="-1">
     <header class="page-heading">
-      {snapshot_note}
       <h1>{e(title)}</h1>
       <p class="intro">{e(subtitle)}</p>
     </header>
-    {lead}
     {content}
     {explanations}
   </main>
@@ -227,8 +241,8 @@ def nextlink(c: dict, page: str, label: str) -> str:
 
 
 def saved_analysis(c: dict, body: str, label: str) -> str:
-    return (f'<details class="saved-analysis"><summary>{e(label)} · {case_date(c)}</summary>'
-            f'<div class="detail-body">{body}</div></details>')
+    return (f'<details class="saved-analysis"><summary>{e(label)}</summary>'
+            f'<div class="detail-body"><p class="snapshot-note">Archive date {case_date(c)}</p>{body}</div></details>')
 
 
 def forward_evidence(c: dict, *, show_bands: bool = False) -> str:
@@ -243,6 +257,11 @@ def forward_evidence(c: dict, *, show_bands: bool = False) -> str:
     test_dates = study['test']
     all_test = test_dates['bands']['All sessions']
     title = 'What did the score signal five sessions ahead?'
+    if not show_bands:
+        return section('forward-test', 'Historical evidence on similar readings',
+                       '<div id="market-analog"></div><div class="actions">'
+                       + help_link('forecast-explanation', 'How to read the forward test', base + 'models#validation')
+                       + f'<a href="{base}risk#forward-test">See the held-out results →</a></div>')
     if persistence is not None and learned is not None:
         result = ('The current score gave the stronger ranking of future elevated readings.'
                   if persistence > learned else 'The classifier matched or improved on the current-score baseline.')
@@ -256,26 +275,23 @@ def forward_evidence(c: dict, *, show_bands: bool = False) -> str:
             + '<p class="muted">Ranking metric is average precision. Held-out starting dates '
             + f'{e(test_dates["start"])} to {e(test_dates["end"])}. '
             + f'Outcomes observed through {e(study["last_test_outcome"])}.</p>')
-    if show_bands:
-        history = study['history']
-        def rate(row):
-            total = row['sessions']
-            return f'{row["elevated"]} of {total} ({pct(row["elevated"] / total)})' if total else '0 starting sessions'
-        body += (
-            '<h3>Starting stress level and what followed</h3>'
-            + table(['Starting regime', 'Historical record', 'Held-out test'],
-                    [[band, rate(counts), rate(test_dates['bands'][band])]
-                     for band, counts in history['bands'].items()],
-                    f'Elevated readings {study["horizon"]} sessions later')
-            + f'<p class="muted">The historical record covers starting dates {e(history["start"])} through '
-              f'{e(history["end"])} and includes the training years. Consecutive starting dates can share outcomes from the same episode.</p>'
-        )
-    if not show_bands:
-        body += '<div id="market-analog"></div>'
+    history = study['history']
+
+    def rate(row):
+        total = row['sessions']
+        return f'{row["elevated"]} of {total} ({pct(row["elevated"] / total)})' if total else '0 starting sessions'
+
+    body += (
+        '<h3>Starting stress level and what followed</h3>'
+        + table(['Starting regime', 'Historical record', 'Held-out test'],
+                [[band, rate(counts), rate(test_dates['bands'][band])]
+                 for band, counts in history['bands'].items()],
+                f'Elevated readings {study["horizon"]} sessions later')
+        + f'<p class="muted">The historical record covers starting dates {e(history["start"])} through '
+          f'{e(history["end"])} and includes the training years. Consecutive starting dates can share outcomes from the same episode.</p>'
+    )
     body += '<div class="actions">' + help_link('forecast-explanation', 'How to read the forward test', base + 'models#validation')
-    destination = 'models#validation' if show_bands else 'risk#forward-test'
-    label = 'Inspect validation metrics' if show_bands else 'Compare outcomes by stress regime'
-    body += f'<a href="{base}{destination}">{label} →</a></div>'
+    body += f'<a href="{base}models#validation">Inspect validation metrics →</a></div>'
     return section('forward-test', title, body)
 
 
@@ -328,24 +344,15 @@ def case_disposition_title(c):
             else 'How the proposal was reviewed')
 
 
-def case_study_title(c):
-    return f'{case_date(c)} case study: {case_disposition_title(c)}'
-
-
-def case_takeaway(c, page):
+def case_takeaway(c):
     base = c['manifest']['case_url']
     proposal = pct(c['proposal']['weights'][-1], 0)
     guidance = e(c['guidance']['cash_text'])
     status = c['review']['status'].replace(' — ', ', ').rstrip('.')
-    links = []
-    if page != 'review':
-        links.append(f'<a href="{base}review">Read the {case_date(c)} case study →</a>')
-    if page != 'decision':
-        links.append(f'<a href="{base}decision#review">Compare with the current CVaR simulation →</a>')
     return (f'<p><strong>The simulation proposed {proposal} cash against {guidance} review guidance.</strong> '
             f'<strong>{e(status)}.</strong> Available ETF holdings data '
             'could not establish total exposure to individual banks.</p>'
-            f'<div class="actions">{"".join(links)}</div>')
+            f'<div class="actions"><a href="{base}decision#review">Open the current CVaR simulation →</a></div>')
 
 
 def overview(c):
@@ -355,16 +362,13 @@ def overview(c):
         content = section('ppo-follow-up', 'Giving PPO the stress score barely changed its downside',
                           study_takeaway(c['ppo_stress_study'])
                           + f'<p><a href="{base}performance#ppo-stress-study">See the period results and portfolio exposures →</a></p>')
-    content += section('september-case', case_study_title(c),
-                       case_takeaway(c, 'overview'))
     content += forward_evidence(c)
-    content += saved_analysis(c, metrics([('Contagion risk score', number(c['score']) + ' / 100'),
-                                         ('Regime', c['regime'])]), 'Frozen market reading')
     if c.get('stress_outcomes'):
         study_json = json.dumps(c['stress_outcomes']).replace('<', '\\u003c')
         content += f'<script type="application/json" id="stress-study">{study_json}</script>'
     content += '<div id="ppo-results" class="actions">' + help_link('ppo-explanation', 'Learn about the PPO agents', base + 'models#rl-strategy')
     content += f'<a href="{base}performance#ppo-results">Earlier PPO backtest →</a></div>'
+    content += f'<p id="september-case"><a href="{base}review">Archived CVaR case study</a></p>'
     return shell(c, 'overview', content)
 
 def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]], sessions: int) -> str:
@@ -434,10 +438,8 @@ def decision(c):
     body+=section('mechanism','Why is this a model proposal, not a mandate?', '<p>The optimizer balances a clipped trailing-return estimate against historical tail loss, covariance, graph terms and turnover, subject to the selected paper constraints. The score informs regime limits and graph treatment. None of those inputs, alone, explains an exact final weight.</p><p>ETFs retain historical market-return risk but are outside the six-bank graph’s explicit node treatment. Controlled comparisons in Models test how much that modeling choice changes this proposal.</p>')
     body+=details('Proposal identity and configuration',f'<p>Proposal: <code>{p["id"]}</code>. As of {p["as_of"]}. Scope: {p["kind"]}.</p><pre>{e(json.dumps(p["configuration"],indent=2))}</pre><p>The former snapshot configuration remains a separate experiment. Its equal-weight prior and different penalties are not this paper portfolio’s next rebalance.</p>')
     body+=f'<div class="actions"><a class="button secondary" href="{base}review">Open printable review brief</a><a class="button secondary" href="{base}models#cvar-strategy">Inspect controlled diagnostics</a></div>'
-    lead = section('september-case', case_study_title(c),
-                   case_takeaway(c, 'decision'))
-    return shell(c, 'decision', saved_analysis(c, explanation + body, 'Inspect the frozen case')
-                 + nextlink(c, 'performance', 'Compare historical performance'), lead=lead)
+    archive = f'<div id="september-case">{saved_analysis(c, explanation + body, "Archived CVaR case study")}</div>'
+    return shell(c, 'decision', archive + nextlink(c, 'performance', 'Compare historical performance'))
 
 
 POLICY_LABELS = {
@@ -881,7 +883,7 @@ def brief_markdown(c):
     return f'''# Northern Signal — research review\n\nCase: {m['snapshot_id']}\nFeatures through: {m['feature_date']}\nSource status: {m['source_status']}; historical release timestamps incomplete.\n\n## Question\nDoes the evidence support this indicative allocation under the existing paper mandate?\n\n## Observation\nContagion risk score: {c['score']:.1f}/100, not a crisis probability.\nLargest contributions: {top}.\n\n## Proposal and holdings\nProposal: {p['id']}; actual prior holdings and existing CVaR paper configuration.\nActual paper cash: {c['actual_weights'][-1]:.1%}; proposal cash: {p['weights'][-1]:.1%}.\nEditorial cash guidance: {c['guidance']['cash_text']}.\n\n## Review disposition\n{c['review']['status']}\n{chr(10).join('- '+x for x in c['review']['reasons'])}\nEconomic bank/issuer exposure: not assessable without dated ETF look-through.\nThis is not investment approval.\n\n## Historical evidence\nCorrected next-close comparison: {r['start']} to {r['end']}.\nCVaR ending wealth: {money(r['metrics']['ending_value'])}; maximum drawdown: {pct(r['metrics']['max_drawdown'])}.\nCompare PPO and development-fixed / equal-weight allocations on the Performance page.\nThe classifier predicts future composite-score rankings, not profitable timing.\n\n## What could change the review?\n{chr(10).join('- '+x for x in c['review']['next_evidence'])}\n\n## Supporting sensitivities\nScenarios do not condition the optimizer. A selected scenario can be attached to the on-screen brief with its exact URL parameters.\n\n## Reproduction\nPinned case: {m['case_url']}\nExact weights, labels, histories and hashes: case.json\n'''
 
 def brief(c):
-    body=f'<div class="actions no-print"><button id="print-brief">Print / save PDF</button><a class="button secondary" href="{c["manifest"]["case_url"]}review.md" download>Download brief</a></div>'+case_takeaway(c, 'review')+review(c)
+    body=f'<div class="actions no-print"><button id="print-brief">Print / save PDF</button><a class="button secondary" href="{c["manifest"]["case_url"]}review.md" download>Download brief</a></div>'+case_takeaway(c)+review(c)
     body+=section('brief-observation','Observation and proposal',f'<p>The score is {number(c["score"])} / 100. '+e('; '.join(f'{x["component"]} contributes {x["contribution"]:.1f} points' for x in c['components'][:3]))+'.</p>'+table(['Asset','Actual','Indicative proposal'],[[a,pct(c['actual_weights'][i]),pct(c['proposal']['weights'][i])] for i,a in enumerate(c['benchmarks']['CVaR paper mandate']['assets'])],'One proposal, existing paper mandate'))
     body+=section('brief-evidence','Historical comparison',table(['Run','Ending wealth','Max drawdown'],[[display_name(n),money(r['metrics']['ending_value']),pct(r['metrics']['max_drawdown'])] for n,r in c['benchmarks'].items()],'Corrected same-period next-close simulations'))
     body+=section('brief-next','What would change this conclusion?','<ul>'+''.join('<li>'+e(x)+'</li>' for x in c['review']['next_evidence'])+'</ul><p>Historical macro release timestamps and economic ETF exposure remain incomplete. Scenarios and classifier results are separate supporting experiments.</p><div id="attached-scenario" class="callout" hidden></div>')
@@ -908,6 +910,8 @@ def render_case(case_path: str | Path, output: str | Path = 'build/current') -> 
             (fresh/filename).write_text(html);(staging/filename).write_text(html)
         shutil.copytree(Path(__file__).with_name('assets'),fresh/'assets')
         (fresh / 'case.json').write_bytes(payload)
+        if 'live_snapshot' in c:
+            write_json(fresh/'market-snapshot.json', c['live_snapshot'])
         write_json(fresh/'legacy-evidence.json',c['legacy'])
         if 'results' in c:
             write_json(fresh/'results.json', c['results'])

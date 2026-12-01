@@ -4,6 +4,8 @@ Northern Signal publishes immutable research cases and checks current providers 
 
 The agent uses the existing Python pipeline and runs within the Vercel function. It needs no LLM, API key, scheduler or database. Sequential checks fetch fresh inputs. Concurrent checks on the same warm process can share in-flight work. Published artifacts remain available during provider failures.
 
+Run `.venv/bin/python scripts/rebuild_research.py --capture-live` to capture the latest complete provider response in a new versioned release. The homepage displays that reading immediately and refreshes on load. The captured response also supplies the live pages while a check runs or if providers are unavailable.
+
 The live view uses the provider's current adjusted history. Its CVaR path is a model-derived replay from the saved comparison's start date. Historical adjustments can revise that replay. The matched evaluation, PPO results and saved case remain reproducible from the versioned research inputs.
 
 ## Four explicit stages

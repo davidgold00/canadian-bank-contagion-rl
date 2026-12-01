@@ -14,7 +14,7 @@ async function main() {
   });
   const routes = ['', 'risk', 'decision', 'scenarios', 'models', 'performance', 'research', 'review'];
   const current = JSON.parse(fs.readFileSync('artifacts/current/case.json', 'utf8'));
-  const date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const date = current.live_snapshot?.feature_date ?? new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const severeScore = 85;
   const scoreRecord = {
     ...current.score_record,
@@ -67,6 +67,8 @@ async function main() {
           assert.match(await page.locator('#ppo-follow-up').innerText(), /2024–25.*slightly smaller tail losses/);
           assert.match(await page.locator('#market-analog').innerText(),
             /historical record, 356 of 367 Severe sessions \(97.0%\).*zero Severe starting sessions/si);
+          assert.ok(!(await page.locator('main').innerText()).includes('Outcomes observed through'));
+          assert.equal(await page.locator('main .saved-analysis').count(), 0);
         } else if (slug === 'performance') {
           const chart = page.locator('.study-visuals');
           assert.equal(await chart.locator('.interval-row').count(), 4);
@@ -82,8 +84,8 @@ async function main() {
           await page.keyboard.press('Enter');
           assert.match(await page.locator('#fixed-cash-study').innerText(), /inconclusive.*-10.37 \[-23.00, \+1.10\]/s);
         } else if (slug === 'decision') {
-          assert.match(await page.locator('#september-case').innerText(), /proposed 10% cash against 20–35%/);
-          assert.match(await page.locator('#review').innerText(), /Live lab inputs through.*worst 5% of historical daily outcomes/s);
+          assert.equal(await page.locator('#september-case > details').getAttribute('open'), null);
+          assert.match(await page.locator('#review').innerText(), /Model inputs through.*worst 5% of historical daily outcomes/s);
         } else if (slug === 'review') {
           assert.match(await page.locator('h1').innerText(), /Sep 4, 2026 case study/);
           assert.match(await page.locator('main').innerText(), /proposed 10% cash against 20–35%/);
@@ -162,14 +164,14 @@ async function main() {
       await page.getByRole('link', {name: 'Learn about the PPO agents'}).click();
       await page.getByRole('dialog', {name: 'How to read the PPO backtest'}).getByRole('button', {name: 'Close'}).click();
       assert.equal(await page.locator('#live-results').getByText('Research disposition').count(), 0);
-      const next = new Date().toISOString().slice(0, 10);
+      const next = new Date(Date.parse(date) + 86400000).toISOString().slice(0, 10);
       payload = {...fixture, refresh_id: 'live-new-inputs', feature_date: next, score: 99.9,
         history: [...fixture.history, {date: next, score: 99.9}],
         score_record: {pct_below: 1, median: scoreRecord.median, prior_sessions: scoreRecord.history.length,
           history: [...scoreRecord.history, {date: next, score: 99.9}]}};
       await page.locator('#check-update').click();
       await page.locator('#live-session').filter({hasText: next}).waitFor();
-      assert.match(await page.locator('.metric-number').innerText(), /99\.9/);
+      assert.match(await page.locator('#live-results .metric-number').innerText(), /99\.9/);
       assert.equal(await page.locator('.history-range').inputValue(), 'all');
       assert.ok(!(await page.locator('.page-heading').innerText()).includes(current.manifest.feature_date));
       await page.goto(base + '/risk#composite-score');
@@ -198,6 +200,23 @@ async function main() {
     const catalogue = await (await page.request.get(base + '/publication-catalog.json')).json();
     const paths = ['case.json', 'ppo-stress-study.json', 'ppo-stress-exposure.json',
       'fixed-cash-evidence.json', 'fixed-cash-results.csv', 'review.md'];
+    if (current.live_snapshot) {
+      paths.push('market-snapshot.json');
+      const fallback = await browser.newPage({viewport: {width: 390, height: 900}});
+      await fallback.route('**/api/refresh', route => route.fulfill({status: 503, json: {error: 'Providers unavailable'}}));
+      await fallback.goto(base + '/');
+      await fallback.locator('#live-session').filter({hasText: 'Last verified close ' + date}).waitFor();
+      await fallback.locator('#update-status').filter({hasText: 'Providers unavailable'}).waitFor();
+      await fallback.locator('#live-results').waitFor({state: 'visible'});
+      assert.match(await fallback.locator('#live-results .metric-number').innerText(),
+        new RegExp(current.live_snapshot.score.toFixed(1)));
+      await fallback.close();
+
+      const withoutScripts = await browser.newPage({javaScriptEnabled: false, viewport: {width: 390, height: 900}});
+      await withoutScripts.goto(base + '/');
+      assert.equal(await withoutScripts.locator('#published-market time').getAttribute('datetime'), date);
+      await withoutScripts.close();
+    }
     for (const file of paths) {
       const location = manifest.case_url + file;
       const response = await page.request.get(base + location);
