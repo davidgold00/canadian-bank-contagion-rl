@@ -6,14 +6,13 @@ import importlib.metadata
 import numpy as np
 import pandas as pd
 from .provenance import ASSETS,TRADABLES,digest,object_id,write_json,utcnow
-from .execution import ObservationSpec,observation,constrained_ppo,simulate
+from .execution import ObservationSpec,observation,observation_arrays,constrained_ppo,simulate
 from src.rl.env import CanadianBankContagionEnv
 from src.rl.reward import portfolio_reward
 
 def ppo_policy(model,spec,prices,features):
-    p=prices[[a for a in spec.assets if a!='cash']]; spec.validate(p,features)
-    r=p.pct_change(fill_method=None).fillna(0); r['cash']=0; rr=r[list(spec.assets)].to_numpy(float)
-    ff=np.nan_to_num(features.reindex(p.index)[list(spec.features)].to_numpy(float),nan=0,posinf=0,neginf=0)
+    p=prices[[a for a in spec.assets if a!='cash']]
+    rr,ff=observation_arrays(p,features,spec)
     def predict(history,feature_history,current):
         t=p.index.get_loc(history.index[-1]); obs=observation(rr,ff,current,t,spec.lookback)
         action,_=model.predict(obs,deterministic=True)

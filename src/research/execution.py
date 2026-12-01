@@ -34,6 +34,17 @@ def observation(returns,features,weights,t,lookback=21):
     if t<lookback-1: raise ValueError('Insufficient lookback')
     return np.concatenate((returns[t-lookback+1:t+1].ravel(),features[t],weights)).astype(np.float32)
 
+
+def observation_arrays(prices, features, spec):
+    """Prepare the same dated inputs for environment and deterministic policy."""
+    spec.validate(prices, features)
+    returns = prices.pct_change(fill_method=None).fillna(0)
+    returns["cash"] = 0
+    inputs = features.reindex(prices.index)[list(spec.features)].to_numpy(float)
+    inputs = np.nan_to_num(inputs, nan=0, posinf=0, neginf=0)
+    return returns[list(spec.assets)].to_numpy(float), inputs
+
+
 class CloseLedger:
     """An action at close t fills after old holdings are marked to t+1.
     The new allocation cannot earn the just-observed return. Next state is post-fill.
