@@ -43,6 +43,10 @@ Average invested is the non-cash weight held over each close-to-close interval. 
 
 The full-precision [results artifact](artifacts/evaluations/verified-v2.1/results.json) includes every stress window. Each figure above is generated from the matched historical evaluation.
 
+## PPO stress-score experiment
+
+A separate walk-forward experiment compares PPO with and without the explicit stress score, a cash-overlay rule using the same score, and feasible equal weight. It uses three historical folds and ten paired seeds per fold. [Report](experiments/ppo-stress-observation-v1/run/report.md) · [Frozen protocol](experiments/ppo-stress-observation-v1/protocol.md)
+
 ## From data to a decision
 
 ```mermaid

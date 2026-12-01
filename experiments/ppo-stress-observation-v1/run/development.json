@@ -1,0 +1,717 @@
+{
+  "ppo": [
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-17.zip",
+      "checkpoint_sha256": "43f8fe65c60859a8c721e662bd3246bba92a8ae6f818f043428be7c53b49365a",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 17,
+      "validation_reward": -0.14100373206123387
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-17.zip",
+      "checkpoint_sha256": "fafec63cfd23aa20ca5d8065736424368cc63228cadfd82a686c5c794ec33cba",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 17,
+      "validation_reward": -0.14117236479030948
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-42.zip",
+      "checkpoint_sha256": "f007d4a376cce3e02ee61c3dfbe72bde3f164d94c2148a50bf56bbc0edbd5f96",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 42,
+      "validation_reward": -0.14105756962032945
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-42.zip",
+      "checkpoint_sha256": "05d839cb697a0f546fc66d4f64906cb3f1f5503345b425ddf6cf96360b70c64b",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 42,
+      "validation_reward": -0.1411165426057315
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-83.zip",
+      "checkpoint_sha256": "4368fe2f871cee32c36de553a9ea82615e3fba18ea849706b48f67cb3fe865c1",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 83,
+      "validation_reward": -0.1410794544650974
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-83.zip",
+      "checkpoint_sha256": "106cb398f00b62df54459b60c2299198a37f4bc3fb0db72b25fd316fbdeea116",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 83,
+      "validation_reward": -0.14111941187915658
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-101.zip",
+      "checkpoint_sha256": "8acf9204e98fcc4d618569424eca6e6cdac9c5edd58885edb17f56bdcabe7144",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 101,
+      "validation_reward": -0.1411525970096434
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-101.zip",
+      "checkpoint_sha256": "3b1b71662815532d894f9101471752eb6b0ac84bc7d29f8736385051629812fb",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 101,
+      "validation_reward": -0.1411343301070834
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-137.zip",
+      "checkpoint_sha256": "808d037dc243d41aa804905c25778a7f8a73aa2ab62e20757dc2aa19ccaa4054",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 137,
+      "validation_reward": -0.1407699740920976
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-137.zip",
+      "checkpoint_sha256": "ae0faf6eca770e6f1fe509c14c850aeebf4064d223a671da339d7757e82d6c62",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 137,
+      "validation_reward": -0.14079706827804228
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-173.zip",
+      "checkpoint_sha256": "92ec27ab5841638036db8e777ce7e335d652c01b8ddbb14acefdb53b706d2104",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 173,
+      "validation_reward": -0.14096914445329797
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-173.zip",
+      "checkpoint_sha256": "c74bbe336c401e4ab4644226be98cd4b15e5778029cd3f70ee0ede70b1bde184",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 173,
+      "validation_reward": -0.14095448308605182
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-211.zip",
+      "checkpoint_sha256": "fc970415a3663fde0e1b90c9657f4f3da00b7688029ace2a5060cdc9bfca15e0",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 211,
+      "validation_reward": -0.14099405549597577
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-211.zip",
+      "checkpoint_sha256": "125df452c1c78547411aaef0b9f66a5d92f202119794d4e7a401b81908613467",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 211,
+      "validation_reward": -0.1411165698301339
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-257.zip",
+      "checkpoint_sha256": "5f55ec73438082253e6dc96d9edf88372535881ebcbaa8ace76ec2293059cdc8",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 257,
+      "validation_reward": -0.14099478091976614
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-257.zip",
+      "checkpoint_sha256": "0a54abcffa6326e3553f06d31c4759757cbb78e4cb09cd5e437ce511d0ee40e9",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 257,
+      "validation_reward": -0.14111052412423655
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-307.zip",
+      "checkpoint_sha256": "15bd06ae54e5883ff56dcc5ccb0a322d0afc30c950929cc77f7910af61339a0d",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 307,
+      "validation_reward": -0.1415265942834584
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-307.zip",
+      "checkpoint_sha256": "ad6b46ea5ff88e354e2417e8149fa81ba0129cf090c957fb455b2287ef3c9aa5",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 307,
+      "validation_reward": -0.1414865764775018
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_zero-359.zip",
+      "checkpoint_sha256": "1932cf328c085184a6099f66b1d4d77a3858d68355c04d1ead81d6b12e52d340",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_zero",
+      "seed": 359,
+      "validation_reward": -0.14130063099514986
+    },
+    {
+      "checkpoint": "checkpoints/2020-2021/ppo_score-359.zip",
+      "checkpoint_sha256": "d017ff1f1c382470a01da5d87078221d71517e5ebd3df6c5bbaddd98bd4b635a",
+      "completed_steps": 32768,
+      "fold": "2020-2021",
+      "policy": "ppo_score",
+      "seed": 359,
+      "validation_reward": -0.14121117785820633
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-17.zip",
+      "checkpoint_sha256": "a1eb5adee2829bb8673748d5d54b1c78f924b072a1f299543eb29b8bc2d21e58",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 17,
+      "validation_reward": -0.13421388008299712
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-17.zip",
+      "checkpoint_sha256": "c83823149c9a60a06f07333e8062f97946bbb4a6a47790336218edd0f12a64ef",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 17,
+      "validation_reward": -0.13418825228093073
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-42.zip",
+      "checkpoint_sha256": "b2708ff644caed06b0cef0a25ed5b16dadb43cc56c6e4c6e2042f15113ecb5d8",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 42,
+      "validation_reward": -0.13417475379908164
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-42.zip",
+      "checkpoint_sha256": "9de8e44e0c0160b570be89ab56c5ee8313607b41652ae7c456accc3f2725e2e7",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 42,
+      "validation_reward": -0.13410703542868482
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-83.zip",
+      "checkpoint_sha256": "4f8f95196a5b5148198ef2f28cdba618d6995ccbede75aae806da88ffe871c31",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 83,
+      "validation_reward": -0.13420848677007916
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-83.zip",
+      "checkpoint_sha256": "a026f9ad75fd7d0ddb28f16fa49aead4f40a435841bf2c3357f8dae6d4849391",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 83,
+      "validation_reward": -0.13422225224034728
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-101.zip",
+      "checkpoint_sha256": "9f11cbcbaa074dc4b618157b0689244aa1ac98e1208c56e3f59baae39fc3f74e",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 101,
+      "validation_reward": -0.1341510527250837
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-101.zip",
+      "checkpoint_sha256": "eeccfa6c99ab4ca03a47d505963baf4c66d0aad6dcfa7e984c9793ff89e45062",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 101,
+      "validation_reward": -0.13408441777451788
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-137.zip",
+      "checkpoint_sha256": "af9f0d6a591c4ff935b6b4f5448003c61be2b4d9251017063edbab9160d7049c",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 137,
+      "validation_reward": -0.13434418174390675
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-137.zip",
+      "checkpoint_sha256": "188524b6780671275bdd80dd3148c4cccd4bc29d0a8a9f558853008f0767aa17",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 137,
+      "validation_reward": -0.1343663786695095
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-173.zip",
+      "checkpoint_sha256": "c37709cbcc712a8154a62f640e2e5261076389000c01e2e540f74c71ffdeb683",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 173,
+      "validation_reward": -0.13421230464790568
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-173.zip",
+      "checkpoint_sha256": "7640c174351a16aa17157fb3b60608918e911551c843f18b18ae1bf9e21f67c2",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 173,
+      "validation_reward": -0.13416289608878076
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-211.zip",
+      "checkpoint_sha256": "3ed7f4daac3eed8107d9f1d2dc2c2dcd3b80bc1a5cb32e277349c3973a079c7c",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 211,
+      "validation_reward": -0.13409317470237617
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-211.zip",
+      "checkpoint_sha256": "916e33db80848dc5e1b62dd1fb3e3633abd194c32372a2289aa5b774438ac294",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 211,
+      "validation_reward": -0.13407444767813664
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-257.zip",
+      "checkpoint_sha256": "f4a7b2e56a4b03fb75143daf45f9e928ea814fbb4540306f5c8ebca63cf51ff8",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 257,
+      "validation_reward": -0.13422965331940265
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-257.zip",
+      "checkpoint_sha256": "76a04cb7208afd397257a2399df8d9785247c4c7df26df810addae9606bfeb5b",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 257,
+      "validation_reward": -0.1341517484120406
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-307.zip",
+      "checkpoint_sha256": "fb725aa93d858db976f853e9a039da288d2692e183c7259417063e4fc31b3a67",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 307,
+      "validation_reward": -0.13415738396680138
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-307.zip",
+      "checkpoint_sha256": "8399cf02a0a6bd6c2f4c1eb7b612c1531ac446c99877269c1c6336657d5eea7a",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 307,
+      "validation_reward": -0.13409870989102723
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_zero-359.zip",
+      "checkpoint_sha256": "0eee32bdf133fd175c2ccfa60c6eb3fcc6ed80c0f747613b59a82ece7533b48f",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_zero",
+      "seed": 359,
+      "validation_reward": -0.13428880351064781
+    },
+    {
+      "checkpoint": "checkpoints/2022-2023/ppo_score-359.zip",
+      "checkpoint_sha256": "bc098338b61525e2f90f441f037fe81d0b23806ffceaad69ba0e0bf1e6ced2ce",
+      "completed_steps": 32768,
+      "fold": "2022-2023",
+      "policy": "ppo_score",
+      "seed": 359,
+      "validation_reward": -0.13430900750180763
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-17.zip",
+      "checkpoint_sha256": "c76354d6d158022c1545d28e7e7104c69da24bf44915ccad43ddfd333774fbe2",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 17,
+      "validation_reward": -0.19488059395905097
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-17.zip",
+      "checkpoint_sha256": "183b6c474cc4af159d4a9dacaeed070b61855f4b22fa927b2a84f777fb132616",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 17,
+      "validation_reward": -0.19511595905585033
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-42.zip",
+      "checkpoint_sha256": "469942215ead5858f96b344e943aa90c0e5fc5813435d56b4b9962fe39c0d269",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 42,
+      "validation_reward": -0.19655572398215376
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-42.zip",
+      "checkpoint_sha256": "214b6ab9b3b8a8f0d25cf322e1930ecccf9654e7927445f3d9399d0e740a4e2b",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 42,
+      "validation_reward": -0.19634821957662543
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-83.zip",
+      "checkpoint_sha256": "705a2a02af1f0d5a8b889ce65e0d2034877e33adf2b85cfd13f3e91899a2124d",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 83,
+      "validation_reward": -0.19601824346250524
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-83.zip",
+      "checkpoint_sha256": "c8a34c2fb10a91bacba851194f057ff470242525ba6b903ab73cc4085a8f0375",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 83,
+      "validation_reward": -0.19603805180683437
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-101.zip",
+      "checkpoint_sha256": "f673f5050e4ed14accdf3c4c7e656e4dd6b69a68cc6a45b8c944d0ddb42d7c76",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 101,
+      "validation_reward": -0.19610050696620507
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-101.zip",
+      "checkpoint_sha256": "e1db8e1ba5e41efddbfdb67d076aaa0d24e717227c9a8b3115b8a072d12fb035",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 101,
+      "validation_reward": -0.19618243195853952
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-137.zip",
+      "checkpoint_sha256": "6a95eace2511a11bb16ae22b86389e7e1178b6a2a7df26305040999422971eac",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 137,
+      "validation_reward": -0.19617663390247733
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-137.zip",
+      "checkpoint_sha256": "457545a7d9b47ea61b8e552ca811eed6263c83ec1cd5f35cfb7229b15fcc905d",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 137,
+      "validation_reward": -0.19616792183655904
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-173.zip",
+      "checkpoint_sha256": "fb4c1dd6c5a62872cd409e37498ef2abbb434c0d7344178dc27efc4896bc3981",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 173,
+      "validation_reward": -0.19640853848503212
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-173.zip",
+      "checkpoint_sha256": "9621688657b8511f789a6dfa3cc252d837c21bc3779b0e39d660a4893e4c805f",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 173,
+      "validation_reward": -0.19640498259071698
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-211.zip",
+      "checkpoint_sha256": "9d4f3fa9307c953355b41313960a766dc888b01c1d944b0e5d905e8194dff62e",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 211,
+      "validation_reward": -0.19609180145165248
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-211.zip",
+      "checkpoint_sha256": "beedb55760422d3af872c65ef2655eb59bee8c5bccf7670bd2ddcff758233b00",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 211,
+      "validation_reward": -0.19634472737025663
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-257.zip",
+      "checkpoint_sha256": "727e6406db0695d2b37613784dba98a91b7dcdcfb97bea66404c80ea4c552ce7",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 257,
+      "validation_reward": -0.19642668895674384
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-257.zip",
+      "checkpoint_sha256": "f95251351f2f8b7c42b026970dc038720791169346cfb6e2907eef525e2d3b58",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 257,
+      "validation_reward": -0.19644820058700407
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-307.zip",
+      "checkpoint_sha256": "89ee5bb1c71a4b500bcc0c20eb9eed269d978729a0783e3833b2f6cf1c78b7fe",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 307,
+      "validation_reward": -0.19553646655569143
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-307.zip",
+      "checkpoint_sha256": "f24a6ef31529013df5a6f4c515ac074caeb75152962e284b1e27852986956efe",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 307,
+      "validation_reward": -0.19557205441512582
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_zero-359.zip",
+      "checkpoint_sha256": "399aad60d6022be0c92fcd3ccb43e6b62e97015fe4892c10203d01d3a6609d0d",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_zero",
+      "seed": 359,
+      "validation_reward": -0.19686021794698472
+    },
+    {
+      "checkpoint": "checkpoints/2024-2025/ppo_score-359.zip",
+      "checkpoint_sha256": "e327c46651691b6396115d07bd5697eb22ebc4a07ed5974dc0d212eea177510e",
+      "completed_steps": 32768,
+      "fold": "2024-2025",
+      "policy": "ppo_score",
+      "seed": 359,
+      "validation_reward": -0.19654241586132395
+    }
+  ],
+  "rules": {
+    "2020-2021": {
+      "candidates": [
+        {
+          "annual_net": 0.14267356775337678,
+          "daily_es": 0.010347479039708408,
+          "multiplier": 0.85,
+          "qualifies": false,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.12025445963125168,
+          "daily_es": 0.010206792155852757,
+          "multiplier": 0.7,
+          "qualifies": false,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.1533790489112894,
+          "daily_es": 0.010622864980169879,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.14216936152487014,
+          "daily_es": 0.01062352338367603,
+          "multiplier": 0.7,
+          "qualifies": false,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.16524637572379292,
+          "daily_es": 0.010669975517874818,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 90
+        },
+        {
+          "annual_net": 0.16524637572379292,
+          "daily_es": 0.010669975517874818,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 90
+        }
+      ],
+      "equal_weight": {
+        "annual_net": 0.16524637572379292,
+        "daily_es": 0.010669975517874818
+      },
+      "selected": {
+        "annual_net": 0.1533790489112894,
+        "daily_es": 0.010622864980169879,
+        "multiplier": 0.85,
+        "qualifies": true,
+        "threshold": 80
+      }
+    },
+    "2022-2023": {
+      "candidates": [
+        {
+          "annual_net": 0.3289116702368165,
+          "daily_es": 0.01286129846987925,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.3259193371093722,
+          "daily_es": 0.012861342322594905,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.33114827467149005,
+          "daily_es": 0.012860719309980766,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.33114827467149005,
+          "daily_es": 0.012860719309980766,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.33114827467149005,
+          "daily_es": 0.012860719309980766,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 90
+        },
+        {
+          "annual_net": 0.33114827467149005,
+          "daily_es": 0.012860719309980766,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 90
+        }
+      ],
+      "equal_weight": {
+        "annual_net": 0.33114827467149005,
+        "daily_es": 0.012860719309980766
+      },
+      "selected": {
+        "annual_net": 0.33114827467149005,
+        "daily_es": 0.012860719309980766,
+        "multiplier": 0.85,
+        "qualifies": true,
+        "threshold": 90
+      }
+    },
+    "2024-2025": {
+      "candidates": [
+        {
+          "annual_net": 0.07540532392880316,
+          "daily_es": 0.015798084218365586,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.0634492400228089,
+          "daily_es": 0.015100142572059707,
+          "multiplier": 0.7,
+          "qualifies": false,
+          "threshold": 70
+        },
+        {
+          "annual_net": 0.08425448566921083,
+          "daily_es": 0.01667383582977526,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.07869082743110692,
+          "daily_es": 0.01667383582977526,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 80
+        },
+        {
+          "annual_net": 0.08717563639022642,
+          "daily_es": 0.01667383582977526,
+          "multiplier": 0.85,
+          "qualifies": true,
+          "threshold": 90
+        },
+        {
+          "annual_net": 0.08717563639022642,
+          "daily_es": 0.01667383582977526,
+          "multiplier": 0.7,
+          "qualifies": true,
+          "threshold": 90
+        }
+      ],
+      "equal_weight": {
+        "annual_net": 0.08717563639022642,
+        "daily_es": 0.01667383582977526
+      },
+      "selected": {
+        "annual_net": 0.07540532392880316,
+        "daily_es": 0.015798084218365586,
+        "multiplier": 0.85,
+        "qualifies": true,
+        "threshold": 70
+      }
+    }
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "checked": {
+    "aligned_net_return_intervals": 502,
+    "future_input_and_observation_parity_tests": "passed",
+    "initial_cash_interval_net_of_costs": "passed",
+    "ledger_policies": 4,
+    "next_close_targets_and_caps": "passed",
+    "paired_models": 2,
+    "starting_cash_cad": 100000,
+    "steps_per_model": 2048,
+    "validation_rule_candidates": 6
+  },
+  "ledger_sha256": {
+    "ledgers/2020-2021/equal_weight.json.gz": "e7c24794f6196297b4eb968ca82049ba7eb9d4bc0f2724b468bc3321db6a4627",
+    "ledgers/2020-2021/ppo_score-17.json.gz": "c149e4190cbe313520068b7844a1d342ce5217bfb86e5a3a1ec2b8183ad01b3e",
+    "ledgers/2020-2021/ppo_zero-17.json.gz": "86b1c07e95d2b438c952b332a7aa958aef383466611b64b47aa30bcc6325a9fe",
+    "ledgers/2020-2021/stress_rule.json.gz": "0255aece81a6e7b82a39fa9b8011ce423236dcdaf0c139a47b142e796984924f"
+  },
+  "manifest": {
+    "id": "afef3c1f114ae07d",
+    "identity": {
+      "execution": {
+        "assets": [
+          "RY.TO",
+          "TD.TO",
+          "BMO.TO",
+          "BNS.TO",
+          "CM.TO",
+          "NA.TO",
+          "XFN.TO",
+          "XIU.TO",
+          "cash"
+        ],
+        "capital_cad": 100000,
+        "cost_bps": 5,
+        "frequency": 1,
+        "method": "next-close-v2",
+        "threshold": 0.01
+      },
+      "folds": [
+        {
+          "evaluation_end": "2021-12-31",
+          "evaluation_start": "2020-01-02",
+          "id": "2020-2021",
+          "training_end": "2018-12-31",
+          "training_start": "2012-04-03",
+          "validation_end": "2019-12-31",
+          "validation_start": "2019-01-02"
+        }
+      ],
+      "input_sha256": {
+        "macro.csv": "31b7a296e94372a747cd0e3c11ca0e93f98b0985be72e5fc3464cef3962d1727",
+        "macro.csv.manifest.json": "f846536d52435be3fbc74acf7f62d9ff380d6f17ae26e390db961bd2c98390c4",
+        "market.csv": "f63d33258b086ae50e69244e21981692ad745ec6a96a3ab35a2952caa465b3c6",
+        "market.csv.manifest.json": "18511c96dfe63d439433c05f23946b8cfa646e61fdbb1a6489a6746ac758244e"
+      },
+      "integration": true,
+      "protocol_sha256": "bc322d559d4835704f7e6d0718d865ff411e6ec9345f72bf3a0cb8a88cb3915a",
+      "protocol_text_sha256": "135e5d0d30f4524277e08d7ae5f54b142777c29fee71a05acce174e4f07803b1",
+      "rollout_steps": 2048,
+      "runtime": {
+        "gymnasium": "1.2.3",
+        "machine": "arm64",
+        "numpy": "1.26.4",
+        "pandas": "2.3.3",
+        "python": "3.11.3",
+        "scipy": "1.13.1",
+        "stable-baselines3": "2.7.1",
+        "torch": "2.9.1"
+      },
+      "schema": {
+        "assets": [
+          "RY.TO",
+          "TD.TO",
+          "BMO.TO",
+          "BNS.TO",
+          "CM.TO",
+          "NA.TO",
+          "XFN.TO",
+          "XIU.TO",
+          "cash"
+        ],
+        "features": [
+          "BMO.TO_ret_1d",
+          "BMO.TO_ret_5d",
+          "BMO.TO_ret_21d",
+          "BMO.TO_vol_5d",
+          "BMO.TO_vol_21d",
+          "BMO.TO_vol_63d",
+          "BMO.TO_drawdown_63d",
+          "BMO.TO_dist_52w_high",
+          "BNS.TO_ret_1d",
+          "BNS.TO_ret_5d",
+          "BNS.TO_ret_21d",
+          "BNS.TO_vol_5d",
+          "BNS.TO_vol_21d",
+          "BNS.TO_vol_63d",
+          "BNS.TO_drawdown_63d",
+          "BNS.TO_dist_52w_high",
+          "CADUSD=X_ret_1d",
+          "CADUSD=X_ret_5d",
+          "CADUSD=X_ret_21d",
+          "CADUSD=X_vol_5d",
+          "CADUSD=X_vol_21d",
+          "CADUSD=X_vol_63d",
+          "CADUSD=X_drawdown_63d",
+          "CADUSD=X_dist_52w_high",
+          "CL=F_ret_1d",
+          "CL=F_ret_5d",
+          "CL=F_ret_21d",
+          "CL=F_vol_5d",
+          "CL=F_vol_21d",
+          "CL=F_vol_63d",
+          "CL=F_drawdown_63d",
+          "CL=F_dist_52w_high",
+          "CM.TO_ret_1d",
+          "CM.TO_ret_5d",
+          "CM.TO_ret_21d",
+          "CM.TO_vol_5d",
+          "CM.TO_vol_21d",
+          "CM.TO_vol_63d",
+          "CM.TO_drawdown_63d",
+          "CM.TO_dist_52w_high",
+          "stress_score_slot"
+        ],
+        "lookback": 21,
+        "missing": "feature NaN/inf to zero; no missing tradable prices",
+        "timing": "returns/features through close t; execution at close t+1"
+      },
+      "schema_sha256": "25a60132e9366c796b39d4d8c8782036b2cf1fd4e617b16aaf685327b798cba1",
+      "seeds": [
+        17
+      ],
+      "source_sha256": {
+        "scripts/run_ppo_stress_study.py": "f02c6ea856a0184999e46b97d71d5e340550f88f1cdf71c49f66c16702f03c34",
+        "src/features/macro_features.py": "96e9f7856f7b2ded199b52c54c846191e9d684721efcc925d0e3037cc81e8a98",
+        "src/features/market_features.py": "ef0c2e557a9eb71e7d195df728775c2ae00b6d818761fdd3ac3a95209f0a74ba",
+        "src/features/stress_features.py": "0f5355430ddd8002e5611447f351cfdf2061727710453b1cf9b5b2ee11ccdd8e",
+        "src/research/execution.py": "1955f950aa516a07a5a3f8503b7f8f409a514fa1f3ef6e5b872731fc132aa8cd",
+        "src/research/ppo_stress_study.py": "ec7f131283ba412749db6bda12baf5e037945e922ac2fa2e41c49005fadbf840",
+        "src/research/provenance.py": "87a38f6aa614c2807168afa88b35a50b721575d24855376240497df52dd8c395",
+        "src/research/training.py": "0f22efd056ddc412a463d2c6cef3a021fa3e831050083b1dd82964563dbd5c7d",
+        "src/rl/env.py": "019e0e94cf777f8dc7e483889cb9c5ad395725095839aeca616a9abef1913b9b",
+        "src/rl/reward.py": "ccb10deefd136e06e9f58b5c85a25f5ea79f6d221e80c0cae44ebde8f698a2ba"
+      },
+      "steps": 2048,
+      "training": {
+        "algorithm": "PPO",
+        "checkpoint": "fixed terminal",
+        "device": "cpu",
+        "other_settings": "Stable Baselines3 defaults",
+        "policy": "MlpPolicy",
+        "reward": "unchanged portfolio_reward defaults; same realized score in both arms",
+        "threads": 1
+      }
+    },
+    "source_commit": "b5be509ea27eb1527a0b87e7748c535412f58a6e"
+  },
+  "scope": "Integration only; excluded from full-study evidence.",
+  "status": "passed"
+}
