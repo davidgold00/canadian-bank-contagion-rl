@@ -35,7 +35,13 @@ def test_refresh_reuses_score_and_portfolio_on_verified_inputs(saved_case, monke
     assert view["feature_date"] == "2026-09-04"
     assert view["frozen_through"] == saved_case["results"]["end"]
     assert view["score"] == pytest.approx(saved_case["score"])
+    assert view["history"][-1] == {"date": view["feature_date"], "score": view["score"]}
+    assert view["history"][-2]["date"] < view["feature_date"]
     assert view["portfolio"]["value"] == pytest.approx(saved_case["paper_run"]["metrics"]["ending_value"])
+    assert view["portfolio"]["max_drawdown"] == pytest.approx(saved_case["paper_run"]["metrics"]["max_drawdown"])
+    for observed, saved in zip(view["portfolio"]["constraints"],
+                               saved_case["proposal"]["constraint_checks"], strict=True):
+        assert observed == {**saved, "Value": pytest.approx(saved["Value"], abs=1e-9)}
     assert view["scenarios"] == saved_case["scenarios"]
     assert view["macro_dates_used"]["ca_10y"] <= view["feature_date"]
     assert all(view["sources"][name]["sha256"] for name in ("market", "macro"))

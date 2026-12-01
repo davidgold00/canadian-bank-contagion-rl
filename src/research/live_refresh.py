@@ -98,6 +98,8 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
 
     feature_date = latest.isoformat()
     score = float(features.contagion_risk_score.iloc[-1])
+    history = [{"date": day.date().isoformat(), "score": float(value)}
+               for day, value in features.contagion_risk_score.tail(21).items()]
     components, _ = score_evidence(features)
     correlations = prices[BANKS].pct_change(fill_method=None).tail(RISK_CORRELATION_LOOKBACK).corr()
     mean_correlation = float(correlations.to_numpy()[~np.eye(len(BANKS), dtype=bool)].mean())
@@ -106,7 +108,8 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
     held = np.asarray(run["weights"][-1])
     proposal = solve(prices, features, held)
     target = summarize_solution(proposal, prices)
-    checks = constraint_diagnostics(proposal.weights, mandate(score)).to_dict("records")
+    limits = mandate(score)
+    checks = constraint_diagnostics(proposal.weights, limits).to_dict("records")
     guidance = editorial(score)
     review = review_status(True, target["diagnostics"].get("status") == "optimal",
                            all(check["Status"] == "Pass" for check in checks), target["weights"][-1], guidance)
@@ -125,6 +128,7 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
         "macro_dates_used": provenance["last_macro_dates_used"],
         "macro": {name: float(features[name].iloc[-1]) for name in BOC_SERIES},
         "score": score,
+        "history": history,
         "regime": regime_label(score),
         "components": components,
         "bank_stress": bank_node_stress(features, BANKS).to_dict(),
@@ -136,6 +140,8 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
             "start": run["start"], "initial_capital": run["capital"], "value": run["metrics"]["ending_value"],
             "cash": float(held[ASSETS.index("cash")]), "target_cash": target["weights"][-1],
             "target_daily_shortfall": target["daily_cvar_95"], "allocation": allocation_rows(held, target["weights"]),
+            "max_drawdown": run["metrics"]["max_drawdown"],
+            "constraints": checks,
             "review": review, "cash_guidance": guidance["cash_text"],
         },
     }

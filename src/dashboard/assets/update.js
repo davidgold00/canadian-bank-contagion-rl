@@ -1,19 +1,27 @@
-import {showLiveView} from './live_view.js';
+import {showAgentReceipt, showLiveView} from './live_view.js';
 
-const SESSION_KEY = 'northern-signal-live-v1';
+const SESSION_KEY = 'northern-signal-live-v2';
+const RECHECK_AFTER_MS = 15 * 60 * 1000;
 const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && !Number.isNaN(Date.parse(value));
+const isText = value => typeof value === 'string';
+const timestamp = new Intl.DateTimeFormat('en-CA', {
+  dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Toronto'
+});
 
 export function validateRefresh(data) {
   const scenario = data?.scenarios;
   const portfolio = data?.portfolio;
   const banks = scenario?.banks;
   const finite = Number.isFinite;
-  if (data?.schema_version !== 1 || !isDate(data.feature_date) || !isDate(data.frozen_through) ||
+  if (data?.schema_version !== 1 || !isText(data.refresh_id) || !isDate(data.feature_date) || !isDate(data.frozen_through) ||
       !finite(Date.parse(data.checked_at)) || !finite(data.score) || data.score < 0 || data.score > 100 ||
-      typeof data.regime !== 'string' || !finite(data.mean_correlation) || !finite(data.correlation_lookback) ||
+      !isText(data.regime) || !finite(data.mean_correlation) || !finite(data.correlation_lookback) ||
+      !Array.isArray(data.history) || data.history.at(-1)?.date !== data.feature_date ||
+      !data.history.every(row => isDate(row?.date) && finite(row.score) && row.score >= 0 && row.score <= 100) ||
       !Array.isArray(data.components) || !data.components.length ||
-      !data.components.every(row => typeof row?.component === 'string' && finite(row.contribution)) ||
+      !data.components.every(row => isText(row?.component) && isText(row.feature) && isText(row.unit) && isText(row.window) &&
+        [row.raw, row.percentile, row.contribution].every(finite)) ||
       !Array.isArray(banks) || banks.length !== 6 || !Object.hasOwn(scenario.presets ?? {}, scenario.default) ||
       !Array.isArray(scenario.matrix) || scenario.matrix.length !== banks.length ||
       !scenario.matrix.every(row => Array.isArray(row) && row.length === banks.length && row.every(finite)) ||
@@ -21,14 +29,24 @@ export function validateRefresh(data) {
       !Number.isInteger(scenario.steps) || scenario.steps < 1 || scenario.steps > 20 ||
       !Object.values(scenario.presets).every(row => Array.isArray(row) && row.length === banks.length && row.every(finite)) ||
       !banks.every(origin => banks.every(target => finite(data.correlations?.[origin]?.[target]))) ||
-      !isDate(portfolio?.start) || !finite(portfolio.value) || !finite(portfolio.target_cash) ||
-      typeof portfolio.review?.status !== 'string' || !Array.isArray(portfolio.review.reasons) ||
+      !isDate(portfolio?.start) || ![portfolio.value, portfolio.initial_capital, portfolio.cash,
+        portfolio.target_cash, portfolio.target_daily_shortfall, portfolio.max_drawdown].every(finite) ||
+      portfolio.initial_capital <= 0 || !isText(portfolio.cash_guidance) ||
+      !isText(portfolio.review?.status) || !Array.isArray(portfolio.review.reasons) ||
+      !portfolio.review.reasons.every(isText) ||
+      !Array.isArray(portfolio.constraints) || !portfolio.constraints.length ||
+      !portfolio.constraints.every(row => isText(row?.Constraint) && finite(row.Value) &&
+        (finite(row.Limit) || isText(row.Limit)) && isText(row.Status)) ||
       !Array.isArray(portfolio.allocation) || !portfolio.allocation.length ||
-      !portfolio.allocation.every(row => typeof row?.asset === 'string' &&
+      !portfolio.allocation.every(row => isText(row?.asset) && isText(row.action) &&
         [row.current, row.target, row.delta].every(finite)) ||
       !['policy_rate', 'ca_2y', 'ca_5y', 'ca_10y'].every(key =>
         isDate(data.macro_dates_used?.[key]) && finite(data.macro?.[key])) ||
-      !['market', 'macro'].every(key => typeof data.sources?.[key]?.provider === 'string')) {
+      !['market', 'macro'].every(key => {
+        const source = data.sources?.[key];
+        return isText(source?.provider) && isText(source.sha256) && finite(Date.parse(source.retrieved_at)) &&
+          source.last_observation && Object.values(source.last_observation).every(isDate);
+      })) {
     throw new Error('The refresh service returned incomplete evidence.');
   }
   return data;
@@ -52,51 +70,74 @@ function mountRefresh() {
   const results = document.querySelector('#live-results');
   if (!button || !status || !results) return;
   const section = button.closest('.update-box');
+  const session = document.querySelector('#live-session');
+  const receipt = document.querySelector('#agent-receipt');
+  const {featureDate, page, caseUrl} = document.body.dataset;
   section.hidden = false;
   let current;
+  const lastChecked = update => 'Providers checked ' + timestamp.format(new Date(update.checked_at)) + ' ET.';
+
+  function display(update) {
+    const firstDisplay = !current;
+    showLiveView(results, update, page, caseUrl);
+    showAgentReceipt(receipt, update);
+    session.textContent = 'Complete inputs through ' + update.feature_date;
+    current = update;
+    const fragment = document.getElementById(location.hash.slice(1));
+    if (firstDisplay && fragment?.closest('#live-results')) fragment.scrollIntoView();
+  }
+
   try {
     const saved = validateRefresh(JSON.parse(sessionStorage.getItem(SESSION_KEY)));
-    if (saved.feature_date >= document.body.dataset.featureDate) {
-      showLiveView(results, saved);
-      current = saved;
+    if (saved.feature_date >= featureDate) {
+      display(saved);
+      status.textContent = lastChecked(saved);
     }
   } catch {
     // The refresh works with storage disabled or when starting a new tab.
   }
 
-  button.addEventListener('click', async () => {
+  async function check() {
     button.disabled = true;
     section.setAttribute('aria-busy', 'true');
-    status.textContent = 'Fetching market closes and Bank of Canada observations…';
+    status.textContent = 'Checking Yahoo Finance and Bank of Canada Valet and recalculating the results…';
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 65000);
     try {
       const update = await refreshData(fetch, controller.signal);
-      const previousDate = current?.feature_date || document.body.dataset.featureDate;
+      const previousDate = current?.feature_date || featureDate;
+      const previousId = current?.refresh_id;
       if (previousDate && update.feature_date < previousDate) {
         throw new Error('The provider response was older than the displayed session.');
       }
-      showLiveView(results, update);
-      current = update;
+      display(update);
       try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(update)); } catch { /* optional */ }
-      status.textContent = update.feature_date === previousDate
-        ? 'Checked the providers. The latest complete session is ' + update.feature_date + '.'
-        : 'Updated through ' + update.feature_date + '.';
+      status.textContent = (update.refresh_id === previousId ? 'No input changes. ' : '') + lastChecked(update);
     } catch (error) {
       const message = error.name === 'AbortError' ? 'The refresh timed out.' : error.message;
-      status.textContent = navigator.onLine === false
-        ? 'You appear to be offline. The last displayed evidence is still available.'
-        : message + ' The last displayed evidence is still available.';
+      status.textContent = (navigator.onLine === false ? 'You appear to be offline.' : message)
+        + (current ? ' Showing the previous successful check. ' + lastChecked(current)
+          : ' Try another check or open the saved analysis below.');
     } finally {
       clearTimeout(timer);
       section.removeAttribute('aria-busy');
       button.disabled = false;
     }
-  });
+  }
+
+  button.addEventListener('click', check);
+  if (!current || Date.now() - Date.parse(current.checked_at) >= RECHECK_AFTER_MS) check();
 }
 
 if (typeof document !== 'undefined') {
   document.documentElement.classList.add('has-js');
+  const fragment = document.getElementById(location.hash.slice(1));
+  const saved = fragment?.closest('.saved-analysis') ??
+    (new URLSearchParams(location.search).has('scenario') && document.querySelector('.saved-analysis'));
+  if (saved) {
+    saved.open = true;
+    fragment?.scrollIntoView();
+  }
   mountRefresh();
   const toggle = document.querySelector('#nav-toggle');
   const nav = document.querySelector('#nav-links');

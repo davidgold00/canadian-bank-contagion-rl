@@ -1,6 +1,6 @@
 # Owner operation
 
-Northern Signal publishes immutable research cases and offers a separate live view on demand. **Check for updated data** calls `GET /api/refresh`. The refresh agent fetches adjusted closes and macro observations from the existing providers, validates the joined calendar and recalculates the model-derived risk, scenarios and CVaR portfolio. The response includes the latest completed session and the exact observation dates used for macro features.
+Northern Signal publishes immutable research cases and checks current providers on the first visit in a browser session. **Check for updated data** calls `GET /api/refresh` again. The refresh agent fetches adjusted closes and macro observations from the existing providers, validates the joined calendar and recalculates the model-derived risk, scenarios and CVaR portfolio. The response records the latest complete inputs and the exact observation dates used for macro features. The live views reuse the last successful check across pages for 15 minutes.
 
 The agent uses the existing Python pipeline and runs within the Vercel function. It needs no LLM, API key, scheduler or database. Sequential checks fetch fresh inputs. Concurrent checks on the same warm process can share in-flight work. Published artifacts remain available during provider failures.
 

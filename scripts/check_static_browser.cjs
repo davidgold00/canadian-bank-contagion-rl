@@ -14,15 +14,22 @@ async function main() {
   });
   const routes = ['', 'risk', 'decision', 'scenarios', 'models', 'performance', 'research', 'review'];
   const current = JSON.parse(fs.readFileSync('artifacts/current/case.json', 'utf8'));
-  const date = current.manifest.feature_date;
+  const date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
   const fixture = {
-    schema_version: 1, feature_date: date, frozen_through: current.results.end,
-    checked_at: current.manifest.generated_at, score: current.score, regime: current.regime,
+    schema_version: 1, refresh_id: 'live-test', feature_date: date, frozen_through: current.results.end,
+    checked_at: new Date().toISOString(), score: current.score, regime: current.regime,
+    history: [...current.history.slice(-20), {date, score: current.score}],
     components: current.components, correlations: current.correlation,
     mean_correlation: current.mean_correlation, correlation_lookback: current.correlation_lookback,
     scenarios: current.scenarios,
-    sources: {market: {provider: 'Yahoo Finance'}, macro: {provider: 'Bank of Canada Valet'}},
+    sources: Object.fromEntries(['market', 'macro'].map(key => {
+      const source = current.provenance[key];
+      return [key, {...source, last_observation: source.quality.last_observation}];
+    })),
     portfolio: {start: current.paper_run.start, value: current.paper_run.metrics.ending_value,
+      initial_capital: current.paper_run.capital, max_drawdown: current.paper_run.metrics.max_drawdown,
+      cash: current.actual_weights.at(-1), target_daily_shortfall: current.proposal.daily_cvar_95,
+      cash_guidance: current.guidance.cash_text, constraints: current.proposal.constraint_checks,
       target_cash: current.proposal.weights.at(-1), allocation: current.allocation_rows, review: current.review},
     macro: {...current.macro, ca_5y: 3},
     macro_dates_used: Object.fromEntries(['policy_rate', 'ca_2y', 'ca_5y', 'ca_10y'].map(key => [key, date]))
@@ -32,10 +39,18 @@ async function main() {
     for (const width of [320, 390, 768, 1280]) {
       const page = await browser.newPage({ viewport: { width, height: 900 } });
       page.on('pageerror', error => errors.push(error.message));
+      let calls = 0;
+      let payload = fixture;
+      await page.route('**/api/refresh', async route => {
+        calls++;
+        assert.equal(route.request().method(), 'GET');
+        await route.fulfill(payload ? {json: payload} : {status: 503, json: {error: 'Provider unavailable.'}});
+      });
       for (const slug of routes) {
         const response = await page.goto(base + '/' + slug);
         assert.equal(response.status(), 200);
         assert.equal(await page.locator('h1').count(), 1);
+        if (slug !== 'review') await page.locator('#live-results').waitFor({state: 'visible'});
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), slug + ' overflows at ' + width);
         await page.keyboard.press('Tab');
         assert.equal(await page.locator(':focus').innerText(), 'Skip to main content');
@@ -43,6 +58,7 @@ async function main() {
         assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content');
         await page.screenshot({path: path.join(output, width + '-' + (slug || 'overview') + '.png')});
       }
+      assert.equal(calls, 1, 'The initial provider check is shared across navigation.');
       await page.goto(base + '/');
       const menu = page.locator('#nav-toggle');
       if (await menu.isVisible()) {
@@ -55,6 +71,11 @@ async function main() {
         await Promise.all([page.waitForURL('**/risk'), page.keyboard.press('Enter')]);
       }
       await page.goto(base + '/scenarios');
+      await page.selectOption('#live-preset', {label: 'Liquidity squeeze'});
+      await page.locator('#live-severity').focus();
+      await page.keyboard.press('End');
+      assert.match(await page.locator('#live-scenarios [role=status]').innerText(), /Liquidity squeeze at 150%/);
+      await page.locator('.saved-analysis > summary').click();
       for (const preset of await page.locator('#scenario-preset option').allTextContents()) {
         await page.selectOption('#scenario-preset', {label: preset});
         const slider = page.locator('#severity');
@@ -75,33 +96,37 @@ async function main() {
       await checks.close();
       await page.reload();
       assert.equal(page.url(), sharedScenario);
+      await page.locator('#scenario-status').filter({hasText: '150%'}).waitFor();
       assert.match(await page.locator('#scenario-status').innerText(), /150%/);
       await page.locator('#scenario-review').click();
+      await page.locator('#attached-scenario').waitFor({state: 'visible'});
       assert.match(await page.locator('#attached-scenario').innerText(), /150%/);
       await page.goto(base + '/scenarios' + new URL(sharedScenario).search);
       await page.locator('#scenario-reset').click();
       assert.equal(await page.locator('#severity').inputValue(), '100');
-      let calls = 0;
-      await page.route('**/api/refresh', async route => {
-        calls++;
-        assert.equal(route.request().method(), 'GET');
-        await route.fulfill(calls < 3 ? {json: fixture} : {status: 503, json: {error: 'Provider unavailable.'}});
-      });
+      await page.goto(base + '/');
+      const next = new Date().toISOString().slice(0, 10);
+      payload = {...fixture, refresh_id: 'live-new-inputs', feature_date: next, score: 99.9,
+        history: [...fixture.history, {date: next, score: 99.9}]};
       await page.locator('#check-update').click();
-      await page.locator('#live-results h2').waitFor();
-      assert.match(await page.locator('#live-results h2').innerText(), new RegExp(date));
-      await page.goto(base + '/risk');
+      await page.locator('#live-session').filter({hasText: next}).waitFor();
+      assert.match(await page.locator('.metric-number').innerText(), /99\.9/);
+      assert.ok(!(await page.locator('.page-heading').innerText()).includes(current.manifest.feature_date));
+      await page.goto(base + '/risk#composite-score');
       await page.locator('#live-results').waitFor({state: 'visible'});
+      await page.locator('#composite-score caption').filter({hasText: '99.9 / 100'}).waitFor();
       await page.locator('#check-update').click();
-      await page.locator('#update-status').filter({hasText: 'Checked the providers'}).waitFor();
+      await page.locator('#update-status').filter({hasText: 'No input changes'}).waitFor();
+      payload = null;
       await page.locator('#check-update').click();
       await page.locator('#update-status').filter({hasText: 'Provider unavailable.'}).waitFor();
-      assert.equal(calls, 3);
+      assert.equal(calls, 4);
       assert.ok(await page.locator('#live-results').isVisible());
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       await page.close();
     }
     const page = await browser.newPage();
+    await page.route('**/api/refresh', route => route.fulfill({json: fixture}));
     for (const {source, destination} of require('../vercel.json').redirects) {
       const response = await page.goto(base + source);
       assert.equal(response.status(), 200, source);
@@ -113,20 +138,27 @@ async function main() {
     console.log('Eight routes passed at four widths. Repeated checks, failed refresh, keyboard navigation, scenarios and legacy redirects passed.');
     if (process.env.LIVE_REFRESH === '1') {
       const live = await browser.newPage({viewport: {width: 390, height: 900}});
+      const firstCheck = live.waitForResponse(result => new URL(result.url()).pathname === '/api/refresh');
       await live.goto(base + '/');
+      const initial = await firstCheck;
+      assert.equal(initial.status(), 200, await initial.text());
+      await live.locator('#live-results').waitFor({state: 'visible'});
       const response = live.waitForResponse(result => new URL(result.url()).pathname === '/api/refresh');
       await live.getByRole('button', {name: 'Check for updated data'}).click();
       const reply = await response;
       const data = await reply.json();
       assert.equal(reply.status(), 200, JSON.stringify(data));
-      await live.locator('#live-results h2').filter({hasText: data.feature_date}).waitFor();
+      await live.locator('#live-session').filter({hasText: data.feature_date}).waitFor();
       assert.ok(await live.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(data.frozen_through, current.results.end);
-      const scenario = live.locator('#live-results details').filter({hasText: 'Hypothetical shocks on the refreshed network'});
-      await scenario.locator('summary').click();
-      assert.equal(await scenario.locator('tbody tr').count(), 6);
       await live.screenshot({path: path.join(output, 'live-refresh-390.png')});
-      console.log('The live button returned the complete session through ' + data.feature_date + '.');
+      await live.goto(base + '/decision#review');
+      await live.locator('#review .callout').waitFor();
+      assert.match(await live.locator('#review').innerText(), new RegExp((data.portfolio.target_cash * 100).toFixed(1)));
+      await live.goto(base + '/scenarios');
+      assert.equal(await live.locator('#live-scenarios tbody tr').count(), 6);
+      console.log('The live button returned ' + data.feature_date + ', score ' + data.score.toFixed(1)
+        + ' (' + data.regime + '), proposed cash ' + (data.portfolio.target_cash * 100).toFixed(1) + '%.');
     }
   } finally {
     await browser.close();

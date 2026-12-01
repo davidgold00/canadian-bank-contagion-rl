@@ -130173,16 +130173,16 @@
     "policy_rate": 2.25
   },
   "manifest": {
-    "case_url": "/snapshots/case-afc873a8aaf3d779/",
+    "case_url": "/snapshots/case-8cab1b4463dd0f27/",
     "classifier_id": "classifier-chronological-v2-9ae62b735b0c95c2",
     "evidence_hash": "da9eb5bab398b33b",
     "feature_date": "2026-09-04",
     "feature_sha256": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
-    "generated_at": "2026-11-30T17:04:06+00:00",
+    "generated_at": "2026-12-01T03:10:11+00:00",
     "method": "research-review-v2",
     "model_id": "ppo-v2-935b4efa66041643",
     "schema_version": 1,
-    "snapshot_id": "case-afc873a8aaf3d779",
+    "snapshot_id": "case-8cab1b4463dd0f27",
     "source_observation_dates": {
       "macro": {
         "ca_10y": "2026-09-03",
@@ -130210,9 +130210,9 @@
         "^VIX": "2026-09-04"
       }
     },
-    "source_revision": "3611493f5e8a06617df47de718779cbd85a93b5d",
+    "source_revision": "b143309ff0f8b09ca403cb1f010a0073fb413cf4",
     "source_status": "downloaded_verified",
-    "source_tree_hash": "2aa9b5150933aa8e"
+    "source_tree_hash": "41cdcfbd53ad620b"
   },
   "mean_correlation": 0.8119516895938556,
   "node_stress": {

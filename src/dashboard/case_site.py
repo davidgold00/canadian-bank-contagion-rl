@@ -10,7 +10,24 @@ from .results_view import HEADERS, METRIC_NOTE, classifier_takeaway, display_nam
 from src.research.provenance import digest, verify_case_evidence, write_json
 PAGES=['overview','risk','scenarios','models','decision','performance','research']
 LABELS={'overview':'Overview','risk':'Risk','decision':'Decision','performance':'Performance','scenarios':'Scenarios','models':'Models','research':'Research'}
-COLORS=['#73d4da','#ffcb85','#9cafef','#db9dc0','#87c693','#c4bca7']
+COLORS=['#006d68','#985b20','#4857a4','#984470','#527241','#6b6260']
+PAGE_TITLES = {
+    'overview': ('Canadian bank stress', 'Track the Big Six and review how a simulated portfolio responds to market stress.'),
+    'risk': ('Market stress', 'See which indicators drive the stress score and which bank stocks move together.'),
+    'decision': ('Portfolio decision', 'Compare the simulated holdings with the proposed allocation and check it against the portfolio rules.'),
+    'performance': ('Portfolio performance', 'Track the CVaR paper portfolio and compare strategies over the shared historical test period.'),
+    'scenarios': ('Shock scenarios', 'Test how a hypothetical shock spreads through the bank return network.'),
+    'models': ('Models and validation', 'Inspect the CVaR allocation rules, reinforcement learning comparison and stress forecasts.'),
+    'research': ('Data and methodology', 'Trace the live input dates and reproduce the saved research.'),
+}
+LIVE_HEADINGS = {
+    'risk': ('composite-score', 'Stress score drivers', 'network', 'Big Six return network'),
+    'decision': ('review', 'Research disposition', 'allocation', 'Proposed allocation', 'constraints', 'Portfolio rules'),
+    'performance': ('paper-portfolio', 'CVaR paper portfolio'),
+    'scenarios': ('live-scenarios', 'Test a shock'),
+    'research': ('data', 'Provider observations'),
+    'models': ('live-cvar', 'Latest CVaR proposal'),
+}
 
 def number(v,decimals=1): return 'N/A' if v is None else f'{v:,.{decimals}f}'
 def pct(v,decimals=1): return 'N/A' if v is None else f'{v*100:.{decimals}f}%'
@@ -38,7 +55,7 @@ def review(c: dict) -> str:
             '<p class="muted">Dated ETF holdings are required to assess total exposure to each bank.</p></div>')
 
 
-def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
+def shell(c: dict, page: str, body: str, *, brief: bool = False) -> str:
     """Wrap one page with pinned navigation, provenance and publication controls."""
     manifest = c['manifest']
     base = e(manifest['case_url'])
@@ -47,8 +64,41 @@ def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
         href = base if item == 'overview' else base + item
         active = ' aria-current="page"' if item == page else ''
         links.append(f'<a href="{href}"{active}>{LABELS[item]}</a>')
-    source = {'downloaded_verified': 'Verified inputs', 'synthetic': 'Synthetic demonstration'}.get(
-        manifest['source_status'], 'Unverified inputs')
+    live = not brief and manifest['source_status'] == 'downloaded_verified'
+    title, subtitle = PAGE_TITLES[page]
+    if brief:
+        title = 'Research review brief'
+        disposition = c['review']['status'].split(' — ')[0].lower()
+        subtitle = f'The saved proposal is {disposition} under the stated cash guidance.'
+    slots = LIVE_HEADINGS.get(page, ())
+    live_content = ''.join(
+        f'<section id="{anchor}" class="live-section"><h2>{heading}</h2><div data-live-section="{anchor}"></div></section>'
+        for anchor, heading in zip(slots[::2], slots[1::2], strict=True)
+    )
+    toolbar = f'''<section class="update-box" aria-label="Market data refresh agent" hidden>
+      <div class="update-row">
+        <div>
+          <p class="agent-label">Data refresh agent</p>
+          <strong id="live-session">Awaiting provider check</strong>
+        </div>
+        <button id="check-update">Check for updated data</button>
+      </div>
+      <p class="status" id="update-status" role="status" aria-live="polite"></p>
+      <details id="agent-evidence">
+        <summary>How the agent works</summary>
+        <div class="detail-body">
+          <p>The agent queries Yahoo Finance and Bank of Canada Valet, verifies complete adjusted closes and lagged macro inputs, and reruns the stress score, network and CVaR simulation. It uses fixed Python rules and public data, with no language model or API key.</p>
+          <div id="agent-receipt"></div>
+          <p><a href="{base}research#data">Inspect observation dates and source files</a></p>
+        </div>
+      </details>
+    </section>
+    <noscript><p class="callout">Enable JavaScript to check the data providers. The dated research remains available below.</p></noscript>
+    <div id="live-results" hidden>{live_content}</div>''' if live else ''
+    if not live and not brief:
+        body = ''.join(f'<span id="{anchor}"></span>' for anchor in slots[::2]) + body
+    snapshot_note = (f'<p class="snapshot-note">Saved review · {e(manifest["feature_date"])}</p>'
+                     if brief else '')
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -58,7 +108,7 @@ def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
   <title>{e(title)} | Northern Signal</title>
   <link rel="stylesheet" href="{base}assets/review.css">
 </head>
-<body data-snapshot="{e(manifest['snapshot_id'])}" data-feature-date="{e(manifest['feature_date'])}">
+<body data-page="{page}" data-case-url="{base}" data-snapshot="{e(manifest['snapshot_id'])}" data-feature-date="{e(manifest['feature_date'])}">
   <a class="skip button" href="#main-content">Skip to main content</a>
   <nav class="global" aria-label="Primary navigation">
     <div class="nav-inner">
@@ -68,15 +118,12 @@ def shell(c: dict, page: str, title: str, subtitle: str, body: str) -> str:
     </div>
   </nav>
   <main id="main-content" tabindex="-1">
-    <p class="case-meta"><a href="{base}research#data">Saved research case · {e(source)} through {e(manifest['feature_date'])}</a></p>
-    <h1>{e(title)}</h1>
-    <p class="intro">{e(subtitle)}</p>
-    <section class="update-box" aria-label="Latest market data" hidden>
-      <button id="check-update" class="secondary">Check for updated data</button>
-      <p class="muted">Fetch the latest completed market session and refresh the risk score and simulated CVaR portfolio.</p>
-      <p class="status" id="update-status" role="status" aria-live="polite"></p>
-      <div id="live-results" hidden></div>
-    </section>
+    <header class="page-heading">
+      {snapshot_note}
+      <h1>{e(title)}</h1>
+      <p class="intro">{e(subtitle)}</p>
+    </header>
+    {toolbar}
     {body}
   </main>
   <footer>
@@ -99,18 +146,28 @@ def nextlink(c: dict, page: str, label: str) -> str:
     return f'<div class="next"><a class="button" href="{href}">{e(label)} →</a></div>'
 
 
+def saved_analysis(c: dict, body: str, *, open_by_default: bool = False) -> str:
+    date = e(c['manifest']['feature_date'])
+    opened = ' open' if open_by_default else ''
+    return (f'<details class="saved-analysis"{opened}><summary>Saved analysis · {date}</summary>'
+            f'<div class="detail-body">{body}</div></details>')
+
+
 def overview(c):
-    base=c['manifest']['case_url']; top=c['components'][:3]
-    content='<div class="hero-grid"><div class="card"><h2>What is the market telling us?</h2><div class="metric-number">'+number(c['score'])+' <small>/ 100 stress index</small></div><p class="muted">A historical ranking of five market indicators, not a probability of bank failure.</p>'+bars([(r['component'],r['contribution'],number(r['contribution'])+' points') for r in top],20)+f'<a class="button" href="{base}risk">Walk through this review →</a></div>'+review(c)+'</div>'
-    if c.get('results'):
-        content += section('findings', 'What happened in the historical test?',
-                           '<p>' + e(period_text(c['results'])) + '</p><ul>'
-                           + ''.join('<li>' + e(fact) + '</li>' for fact in findings(c['results'])[:3])
-                           + f'</ul><a href="{base}performance#strategy-performance">Compare every portfolio</a>')
-    content+=section('journey','Follow the case', '<div class="step-list">'+''.join(f'<a href="{base}{p}"><small>{label}</small><strong>{question}</strong><p>{description}</p></a>' for p,label,question,description in [('risk','Observe','Why is the score at this level?','Reconstruct the five inputs and inspect bank co-movement.'),('decision','Inspect','What allocation is proposed?','Compare actual paper holdings with one consistent mandate.'),('decision#review','Review','Does the evidence support it?','Separate model constraints, editorial guidance and unknown coverage.'),('performance','Challenge','Did complexity earn its place?','Compare corrected simulations with simple alternatives.')])+'</div>')
-    content+=section('dependencies','What actually feeds the decision?', '<div class="flow"><div class="flow-row"><span class="flow-node">Prices + lagged macro</span><span class="flow-arrow">→</span><span class="flow-node">Contagion risk score</span></div><div class="flow-row"><span class="flow-node">Price/feature history + mandate + holdings</span><span class="flow-arrow">→</span><span class="flow-node">CVaR proposal</span><span class="flow-arrow">→</span><span class="flow-node">Evidence + guidance review</span></div></div><p class="muted">Scenarios, classifier evaluation and PPO comparisons are supporting experiments. They do not approve this allocation or silently change its weights.</p>')
-    content+=f'<div class="actions"><a class="button secondary" href="{base}scenarios">Explore a hypothetical shock</a><a class="button secondary" href="{base}review">Open the review brief</a></div>'
-    return shell(c,'overview','Canadian bank stress and the portfolio response',f"The {c['regime'].lower()} stress regime calls for a closer look at the CVaR proposal, which puts {c['proposal']['weights'][-1]:.1%} in cash against guidance of {c['guidance']['cash_text']}." ,content)
+    base = c['manifest']['case_url']
+    results = c.get('results')
+    content = ''
+    if results:
+        facts = findings(results)
+        content = section(
+            'findings', 'Historical strategy comparison',
+            '<p class="muted">' + e(period_text(results)) + '</p><ul class="finding-list">'
+            + ''.join('<li>' + e(fact) + '</li>' for fact in facts[:3])
+            + f'</ul><a href="{base}performance#strategy-performance">Compare returns, drawdowns and trading costs →</a>')
+    content += saved_analysis(c, metrics([('Saved stress score', number(c['score']) + ' / 100'),
+                                          ('Saved regime', c['regime'])]) + review(c)
+                              + f'<p><a href="{base}review">Open the saved review brief →</a></p>')
+    return shell(c, 'overview', content)
 
 def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]], sessions: int) -> str:
     """Show the signed correlation matrix with labels and color as a secondary cue."""
@@ -135,7 +192,7 @@ def risk(c):
         raw=pct(x['raw']) if x['feature'] in ['avg_bank_vol_21d','XFN.TO_drawdown_63d'] else number(x['raw'],2)
         rows.append([x['component'],raw+' · '+x['unit'],x['window'],number(x['percentile'])+'th',pct(x['weight'],0),number(x['contribution'])])
     body=metrics([('Contagion risk score',number(c['score'])+'/100'),('Stress regime',c['regime']),('Percentile of historical index',number(c['score_percentile'],0)+'th'),('Available components',str(c['component_coverage']['current'])+'/5')])
-    body+=section('composite-score','Reconstruct the score', '<p>Each available indicator is ranked against its own history through the observation date. Its percentile contributes equally to the composite. These are score contributions, not predictive feature importance.</p>'+bars([(r['component'],r['contribution'],number(r['contribution'])+' points') for r in comp],20)+table(['Component','Observed value','Window','Stress percentile','Weight','Points'],rows,'Current score construction'))
+    body+=section('saved-composite-score','Reconstruct the score', '<p>Each available indicator is ranked against its own history through the observation date. Its percentile contributes equally to the composite.</p>'+bars([(r['component'],r['contribution'],number(r['contribution'])+' points') for r in comp],20)+table(['Component','Observed value','Window','Stress percentile','Weight','Points'],rows,'Saved score construction'))
     slope=next((x['raw'] for x in comp if x['feature']=='slope_10y_2y'),None)
     body+=f'<div class="callout"><strong>The curve is {"not inverted" if slope is not None and slope>=0 else "inverted"}.</strong><p>The feature uses a 10Y-minus-2Y slope of {number(slope,2)} percentage points. Inversion ranks max(−slope, 0). Tied zero values can have a nonzero percentile, so a non-inverted curve can still contribute index points. This is a ranking convention, not evidence of inversion.</p></div>'
     body+=details('How to interpret the scale and missing inputs',f'<p>The index is not a crisis probability. The historical index percentile ranks the composite itself, a different quantity from the five input ranks. Equal weights and overlapping indicators are modeling choices.</p><p>{c["component_coverage"]["incomplete_history_rows"]} historical rows have fewer than five available components. Early ranks and filled scores must not be interpreted as equally complete evidence. Oil, CAD and node stress do not directly enter the five-component composite.</p>')
@@ -144,7 +201,7 @@ def risk(c):
     corr = c['correlation']
     banks = list(corr)
     left, right = max(combinations(banks, 2), key=lambda pair: corr[pair[0]][pair[1]])
-    body += section('network', 'Which banks moved together?',
+    body += section('saved-network', 'Which banks moved together?',
                     f'<p>The mean pairwise return correlation was {number(c["mean_correlation"], 2)}. '
                     f'{e(left)} and {e(right)} had the highest pairwise correlation at '
                     f'{number(corr[left][right], 2)}. Strong co-movement reduces diversification across the banks.</p>'
@@ -157,17 +214,17 @@ def risk(c):
                     '<p>Risk shows the recent pairwise bank correlations. Scenarios keep positive correlations '
                     'and divide them by total outgoing weight. The CVaR optimizer uses its own longer window '
                     'and weighted connectivity to adjust portfolio risk.</p>')
-    return shell(c,'risk','Explain the observed market stress',f"{comp[0]['component']} contributes the most to the model-derived contagion risk score of {c['score']:.1f} out of 100.",body+nextlink(c,'decision','Inspect the allocation proposal'))
+    return shell(c, 'risk', saved_analysis(c, body) + nextlink(c,'decision','Inspect the allocation proposal'))
 
 def decision(c):
     p=c['proposal']; run=c['paper_run']; base=c['manifest']['case_url']; last=c['last_scheduled_target']
-    body=section('review','What should the reviewer conclude?',review(c))
+    body=section('saved-review','Saved research disposition',review(c))
     body+=metrics([('Actual paper value',money(run['metrics']['ending_value'])),('Proposal cash',pct(p['weights'][-1])),('Editorial cash guidance',c['guidance']['cash_text'])])
     body+=f'<p>Actual holdings are marked through {c["manifest"]["feature_date"]}. The last scheduled target was decided on {last["decision_date"]} for execution on {last["execution_date"]}. The proposal below uses the same paper mandate and actual current holdings as its prior; it is an off-cycle research solve.</p>'
-    body+=section('allocation','What changes in the indicative proposal?',table(['Asset','Actual holding','Proposal','Difference','Interpretation','1% trade threshold'],[[r['asset'],pct(r['current']),pct(r['target']),number(0 if abs(r['delta'])<.00005 else r['delta']*100,2)+' pp',r['action'],'Yes' if r['trade_threshold_met'] else 'No' if r['asset']!='cash' else 'Balance'] for r in c['allocation_rows']],'One portfolio and proposal identity across every component'))
+    body+=section('saved-allocation','What changes in the indicative proposal?',table(['Asset','Actual holding','Proposal','Difference','Interpretation','1% trade threshold'],[[r['asset'],pct(r['current']),pct(r['target']),number(0 if abs(r['delta'])<.00005 else r['delta']*100,2)+' pp',r['action'],'Yes' if r['trade_threshold_met'] else 'No' if r['asset']!='cash' else 'Balance'] for r in c['allocation_rows']],'One portfolio and proposal identity across every component'))
     body+='<p class="muted">BUY/SELL describes an indicative difference, not an executed order. Display materiality is 0.10 percentage points; simulated execution ignores risky-asset trades below 1% of pre-trade NAV. Cash is a balance.</p>'
     body+=details('Cost-aware order preview and dated scheduled target',f'<p>At unchanged current marks, estimated transaction costs are {money(p["preview"]["cost"])} at 5 basis points per absolute risky-asset trade. Actual next-close prices will differ.</p>'+table(['Asset','Illustrative notional','Post-cost weight','Last scheduled target'],[[a,money(p['preview']['notionals'][a]),pct(p['preview']['post_cost_weights'][i]),pct(last['weights'][i])] for i,a in enumerate(run['assets'])],'Preview only; not an order submission'))
-    body+=section('constraints','Separate model rules from review guidance',table(['Model constraint','Observed','Limit','Result'],[[r['Constraint'].replace('total financial exposure','modeled financial proxy'),pct(r['Value']),pct(r['Limit']) if isinstance(r['Limit'],(int,float)) else str(r['Limit']),r['Status']] for r in p['constraint_checks']],'Constraints belonging to this proposal')+f'<div class="callout warning"><p>Editorial cash guidance is {e(c["guidance"]["cash_text"])}. It is not imposed inside this optimizer. Economic bank and issuer exposure is not assessable from the existing proxy alone.</p></div>')
+    body+=section('saved-constraints','Model rules and review guidance',table(['Model constraint','Observed','Limit','Result'],[[r['Constraint'].replace('total financial exposure','modeled financial proxy'),pct(r['Value']),pct(r['Limit']) if isinstance(r['Limit'],(int,float)) else str(r['Limit']),r['Status']] for r in p['constraint_checks']],'Constraints belonging to this proposal')+f'<div class="callout warning"><p>Editorial cash guidance is {e(c["guidance"]["cash_text"])}. Economic bank and issuer exposure is not assessable from the existing proxy alone.</p></div>')
     assets=run['assets']; w=p['weights']; direct=sum(w[assets.index(a)] for a in assets[:6]); xfn=w[assets.index('XFN.TO')]; xiu=w[assets.index('XIU.TO')]
     body+=metrics([('Direct Big Six',pct(direct)),('XFN financial-sector ETF',pct(xfn)),('XIU broad-market ETF',pct(xiu))])
     body+=f'<p>The modeled financial proxy is <strong>{pct(direct+xfn)}</strong>: direct Big Six plus XFN. It excludes XIU look-through and is not full economic bank exposure. Direct single-name caps do not constrain issuer exposure through ETFs.</p>'
@@ -176,14 +233,13 @@ def decision(c):
     body+=section('mechanism','Why is this a model proposal, not a mandate?', '<p>The optimizer balances a clipped trailing-return estimate against historical tail loss, covariance, graph terms and turnover, subject to the selected paper constraints. The score informs regime limits and graph treatment. None of those inputs, alone, explains an exact final weight.</p><p>ETFs retain historical market-return risk but are outside the six-bank graph’s explicit node treatment. Controlled comparisons in Models test how much that modeling choice changes this proposal.</p>')
     body+=details('Proposal identity and configuration',f'<p>Proposal: <code>{p["id"]}</code>. As of {p["as_of"]}. Scope: {p["kind"]}.</p><pre>{e(json.dumps(p["configuration"],indent=2))}</pre><p>The former snapshot configuration remains a separate experiment. Its equal-weight prior and different penalties are not this paper portfolio’s next rebalance.</p>')
     body+=f'<div class="actions"><a class="button secondary" href="{base}review">Open printable review brief</a><a class="button secondary" href="{base}models#cvar-strategy">Inspect controlled diagnostics</a></div>'
-    return shell(c,'decision','Review one coherent allocation proposal',f"The CVaR proposal puts {w[-1]:.1%} in cash and is {c['review']['status'].split(' — ')[0].lower()}." ,body+nextlink(c,'performance','Challenge the historical evidence'))
+    return shell(c, 'decision', saved_analysis(c, body) + nextlink(c,'performance','Compare historical performance'))
 
 def performance(c):
     runs = c['benchmarks']
     common = runs['CVaR paper mandate']
     results = c['results']
     facts = findings(results)
-    takeaway = 'The historical comparison uses one period and the same next-close ledger.'
     body = '<p>' + e(period_text(results)) + ' Orders fill at the following close.</p>'
     if any(row['seed'] is not None for row in results['rows']):
         cvar = next(row for row in results['rows'] if row['name'] == 'CVaR portfolio')
@@ -191,7 +247,7 @@ def performance(c):
         takeaway = (f"The CVaR portfolio earned {pct(cvar['cumulative_return'])} versus the selected PPO agent’s "
                     f"{pct(chosen['cumulative_return'])}, with peak-to-trough losses of "
                     f"{pct(abs(cvar['max_drawdown']))} and {pct(abs(chosen['max_drawdown']))}, respectively.")
-        body += (f'<p>Starting with the same capital, the CVaR portfolio finished at {money(cvar["ending_value"])} '
+        body += (f'<p class="callout">{e(takeaway)}</p><p>Starting with the same capital, the CVaR portfolio finished at {money(cvar["ending_value"])} '
                  f'and the selected PPO agent finished at {money(chosen["ending_value"])}.</p>')
     body += section('strategy-performance', 'Historical backtest results',
                     table(HEADERS, formatted_rows(results), 'Matched portfolios after simulated trading costs')
@@ -230,9 +286,11 @@ def performance(c):
         body+=f'<p>The equal-weight feasible reference ends {money(abs(wealth))} {"higher" if wealth>=0 else "lower"} than PPO, with a {number(abs(draw)*100,2)}-percentage-point {"smaller" if draw>=0 else "larger"} drawdown magnitude. This simple reference is an essential part of the result.</p>'
     execution = c.get('execution', {'cost_bps': 5, 'trade_threshold': .01})
     body+=details('Benchmark construction and comparability',f'<p>All runs use {number(execution["cost_bps"], 0)} basis points per absolute risky-asset trade, a {pct(execution["trade_threshold"], 0)} per-asset trade threshold, next-close execution and zero cash interest. CVaR assesses a target every {common["frequency"]} observations. PPO, equal-weight and development-fixed references assess targets daily. XFN and XIU buy once and hold.</p><p>Equal-weight feasible uses the existing PPO caps. Development-fixed allocation was solved on {c["static_fixed_on"]}, before the final period, then frozen. XFN/XIU buy-and-hold are costed exposure references with different constraints. The fixed reference weights use no final-test outcomes. Targets are constrained; drift, costs and the per-asset trade threshold can leave realized holdings temporarily beyond a target cap. The variability table reports those realized ranges instead of claiming continuous cap compliance.</p>'+table(['Asset','Development-fixed target'],[[a,pct(w)] for a,w in zip(common['assets'],c['static_weights'])],'Weights fixed before final evaluation'))
-    body+=section('paper-portfolio','Current simulated portfolio',
-                  f'<p>Holdings as of {c["paper_run"]["end"]}.</p>'
-                  + table(['Asset','Actual weight','Last scheduled target'],[[a,pct(w),pct(c['last_scheduled_target']['weights'][i])] for i,(a,w) in enumerate(zip(common['assets'],c['actual_weights']))],'Holdings can drift between scheduled decisions'))
+    body+=saved_analysis(c, table(
+        ['Asset','Actual weight','Last scheduled target'],
+        [[a,pct(w),pct(c['last_scheduled_target']['weights'][i])]
+         for i,(a,w) in enumerate(zip(common['assets'],c['actual_weights']))],
+        'Saved holdings and last scheduled target'))
     variable=[]
     for name,r in runs.items():
         if name not in ['CVaR paper mandate','PPO corrected comparator','Equal-weight feasible','Development-fixed allocation']: continue
@@ -252,7 +310,7 @@ def performance(c):
     body+=details('Recent CVaR simulated transactions',table(['Execution close','Decision close','Asset','Signed notional','Cost','Pre-trade weight','Target'],[[t['date'],t['decision_date'],t['asset'],money(t['notional']),money(t['cost']),pct(t['pre_weight']),pct(t['target_weight'])] for t in reversed(c['paper_run']['trades'][-25:])],'Observed trades; not causal explanations'))
     body+=details('Metric definitions and exact dated returns',f'<p>Cumulative return and CAGR use original capital, including initial costs. Volatility is population daily standard deviation × √252. Sharpe uses a zero risk-free rate. Undefined ratios are N/A. Daily historical CVaR is the negative mean of returns at or below their fifth percentile.</p><p>The legacy Sortino variant divides mean return by the standard deviation of negative returns only; it is not standard root-mean-square downside deviation. Days below original capital is not time below a previous peak.</p><p><a href="{c["manifest"]["case_url"]}case.json" download>Download every dated NAV, daily return, target, trade and metric</a>.</p>'+table(['Run','CAGR','Daily CVaR 95%','Legacy Sortino variant','Days below original capital'],[[display_name(n),pct(r['metrics']['cagr']),pct(r['metrics']['daily_cvar_95']),number(r['metrics']['legacy_sortino_variant'],2),r['metrics']['days_below_original_capital']] for n,r in runs.items()],'Definitions apply to these new method-version runs'))
     body+=section('legacy','Earlier evaluation','<p>The archived comparison used different dates, execution timing and a PPO training boundary that could not be verified.</p>'+f'<a href="{c["manifest"]["case_url"]}legacy-evidence.json" download>Download preserved legacy run evidence</a>')
-    return shell(c,'performance','Challenge the historical evidence',takeaway,body+nextlink(c,'review','Read the final review brief'))
+    return shell(c, 'performance', body + nextlink(c,'review','Read the saved review brief'))
 
 def models_page(c):
     p=c['proposal'];base=c['manifest']['case_url'];body=section('cvar-strategy','CVaR: an allocation proposal under a stated mandate', '<p>Inputs are return history, covariance, graph metrics, the market-stress score and actual prior holdings. Output is a constrained allocation. Its role is to propose a research portfolio; the review process can still hold that proposal.</p>'+metrics([('Clipped trailing return estimate',pct(p['expected_return'])),('Historical daily CVaR 95%',pct(p['daily_cvar_95'])),('Tail observations',str(p['tail_count'])+' / '+str(p['sample_count']))])+f'<p>The return input blends a short and a longer trailing average and clips individual estimates before optimization. This is a model-derived input. The current-target CVaR applies fixed weights to {p["sample_count"]} observed returns. Performance evaluates the rebalanced strategy over the historical test.</p>')
@@ -282,7 +340,9 @@ def models_page(c):
         body+=f'<div class="callout"><p>The validation-selected {e(classifier["selected_model"].lower())} {word} current-score persistence on final-test average precision. A high AUC alone does not establish incremental value.</p></div>'
         body+=details('Evaluation dates, label coverage and confusion counts',table(['Partition','Feature start','Feature end','Last label outcome','Rows'],[[n,r['start'],r['end'],r['last_outcome'],r['count']] for n,r in classifier['partitions'].items()],'Chronological partitions with crossing labels purged')+f'<p>Training-only threshold: {number(classifier["threshold"],3)}. {classifier["excluded_unavailable_or_incomplete"]} rows excluded for incomplete features or unavailable future outcomes; {classifier["purged_boundary_rows"]} more removed at partition boundaries. Decision threshold stays 0.50. No preprocessing fits final-test data.</p>'+table(['Model','TN','FP','FN','TP'],[[n]+m['confusion_matrix_tn_fp_fn_tp'] for n,m in classifier['test'].items()],'Actual final-test confusion counts')+table(['Development validation period','Model','AUROC','Average precision'],[[f['validation_start']+' → '+f['validation_end'],n,number(m['auroc'],3),number(m['average_precision'],3)] for f in classifier['development_folds'] for n,m in f['metrics'].items()],'Expanding development folds, outside the final test'))
     body += section('comparison', 'Compare the portfolios', f'<a href="{base}performance#strategy-performance">View matched historical results and every PPO seed</a>')
-    return shell(c,'models','Ask each model a specific question',classifier_takeaway(c['results']),body+nextlink(c,'decision','Return to the proposal review'))
+    summary = f'<p class="callout">{e(classifier_takeaway(c["results"]))}</p>'
+    return shell(c, 'models', summary + saved_analysis(c, body, open_by_default=True)
+                 + nextlink(c,'decision','Review the latest proposal'))
 
 def scenarios_page(c: dict) -> str:
     """Render the documented shock and controls for exploring the saved network."""
@@ -345,9 +405,7 @@ def scenarios_page(c: dict) -> str:
     body += f'<p><a id="scenario-review" class="button secondary" href="{base}review">Open the review brief</a></p>'
     body += ('<script id="scenario-data" type="application/json">' + json.dumps(data).replace('<', '\\u003c')
              + '</script>' + f'<script type="module" src="{base}assets/scenario.js"></script>')
-    takeaway = (f'The default {default.lower()} raises average modeled intensity '
-                f'from {number(initial_mean)} to {number(final_mean)}.')
-    return shell(c, 'scenarios', 'Trace a hypothetical shock', takeaway, body)
+    return shell(c, 'scenarios', saved_analysis(c, body))
 
 
 def research(c):
@@ -355,8 +413,9 @@ def research(c):
     for key in ['market','macro']:
         source=p[key]
         for series,date in source['quality']['last_observation'].items(): rows.append([source['provider'],series,date,source['retrieved_at']])
-    body=section('data','What data supports this case?', '<p>The saved inputs carry the provider retrieval dates and file hashes. Market sessions with incomplete closes for any portfolio asset are excluded.</p>'+table(['Provider','Series','Last observed date','Retrieved UTC'],rows,'Observation dates differ from retrieval, feature and publication dates')+f'<p>Feature date: {m["feature_date"]}. Build time: {m["generated_at"]}. Tradable prices are not forward-filled; incomplete sessions are excluded. Macro observations are forward-aligned with an explicit one-market-session delay. Actual historical release timestamps remain unavailable.</p>')
-    body+=details('Completeness, staleness and source adjustments',f'<p>{len(p["quality"]["incomplete_dates"])} market dates lacked a required tradable or VIX observation and were excluded. At the feature cutoff, the oldest aligned macro observation was {p["macro_age_days_latest"]} calendar days old. Historical release timestamps remain unavailable.</p><p>Yahoo Finance Close is requested with auto_adjust=True. Vendor split/dividend adjustments are used; dividends are not separately credited. Portfolio prices are treated as CAD. USD oil, VIX and CAD/USD are contextual features, not USD portfolio holdings. Housing, CDS and ETF holdings templates are unused.</p><pre>{e(json.dumps(p["quality"]["missing_counts"],indent=2))}</pre>')
+    saved=section('saved-data','Inputs to the saved case', '<p>The saved inputs carry the provider retrieval dates and file hashes. Market sessions with incomplete closes for any portfolio asset are excluded.</p>'+table(['Provider','Series','Last observed date','Retrieved UTC'],rows,'Observation dates differ from retrieval, feature and publication dates')+f'<p>Feature date: {m["feature_date"]}. Build time: {m["generated_at"]}. Tradable prices are not forward-filled; incomplete sessions are excluded. Macro observations are forward-aligned with an explicit one-market-session delay. Actual historical release timestamps remain unavailable.</p>')
+    saved+=details('Completeness, staleness and source adjustments',f'<p>{len(p["quality"]["incomplete_dates"])} market dates lacked a required tradable or VIX observation and were excluded. At the feature cutoff, the oldest aligned macro observation was {p["macro_age_days_latest"]} calendar days old. Historical release timestamps remain unavailable.</p><p>Yahoo Finance Close is requested with auto_adjust=True. Vendor split/dividend adjustments are used; dividends are not separately credited. Portfolio prices are treated as CAD. USD oil, VIX and CAD/USD are contextual features, not USD portfolio holdings. Housing, CDS and ETF holdings templates are unused.</p><pre>{e(json.dumps(p["quality"]["missing_counts"],indent=2))}</pre>')
+    body=saved_analysis(c, saved)
     body+=section('methodology','Which calculation answers which question?',table(['Mechanism','Question','Feeds the current proposal?'],[['Contagion risk score','How elevated are five historical market indicators?','Yes: regime rules and graph adjustment'],['Return-correlation graph','How closely do bank returns move?','Optimizer uses its own configured graph'],['CVaR optimizer','What allocation balances its objective under this mandate?','It generates the proposal'],['Scenario recurrence','What follows from an assumed shock and network?','No'],['Supervised classifier','Can future score rankings improve on persistence?','No'],['PPO historical comparator','Does a trained policy add evidence over simple allocations?','No'],['Bank attractiveness / standalone heuristic','What does an independent scoring rule suggest?','No']],'Actual computational dependencies'))
     body += section('glossary', 'Glossary', table(['Term', 'Meaning'], [
         ['Contagion', 'Stress spreading between institutions. This study measures shared stock-price moves and explores hypothetical transmission.'],
@@ -368,7 +427,7 @@ def research(c):
     body+=section('limitations','What the evidence cannot establish?', '<ul><li>Observed return correlations do not identify funding, counterparty or balance-sheet contagion.</li><li>ETF look-through is unavailable. Economic bank/issuer exposure remains unassessable.</li><li>Editorial guidance is not an optimized or empirically validated investment mandate.</li><li>Historical adjusted data lacks a complete vintage/release-time archive.</li><li>Zero cash interest, simplified 5-basis-point costs and next-close execution omit taxes, market impact and liquidity/slippage.</li><li>PPO retains allocation-independent market-risk reward terms; its architecture does not establish tactical value.</li><li>The classifier predicts the site’s own score, not bank failure or profitable timing.</li><li>Final-test coverage is one historical period, not evidence of future robustness.</li></ul>')
     body+=section('reproduce','Reproduce the same review', f'<p>Snapshot <code>{m["snapshot_id"]}</code> fixes the evidence used by the research pages and brief. Downloads include exact weights, dates, model identities, labels and NAV histories.</p><div class="actions"><a class="button secondary" href="{base}case.json" download>Case evidence JSON</a><a class="button secondary" href="{base}review.md" download>Review brief Markdown</a><a class="button secondary" href="{base}legacy-evidence.json" download>Legacy evidence</a></div>'+details('Source and artifact identities',f'<pre>{e(json.dumps(m,indent=2))}</pre><p>The source revision identifies the base commit; the source-tree hash additionally identifies the reviewed working implementation. Trained artifact and input hashes are preserved in the case evidence.</p>'))
     body+=section('references','Methods and owner operation', '<p>Yahoo Finance supplies adjusted prices and Bank of Canada Valet supplies macro observations. The update button fetches both sources and recalculates the current model-derived view. The saved case and its historical portfolio comparison stay available for reproduction.</p><div class="footer-links">'+''.join(f'<a href="{base}{name}" download>{label}</a>' for name,label in [('methodology.md','Current methodology'),('model-card.md','Current model card'),('interview-prep.md','Interview walkthrough'),('implementation-log.md','Change classification'),('verification.md','Verification record')])+'</div>')
-    return shell(c,'research','Trace the evidence behind the review','Verified prices and lagged macro observations support the backtest, with limited release-date history and ETF holdings coverage.',body)
+    return shell(c, 'research', body)
 
 def brief_markdown(c):
     m=c['manifest'];top='; '.join(f'{x["component"]}: {x["contribution"]:.1f} points' for x in c['components'][:3])
@@ -381,7 +440,7 @@ def brief(c):
     body+=section('brief-evidence','Historical comparison',table(['Run','Ending wealth','Max drawdown'],[[display_name(n),money(r['metrics']['ending_value']),pct(r['metrics']['max_drawdown'])] for n,r in c['benchmarks'].items()],'Corrected same-period next-close simulations'))
     body+=section('brief-next','What would change this conclusion?','<ul>'+''.join('<li>'+e(x)+'</li>' for x in c['review']['next_evidence'])+'</ul><p>Historical macro release timestamps and economic ETF exposure remain incomplete. Scenarios and classifier results are separate supporting experiments.</p><div id="attached-scenario" class="callout" hidden></div>')
     body+='<script id="scenario-data" type="application/json">'+json.dumps(c['scenarios']).replace('<','\\u003c')+'</script>'+f'<script type="module" src="{c["manifest"]["case_url"]}assets/scenario.js"></script>'
-    return shell(c,'decision','Research review brief',f"The model-derived proposal is {c['review']['status'].split(' — ')[0].lower()} under the stated cash guidance.",body)
+    return shell(c, 'decision', body, brief=True)
 
 def render_case(case_path: str | Path, output: str | Path = 'build/current') -> Path:
     """Render a complete static release from one prepared case file."""

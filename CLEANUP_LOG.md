@@ -91,3 +91,9 @@ The full suite passed 123 Python and three Node tests. The packaged site passed 
 
 
 On November 30 the preview passed the live provider check and the full route verification. A retry with Vercel's archive upload completed after the individual-file upload stalled. The verifier now removes the injected Vercel preview toolbar before comparing otherwise identical pages. Promoted the checked preview to the existing production domain. Production passed all root and pinned routes, evidence files and legacy redirects. A real click on the public site returned the November 27 completed market session and displayed the refreshed results at mobile width.
+
+## Live-first redesign
+
+The earlier pages led with a saved date and kept the refresh results in a separate panel. The redesigned pages use the provider check for their primary risk, allocation, scenario and paper portfolio views. The historical comparison retains its original period and the saved analyses retain their dates. The agent receipt exposes provider names, check time and the input revision. Research exposes the exact market and macro observation dates and file hashes.
+
+The local end-to-end check on the evening of November 30 returned the November 30 close. The stress score was 80.8, down 1.2 points from the previous complete session, with bank correlation the largest contributor. The indicative CVaR proposal held 60.0% cash. All eight routes passed at four viewport widths, including repeated checks, failure recovery, keyboard navigation, scenario controls and legacy redirects.

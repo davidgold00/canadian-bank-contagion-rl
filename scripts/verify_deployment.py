@@ -57,7 +57,8 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
     pages = {}
     for slug in ("", "risk", "scenarios", "models", "decision", "performance", "research", "review"):
         pages["/" + slug] = root = _page_content(get("/" + slug))
-        if f'data-snapshot="{expected}"'.encode() not in root or b"Check for updated data" not in root:
+        if f'data-snapshot="{expected}"'.encode() not in root or (
+                slug != "review" and b"Check for updated data" not in root):
             raise RuntimeError("Wrong case or incomplete route at /" + slug)
         if root != _page_content(get(pinned + slug)):
             raise RuntimeError("Pinned route differs from /" + slug)

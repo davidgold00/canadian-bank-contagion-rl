@@ -62,7 +62,9 @@ flowchart LR
     F --> W
 ```
 
-Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the historical trade-offs. **Check for updated data** fetches the latest complete trading session and recalculates the current risk score, bank network, scenarios and simulated CVaR portfolio. The live panel shows its observation date and keeps the matched study’s dates visible.
+Overview checks the data providers when you open the site. **Check for updated data** reruns the Python refresh agent on demand using Yahoo Finance and Bank of Canada Valet. The agent validates complete sessions and recomputes the stress score, bank network, scenarios and CVaR paper portfolio. It requires no language model or API key. Open **How the agent works** for the check timestamp and input revision, or **Research** for the exact provider observation dates and file hashes.
+
+Start with the score drivers on Risk, then compare the simulated holdings with the indicative proposal on Decision. Performance shows the live paper ledger summary alongside the dated historical strategy comparison.
 
 ## Run locally
 
