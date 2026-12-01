@@ -83,3 +83,33 @@ def test_future_inputs_cannot_change_observation_or_decision(panels, use_score):
     np.testing.assert_array_equal(next_obs[-len(ASSETS):], np.array(run["weights"][1], np.float32))
     assert reward < 0
     assert run["ledger"][1]["daily_pnl"] == pytest.approx(-run["ledger"][1]["transaction_costs"])
+
+
+def test_fixed_cash_matches_held_validation_exposure_only():
+    from src.research.ppo_fixed_cash import fixed_policy, held_exposure, validation_match
+    from src.research.ppo_stress_study import equal_policy
+
+    dates = pd.bdate_range("2023-01-02", periods=16)
+    prices = pd.DataFrame(100., index=dates, columns=TRADABLES)
+    features = pd.DataFrame({SCORE: [90, 30] * 8}, index=dates)
+    fold = {"validation_start": dates[0], "validation_end": dates[9],
+            "evaluation_start": dates[10], "evaluation_end": dates[-1]}
+    parent = load_protocol()
+    selected = {"threshold": 80, "multiplier": .7}
+    protocol = {"cash_grid_step": .001, "exposure_gap_tie_tolerance": 1e-12}
+
+    match, ledgers = validation_match(prices, features, fold, selected, parent, protocol)
+    assert match["rule_held"] == held_exposure(ledgers["stress_rule"])
+    assert match["fixed_cash_held"] == held_exposure(ledgers["fixed_cash"])
+    assert abs(match["held_gap"]) < .01
+    assert match["fixed_cash_held"] == pytest.approx(
+        sum(1 - row[-1] for row in ledgers["fixed_cash"]["weights"][:-1]) / 9
+    )
+    base = equal_policy(None, None, None)
+    target = fixed_policy(match["fixed_cash_target"])(None, None, None)
+    assert target[-1] == match["fixed_cash_target"]
+    np.testing.assert_allclose(target[:-1] / sum(target[:-1]), base[:-1] / sum(base[:-1]))
+
+    prices.loc[dates[10]:] *= 3
+    features.loc[dates[10]:, SCORE] = 100
+    assert validation_match(prices, features, fold, selected, parent, protocol)[0] == match

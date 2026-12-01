@@ -1,0 +1,53 @@
+{
+  "2020-2021": {
+    "candidates": 1335,
+    "cash_grid": {
+      "max": 0.24444444444444446,
+      "min": 0.1111111111111111,
+      "step": 0.0001
+    },
+    "end": "2019-12-31",
+    "fixed_cash_held": 0.8837375455655043,
+    "fixed_cash_target": 0.1251111111111115,
+    "held_gap": -3.759794015967266e-05,
+    "intervals": 250,
+    "rule_held": 0.8836999476253447,
+    "rule_multiplier": 0.85,
+    "rule_threshold": 80,
+    "start": "2019-01-02"
+  },
+  "2022-2023": {
+    "candidates": 1335,
+    "cash_grid": {
+      "max": 0.24444444444444446,
+      "min": 0.1111111111111111,
+      "step": 0.0001
+    },
+    "end": "2021-12-31",
+    "fixed_cash_held": 0.8842264087378475,
+    "fixed_cash_target": 0.1111111111111111,
+    "held_gap": 0.0,
+    "intervals": 250,
+    "rule_held": 0.8842264087378475,
+    "rule_multiplier": 0.85,
+    "rule_threshold": 90,
+    "start": "2021-01-04"
+  },
+  "2024-2025": {
+    "candidates": 1335,
+    "cash_grid": {
+      "max": 0.24444444444444446,
+      "min": 0.1111111111111111,
+      "step": 0.0001
+    },
+    "end": "2023-12-29",
+    "fixed_cash_held": 0.8385305981090972,
+    "fixed_cash_target": 0.15891111111111247,
+    "held_gap": 4.50634479273182e-05,
+    "intervals": 249,
+    "rule_held": 0.8385756615570246,
+    "rule_multiplier": 0.85,
+    "rule_threshold": 70,
+    "start": "2023-01-03"
+  }
+}
