@@ -63,8 +63,13 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
         if root != _page_content(get(pinned + slug)):
             raise RuntimeError("Pinned route differs from /" + slug)
 
-    for filename in ("case.json", "results.json", "assets/update.js", "assets/live_view.js", "assets/scenario.js",
-                     "assets/review.css", "review.md", "methodology.md", "model-card.md"):
+    evidence = ["case.json", "results.json", "assets/update.js", "assets/live_view.js", "assets/scenario.js",
+                "assets/review.css", "review.md", "methodology.md", "model-card.md"]
+    if (pinned + "ppo-stress-study.json").lstrip("/") in catalogue["files"]:
+        evidence.append("ppo-stress-study.json")
+        if "ppo-stress-study" not in _Anchors(pages["/performance"].decode()).anchors:
+            raise RuntimeError("Published PPO study is missing from the performance page")
+    for filename in evidence:
         path = pinned + filename
         if sha256(get(path)).hexdigest() != catalogue["files"][path.lstrip("/")]:
             raise RuntimeError("Published evidence differs from the catalogue at " + path)

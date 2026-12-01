@@ -306,6 +306,12 @@ def ppo_evidence(c: dict, *, full: bool = False) -> str:
 
 def overview(c):
     content = forward_evidence(c) + ppo_evidence(c)
+    if c.get('ppo_stress_study'):
+        base = e(c['manifest']['case_url'])
+        content += section('ppo-follow-up', 'Does the stress score help PPO?',
+                           '<p>The score made little difference to PPO tail losses. A simple stress rule '
+                           'had lower tail losses than score-aware PPO across the historical folds.</p>'
+                           f'<p><a href="{base}performance#ppo-stress-study">Read the study results →</a></p>')
     if c.get('stress_outcomes'):
         study_json = json.dumps(c['stress_outcomes']).replace('<', '\\u003c')
         content += f'<script type="application/json" id="stress-study">{study_json}</script>'
@@ -382,12 +388,55 @@ def decision(c):
     return shell(c, 'decision', saved_analysis(c, explanation + body)
                  + nextlink(c,'performance','Compare historical performance'))
 
+def ppo_stress_evidence(c):
+    study = c.get('ppo_stress_study')
+    if not study:
+        return ''
+    protocol, summary = study['protocol'], study['summary']
+    labels = {'ppo_score': 'PPO with score', 'ppo_zero': 'PPO without score',
+              'stress_rule': 'Stress rule', 'equal_weight': 'Feasible equal weight'}
+    block = protocol['bootstrap']['block_sessions'][0]
+
+    def effect(outcome, scale):
+        lower, upper = outcome['intervals'][str(block)]
+        return f"{outcome['estimate'] * scale:+.2f} [{lower * scale:+.2f}, {upper * scale:+.2f}]"
+
+    rows = []
+    for comparison in summary['comparisons']:
+        results = comparison['scopes']['all_folds']
+        name = f"{labels[comparison['policy']]} vs. {labels[comparison['reference']]}"
+        rows.append([name, effect(results['daily_es'], 10000), effect(results['annual_net'], 100),
+                     comparison['verdict']['evidence'].capitalize()])
+    base = e(c['manifest']['case_url'])
+    report = ('https://github.com/davidgold00/canadian-bank-contagion-rl/blob/c474fac'
+              '/experiments/ppo-stress-observation-v1/run/report.md')
+    years = ', '.join(fold['id'].replace('-', '–') for fold in protocol['folds'])
+    body = (
+        '<p><strong>The score made little difference to PPO tail losses.</strong> The simple rule cut '
+        'risky exposure as stress rose and had lower expected shortfall than score-aware PPO on average. '
+        'The rule met both thresholds against feasible equal weight on point estimates. Its intervals '
+        'still allow a smaller tail-loss reduction and a greater return cost than the study required.</p>'
+        + table(['Comparison', 'Daily expected shortfall (bp)', 'Annualized net return (pp)', 'Finding'],
+                rows, 'Paired differences with 95% intervals')
+        + f'<p>Lower expected shortfall means smaller losses on the worst 5% of days. The study required '
+          f'at least {protocol["meaningful_es_reduction"] * 10000:g} basis points lower expected shortfall '
+          f'and allowed up to {protocol["maximum_annual_return_cost"] * 100:g} percentage points of '
+          f'annualized net return forgone. Brackets show paired intervals using {block}-session blocks.</p>'
+        + f'<p>The historical folds covered {e(years)}, with {len(protocol["seeds"])} paired PPO seeds per '
+          f'fold. The latest fold overlaps the earlier backtest. The study uses lagged macro observations '
+          f'and the source lacks historical release vintages.</p>'
+        + f'<div class="actions"><a href="{report}">Read the full report and ledgers on GitHub →</a>'
+          f'<a href="{base}ppo-stress-study.json" download>Download study estimates and protocol</a></div>'
+    )
+    return section('ppo-stress-study', 'Does the stress score help PPO?', body)
+
+
 def performance(c):
     runs = c['benchmarks']
     common = runs['CVaR paper mandate']
     results = c['results']
     base = c['manifest']['case_url']
-    body = ppo_evidence(c, full=True)
+    body = ppo_stress_evidence(c) + ppo_evidence(c, full=True)
     plotted = ['PPO corrected comparator', 'Equal-weight feasible', 'CVaR paper mandate']
     series = [(display_name(name), [x['portfolio_value'] for x in runs[name]['ledger']])
               for name in plotted if name in runs]
@@ -623,6 +672,8 @@ def render_case(case_path: str | Path, output: str | Path = 'build/current') -> 
         write_json(fresh/'legacy-evidence.json',c['legacy'])
         if 'results' in c:
             write_json(fresh/'results.json', c['results'])
+        if 'ppo_stress_study' in c:
+            write_json(fresh/'ppo-stress-study.json', c['ppo_stress_study'])
         (fresh/'review.md').write_text(brief_markdown(c).replace(' — ', ', '))
         for source,target in [('reports/methodology.md','methodology.md'),('reports/model_card.md','model-card.md'),('docs/interview-prep.md','interview-prep.md'),('docs/implementation-log.md','implementation-log.md'),('docs/verification.md','verification.md')]:
             shutil.copyfile(source,fresh/target)

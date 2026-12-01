@@ -11,6 +11,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 from src.dashboard.case_site import render_case
+from src.research.provenance import digest
 
 ROUTES = {
     "/": ("index.html", "Overview"),
@@ -155,6 +156,22 @@ def id_map(page: StaticPageParser) -> dict[str, Node]:
             assert node_id not in result, f"duplicate id: {node_id}"
             result[node_id] = node
     return result
+
+
+def test_published_ppo_study_matches_frozen_evidence(release, pages):
+    manifest = json.loads((release / "snapshot-manifest.json").read_text())
+    path = manifest["case_url"] + "ppo-stress-study.json"
+    overview = id_map(pages["/"])["ppo-follow-up"]
+    study = id_map(pages["/performance"])["ppo-stress-study"]
+    assert any(link.attrs.get("href") == manifest["case_url"] + "performance#ppo-stress-study"
+               for link in overview.descendants() if link.tag == "a")
+    assert any(link.attrs.get("href") == path for link in study.descendants() if link.tag == "a")
+    assert "-0.05 [-0.39, +0.27]" in study.text()
+    catalogue = json.loads((release / "publication-catalog.json").read_text())
+    evidence = release / path.lstrip("/")
+    assert digest(evidence) == catalogue["files"][path.lstrip("/")]
+    frozen = ROOT / "experiments/ppo-stress-observation-v1/run/summary.json"
+    assert json.loads(evidence.read_text())["summary"] == json.loads(frozen.read_text())
 
 
 def accessible_name(node: Node, ids: dict[str, Node]) -> str:

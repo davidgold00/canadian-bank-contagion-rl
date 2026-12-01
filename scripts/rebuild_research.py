@@ -8,7 +8,22 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.research.config import CONFIG_PATH, load_research_config
-from src.research.provenance import prepare_dataset, utcnow, write_json
+from src.research.provenance import digest, prepare_dataset, utcnow, write_json
+
+PPO_STUDY = Path("experiments/ppo-stress-observation-v1")
+
+
+def published_ppo_study() -> dict:
+    """Read the versioned, verified study evidence for the public case."""
+    protocol = PPO_STUDY / "protocol.json"
+    manifest = PPO_STUDY / "run/manifest.json"
+    run = json.loads(manifest.read_text())
+    summary = json.loads((PPO_STUDY / "run/summary.json").read_text())
+    if (run["identity"]["integration"] or run["id"] != summary["provenance"]["id"]
+            or digest(manifest) != summary["provenance"]["training_manifest_sha256"]
+            or digest(protocol) != run["identity"]["protocol_sha256"]):
+        raise ValueError("PPO study summary differs from the frozen run")
+    return {"protocol": json.loads(protocol.read_text()), "summary": summary}
 
 
 def check_history(previous: str | Path, current: str | Path) -> None:
@@ -69,7 +84,8 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
             stage("Prepare the current paper path and proposal")
             case = build_case(dataset, settings.evaluation, job / "prepared",
                               settings.current_case, pointer / "snapshots",
-                              evaluation_dataset=settings.dataset)
+                              evaluation_dataset=settings.dataset,
+                              ppo_stress_study=published_ppo_study())
             from src.dashboard.case_site import render_case
             stage("Render and validate the immutable release")
             render_case(job / "prepared/case.json")
