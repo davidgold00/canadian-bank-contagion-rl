@@ -14,12 +14,12 @@ from src.dashboard.case_site import render_case
 
 ROUTES = {
     "/": ("index.html", "Overview"),
-    "/risk": ("risk.html", "Risk"),
+    "/risk": ("risk.html", "Score history"),
     "/scenarios": ("scenarios.html", "Scenarios"),
-    "/models": ("models.html", "Models"),
-    "/decision": ("decision.html", "Decision"),
-    "/performance": ("performance.html", "Performance"),
-    "/research": ("research.html", "Research"),
+    "/models": ("models.html", "Methods"),
+    "/decision": ("decision.html", "CVaR lab"),
+    "/performance": ("performance.html", "PPO results"),
+    "/research": ("research.html", "Data"),
     "/review": ("review.html", "Review brief"),
 }
 
@@ -192,9 +192,9 @@ def test_navigation_and_skip_target(pages, route):
     assert len(page.nodes("h1")) == 1
     nav, = [node for node in page.nodes("nav") if node.attrs.get("aria-label") == "Primary navigation"]
     links = [n for n in nav.descendants() if n.tag == "a" and "brand" not in n.classes]
-    assert [n.text() for n in links] == ["Overview", "Risk", "Scenarios", "Models", "Decision", "Performance", "Research"]
+    assert [n.text() for n in links] == ["Overview", "Score history", "PPO results", "Scenarios", "Methods", "CVaR lab", "Data"]
     active, = [n for n in links if n.attrs.get("aria-current") == "page"]
-    assert active.text() == ("Decision" if route == "/review" else ROUTES[route][1])
+    assert active.text() == ("CVaR lab" if route == "/review" else ROUTES[route][1])
     skip, = [n for n in page.nodes("a") if "skip" in n.classes]
     assert ids[skip.attrs["href"][1:]].tag == "main"
 

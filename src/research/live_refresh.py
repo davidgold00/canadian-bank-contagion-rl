@@ -17,10 +17,11 @@ from src.portfolio.allocation_policy import bank_node_stress
 from src.portfolio.portfolio_constraints import constraint_diagnostics
 from src.portfolio.regime_detection import regime_label
 from src.research.case import (
-    RISK_CORRELATION_LOOKBACK, allocation_rows, editorial, mandate, review_status,
+    COMPONENTS, RISK_CORRELATION_LOOKBACK, allocation_rows, editorial, mandate, review_status,
     run_cvar_portfolio, score_evidence, solve, summarize_solution,
 )
 from src.research.provenance import ASSETS, TRADABLES, object_id, prepare_dataset, utcnow
+from src.research.signal_evidence import score_record
 from src.simulation.review_scenarios import BANKS, scenario_evidence
 
 TORONTO = ZoneInfo("America/Toronto")
@@ -100,7 +101,9 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
     score = float(features.contagion_risk_score.iloc[-1])
     history = [{"date": day.date().isoformat(), "score": float(value)}
                for day, value in features.contagion_risk_score.tail(21).items()]
-    components, _ = score_evidence(features)
+    components, coverage = score_evidence(features)
+    if int(coverage.iloc[-1]) < len(COMPONENTS):
+        raise RefreshUnavailable("The latest session is missing a stress indicator.")
     correlations = prices[BANKS].pct_change(fill_method=None).tail(RISK_CORRELATION_LOOKBACK).corr()
     mean_correlation = float(correlations.to_numpy()[~np.eye(len(BANKS), dtype=bool)].mean())
 
@@ -129,6 +132,7 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
         "macro": {name: float(features[name].iloc[-1]) for name in BOC_SERIES},
         "score": score,
         "history": history,
+        "score_record": score_record(features.loc[coverage == len(COMPONENTS), "contagion_risk_score"]),
         "regime": regime_label(score),
         "components": components,
         "bank_stress": bank_node_stress(features, BANKS).to_dict(),
@@ -142,6 +146,7 @@ def update_observations(reference: RefreshReference, now: datetime | None = None
             "target_daily_shortfall": target["daily_cvar_95"], "allocation": allocation_rows(held, target["weights"]),
             "max_drawdown": run["metrics"]["max_drawdown"],
             "constraints": checks,
+            "cash_limits": {"min": limits.min_cash_weight, "max": limits.max_cash_weight},
             "review": review, "cash_guidance": guidance["cash_text"],
         },
     }

@@ -15,10 +15,15 @@ async function main() {
   const routes = ['', 'risk', 'decision', 'scenarios', 'models', 'performance', 'research', 'review'];
   const current = JSON.parse(fs.readFileSync('artifacts/current/case.json', 'utf8'));
   const date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const scoreRecord = {
+    ...current.score_record,
+    history: [...current.score_record.history.slice(0, -1), {date, score: current.score}]
+  };
   const fixture = {
     schema_version: 1, refresh_id: 'live-test', feature_date: date, frozen_through: current.results.end,
     checked_at: new Date().toISOString(), score: current.score, regime: current.regime,
     history: [...current.history.slice(-20), {date, score: current.score}],
+    score_record: scoreRecord,
     components: current.components, correlations: current.correlation,
     mean_correlation: current.mean_correlation, correlation_lookback: current.correlation_lookback,
     scenarios: current.scenarios,
@@ -29,6 +34,7 @@ async function main() {
     portfolio: {start: current.paper_run.start, value: current.paper_run.metrics.ending_value,
       initial_capital: current.paper_run.capital, max_drawdown: current.paper_run.metrics.max_drawdown,
       cash: current.actual_weights.at(-1), target_daily_shortfall: current.proposal.daily_cvar_95,
+      cash_limits: {min: current.proposal.constraints.min_cash_weight, max: current.proposal.constraints.max_cash_weight},
       cash_guidance: current.guidance.cash_text, constraints: current.proposal.constraint_checks,
       target_cash: current.proposal.weights.at(-1), allocation: current.allocation_rows, review: current.review},
     macro: {...current.macro, ca_5y: 3},
@@ -67,7 +73,7 @@ async function main() {
         assert.equal(await menu.getAttribute('aria-expanded'), 'true');
         await page.keyboard.press('Tab');
         await page.keyboard.press('Tab');
-        assert.equal(await page.locator(':focus').innerText(), 'Risk');
+        assert.equal(await page.locator(':focus').innerText(), 'Score history');
         await Promise.all([page.waitForURL('**/risk'), page.keyboard.press('Enter')]);
       }
       await page.goto(base + '/scenarios');
@@ -92,7 +98,7 @@ async function main() {
       const checks = await browser.newPage({javaScriptEnabled: false, viewport: { width, height: 900 }});
       await checks.goto(base + '/scenarios');
       assert.equal(await checks.locator('#scenario-rows tr').count(), 6);
-      assert.ok(await checks.getByRole('link', {name: 'Risk', exact: true}).isVisible());
+      assert.ok(await checks.getByRole('link', {name: 'Score history', exact: true}).isVisible());
       await checks.close();
       await page.reload();
       assert.equal(page.url(), sharedScenario);
@@ -105,12 +111,32 @@ async function main() {
       await page.locator('#scenario-reset').click();
       assert.equal(await page.locator('#severity').inputValue(), '100');
       await page.goto(base + '/');
+      const agentLink = page.getByRole('link', {name: 'Learn about the refresh agent'});
+      await agentLink.click();
+      const dialog = page.getByRole('dialog', {name: 'How the data refresh agent works'});
+      assert.ok(await dialog.isVisible());
+      assert.match(await dialog.innerText(), /Yahoo Finance.*Bank of Canada Valet/);
+      await page.keyboard.press('Escape');
+      assert.ok(!(await dialog.isVisible()));
+      assert.equal(await page.locator(':focus').innerText(), await agentLink.innerText());
+      await page.selectOption('.history-range', 'all');
+      assert.match(await page.locator('.chart-caption').innerText(), new RegExp(scoreRecord.history.length + ' complete'));
+      await page.getByRole('link', {name: 'How to read the score'}).click();
+      await page.getByRole('dialog', {name: 'How to read the contagion score'}).getByRole('button', {name: 'Close'}).click();
+      await page.getByRole('link', {name: 'How to read the forward test'}).click();
+      await page.getByRole('dialog', {name: 'How the forward test works'}).getByRole('button', {name: 'Close'}).click();
+      await page.getByRole('link', {name: 'Learn about the PPO agents'}).click();
+      await page.getByRole('dialog', {name: 'How to read the PPO backtest'}).getByRole('button', {name: 'Close'}).click();
+      assert.equal(await page.locator('#live-results').getByText('Research disposition').count(), 0);
       const next = new Date().toISOString().slice(0, 10);
       payload = {...fixture, refresh_id: 'live-new-inputs', feature_date: next, score: 99.9,
-        history: [...fixture.history, {date: next, score: 99.9}]};
+        history: [...fixture.history, {date: next, score: 99.9}],
+        score_record: {pct_below: 1, median: scoreRecord.median, prior_sessions: scoreRecord.history.length,
+          history: [...scoreRecord.history, {date: next, score: 99.9}]}};
       await page.locator('#check-update').click();
       await page.locator('#live-session').filter({hasText: next}).waitFor();
       assert.match(await page.locator('.metric-number').innerText(), /99\.9/);
+      assert.equal(await page.locator('.history-range').inputValue(), 'all');
       assert.ok(!(await page.locator('.page-heading').innerText()).includes(current.manifest.feature_date));
       await page.goto(base + '/risk#composite-score');
       await page.locator('#live-results').waitFor({state: 'visible'});
@@ -155,6 +181,10 @@ async function main() {
       await live.goto(base + '/decision#review');
       await live.locator('#review .callout').waitFor();
       assert.match(await live.locator('#review').innerText(), new RegExp((data.portfolio.target_cash * 100).toFixed(1)));
+      await live.getByRole('link', {name: 'Why does the simulation hold cash?'}).first().click();
+      assert.match(await live.locator('#cash-evidence').innerText(),
+        new RegExp((data.portfolio.target_cash * 100).toFixed(1)));
+      await live.keyboard.press('Escape');
       await live.goto(base + '/scenarios');
       assert.equal(await live.locator('#live-scenarios tbody tr').count(), 6);
       console.log('The live button returned ' + data.feature_date + ', score ' + data.score.toFixed(1)

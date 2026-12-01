@@ -107,14 +107,26 @@ section:last-child { margin-bottom: 0; }
 #live-session { font-variant-numeric: tabular-nums; font-size: 1.05rem; }
 .status { margin: .55rem 0; color: var(--muted); font-size: .88rem; }
 .status:empty { display: none; }
-#agent-evidence { margin: 0; border: 0; background: transparent; }
-#agent-evidence summary { display: inline list-item; padding: 0; color: var(--accent); font-size: .88rem; }
-#agent-evidence .detail-body { padding: .6rem 0 0; font-size: .9rem; }
 #agent-receipt { border-left: 2px solid var(--line); padding-left: .85rem; margin-bottom: .8rem; }
 #agent-receipt:empty { display: none; }
 #agent-receipt p { margin: .25rem 0; }
+.explain-link { font-size: .9rem; font-weight: 650; text-decoration-style: dotted; }
+dialog {
+  position: fixed;
+  width: min(36rem, calc(100% - 2rem));
+  max-height: calc(100% - 2rem);
+  padding: clamp(1.15rem, 4vw, 2rem);
+  border: 1px solid var(--line);
+  border-top: 4px solid var(--accent);
+  color: var(--ink);
+  background: var(--panel);
+  box-shadow: 0 14px 55px #12243240;
+}
+dialog::backdrop { background: #152633a8; }
+dialog form { margin-top: 1rem; }
+dialog #cash-evidence:empty { display: none; }
 
-.market-lead { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+.market-lead { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
 .stress-panel, .decision-panel { padding: 1.55rem; min-width: 0; }
 .stress-panel { background: var(--nav); border: 1px solid var(--nav); color: #fff; }
 .stress-panel h2, .decision-panel h2 { font-size: 1rem; letter-spacing: -.01em; }
@@ -128,34 +140,36 @@ section:last-child { margin-bottom: 0; }
 .score-change { margin: .45rem 0 .8rem; color: var(--nav-text); font-size: .9rem; }
 .stress-panel a { color: #a3ece0; }
 .stress-panel a:hover { color: #fff; }
-.stress-trend { display: flex; height: 108px; gap: .5rem; margin: .95rem 0 .35rem; }
-.trend-scale { display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); text-align: right; font-size: .69rem; line-height: 1; }
-.trend-bars {
-  display: flex;
-  flex: 1;
-  gap: 3px;
-  align-items: end;
-  border-block: 1px solid var(--line);
-  background: linear-gradient(to bottom, transparent calc(50% - 1px), var(--line) 50%, transparent calc(50% + 1px));
+.score-chart { margin: 1rem 0; }
+.chart-range { display: flex; align-items: center; flex-wrap: wrap; gap: .6rem; margin: 0 0 .8rem; font-size: .85rem; font-weight: 650; }
+.history-range { padding: .25rem .45rem; border: 1px solid var(--line); background: var(--panel); color: var(--ink); }
+.stress-plot { --plot-grid: #9aaba9; display: grid; grid-template-columns: 2.1rem 1fr; gap: .45rem; height: 145px; }
+.stress-plot svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  background: repeating-linear-gradient(to right, var(--plot-grid) 0 2px, transparent 2px 7px) 0 20% / 100% 1px no-repeat,
+              repeating-linear-gradient(to right, var(--plot-grid) 0 2px, transparent 2px 7px) 0 40% / 100% 1px no-repeat,
+              repeating-linear-gradient(to right, var(--plot-grid) 0 2px, transparent 2px 7px) 0 70% / 100% 1px no-repeat;
+  border-block: 1px solid var(--plot-grid);
 }
-.trend-bar { flex: 1; background: #6e9892; }
-.trend-bar:last-child { background: var(--accent); }
-.chart-caption { margin: .2rem 0 .85rem 1.8rem; color: var(--muted); font-size: .78rem; }
-.stress-panel .trend-scale, .stress-panel .chart-caption { color: var(--nav-text); }
-.stress-panel .trend-bars { --line: #50626d; }
-.stress-panel .trend-bar { background: #497d7c; }
-.stress-panel .trend-bar:last-child { background: #8edccd; }
-.live-section .stress-trend { max-width: 44rem; height: 145px; }
-.decision-panel { border: 1px solid var(--line); border-top: 3px solid #9b6a3d; background: var(--panel); }
-.disposition { display: block; margin: .9rem 0 .78rem; font-size: clamp(1.48rem, 3vw, 2.1rem); line-height: 1.13; letter-spacing: -.04em; }
+.stress-plot polyline { fill: none; stroke: var(--accent); stroke-width: 2; }
+.trend-scale { position: relative; color: var(--muted); font-size: .72rem; }
+.trend-scale span { position: absolute; right: 0; transform: translateY(-50%); }
+.stress-panel .stress-plot { --plot-grid: #66848f; }
+.stress-panel .stress-plot polyline { stroke: #8edccd; }
+.stress-panel .trend-scale, .stress-panel .chart-caption, .stress-panel .chart-stats { color: var(--nav-text); }
+.chart-caption, .chart-stats { margin: .65rem 0 0 2.55rem; color: var(--muted); font-size: .78rem; }
+.chart-stats { margin-top: .2rem; }
+.live-section .stress-plot { max-width: 53rem; height: 185px; }
+.history-panel { border: 1px solid var(--line); border-top: 3px solid var(--accent); background: var(--panel); }
+.history-rank { display: block; margin: .65rem 0 .5rem; font-size: clamp(1.45rem, 3vw, 2.05rem); line-height: 1.15; letter-spacing: -.04em; }
+.history-drivers { margin-top: .9rem; padding-top: .9rem; border-top: 1px solid var(--line); }
+.history-drivers p { margin-bottom: .45rem; font-size: .92rem; }
+.ppo-summary { padding: 1rem 1.25rem; border-top: 3px solid var(--accent); background: var(--panel2); }
+.ppo-summary .metrics { margin-bottom: 0; }
 .text-link { font-size: .9rem; font-weight: 650; }
 .live-section { padding-top: 1.2rem; border-top: 1px solid var(--line); }
-.signal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
-.signal-grid .card { display: flex; flex-direction: column; }
-.signal-grid .card > strong { margin: .35rem 0; font-size: 1.72rem; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
-.signal-grid p { color: var(--muted); font-size: .94rem; }
-.signal-grid .text-link { align-self: start; margin-top: auto; }
-.finding-list { padding-left: 1.2rem; }
 
 .card, figure { min-width: 0; margin: 0; padding: 1.25rem; border: 1px solid var(--line); background: var(--panel); }
 .review { border-left: 3px solid #9b6a3d; }
@@ -230,7 +244,6 @@ li + li { margin-top: .33rem; }
 @media (max-width: 590px) {
   main, footer, .nav-inner { padding-left: 1rem; padding-right: 1rem; }
   .stress-panel, .decision-panel, .card, figure { padding: 1rem; }
-  .signal-grid { grid-template-columns: 1fr; gap: .65rem; }
   .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
   .metric { padding: .7rem .75rem; }
   .update-box { padding: .85rem; }

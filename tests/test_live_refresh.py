@@ -37,6 +37,12 @@ def test_refresh_reuses_score_and_portfolio_on_verified_inputs(saved_case, monke
     assert view["score"] == pytest.approx(saved_case["score"])
     assert view["history"][-1] == {"date": view["feature_date"], "score": view["score"]}
     assert view["history"][-2]["date"] < view["feature_date"]
+    actual_record, saved_record = view["score_record"], saved_case["score_record"]
+    assert actual_record["prior_sessions"] == saved_record["prior_sessions"]
+    assert actual_record["pct_below"] == pytest.approx(saved_record["pct_below"])
+    assert [row["date"] for row in actual_record["history"]] == [row["date"] for row in saved_record["history"]]
+    assert [row["score"] for row in actual_record["history"]] == pytest.approx(
+        [row["score"] for row in saved_record["history"]])
     assert view["portfolio"]["value"] == pytest.approx(saved_case["paper_run"]["metrics"]["ending_value"])
     assert view["portfolio"]["max_drawdown"] == pytest.approx(saved_case["paper_run"]["metrics"]["max_drawdown"])
     for observed, saved in zip(view["portfolio"]["constraints"],

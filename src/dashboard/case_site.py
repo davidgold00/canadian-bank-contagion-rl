@@ -6,18 +6,19 @@ import shutil
 from itertools import combinations
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
-from .results_view import HEADERS, METRIC_NOTE, classifier_takeaway, display_name, findings, formatted_rows, period_text
+from .results_view import HEADERS, METRIC_NOTE, classifier_takeaway, display_name, formatted_rows, period_text
 from src.research.provenance import digest, verify_case_evidence, write_json
-PAGES=['overview','risk','scenarios','models','decision','performance','research']
-LABELS={'overview':'Overview','risk':'Risk','decision':'Decision','performance':'Performance','scenarios':'Scenarios','models':'Models','research':'Research'}
+PAGES = ['overview', 'risk', 'performance', 'scenarios', 'models', 'decision', 'research']
+LABELS = {'overview': 'Overview', 'risk': 'Score history', 'performance': 'PPO results',
+          'scenarios': 'Scenarios', 'models': 'Methods', 'decision': 'CVaR lab', 'research': 'Data'}
 COLORS=['#006d68','#985b20','#4857a4','#984470','#527241','#6b6260']
 PAGE_TITLES = {
-    'overview': ('Canadian bank stress', 'Track the Big Six and review how a simulated portfolio responds to market stress.'),
-    'risk': ('Market stress', 'See which indicators drive the stress score and which bank stocks move together.'),
-    'decision': ('Portfolio decision', 'Compare the simulated holdings with the proposed allocation and check it against the portfolio rules.'),
-    'performance': ('Portfolio performance', 'Track the CVaR paper portfolio and compare strategies over the shared historical test period.'),
+    'overview': ('Canadian bank contagion score', 'See how stressed the Big Six are, where today ranks in history, and what similar readings have signaled five sessions ahead.'),
+    'risk': ('Contagion score history', 'Compare today’s reading with past stress, then trace changes to the five inputs and the bank return network.'),
+    'decision': ('CVaR allocation lab', 'Test how a downside-focused optimizer reacts to the current stress regime in a simulated portfolio.'),
+    'performance': ('PPO backtest results', 'See what the reinforcement learning agents earned, what downside they avoided, and how they compared with a Canadian bank ETF.'),
     'scenarios': ('Shock scenarios', 'Test how a hypothetical shock spreads through the bank return network.'),
-    'models': ('Models and validation', 'Inspect the CVaR allocation rules, reinforcement learning comparison and stress forecasts.'),
+    'models': ('Methods and validation', 'Trace the stress signal, the five-session forecast test and the training of the PPO allocation agents.'),
     'research': ('Data and methodology', 'Trace the live input dates and reproduce the saved research.'),
 }
 LIVE_HEADINGS = {
@@ -55,6 +56,53 @@ def review(c: dict) -> str:
             '<p class="muted">Dated ETF holdings are required to assess total exposure to each bank.</p></div>')
 
 
+def help_link(key, label, fallback):
+    return f'<a class="explain-link" href="{e(fallback)}" data-dialog="{key}" aria-haspopup="dialog">{e(label)}</a>'
+
+
+def dialog(key, title, body):
+    return (f'<dialog id="{key}" aria-labelledby="{key}-title"><h2 id="{key}-title">{e(title)}</h2>'
+            f'{body}<form method="dialog"><button class="secondary" autofocus>Close</button></form></dialog>')
+
+
+AGENT_STEPS = (
+    '<ol><li><strong>Fetch.</strong> Opening a live view or clicking <strong>Check for updated data</strong> '
+    'requests adjusted market closes from Yahoo Finance and rates and yields from Bank of Canada Valet.</li>'
+    '<li><strong>Verify.</strong> The agent checks that the required closes are complete and uses macro observations '
+    'with a one-session delay.</li>'
+    '<li><strong>Compute.</strong> The same Python rules rerun the score, bank network and scenarios. '
+    'The CVaR lab also receives its updated paper replay and model allocation.</li></ol>'
+    '<p>The refresh runs on the site server using public feeds. The PPO agents trained offline and their results '
+    'come from the dated backtest.</p>'
+)
+SCORE_EXPLANATION = (
+    '<p>The score averages the historical ranks of bank volatility, bank correlation, financial-sector '
+    'drawdown, global volatility and yield-curve inversion. Each input is ranked against the data available through '
+    'that session.</p><p>The separate historical rank compares the resulting composite with earlier complete sessions. '
+    'A reading of 80 puts the score in the Severe band. Interpret it as a market stress reading on a 0–100 scale.</p>'
+)
+FORECAST_EXPLANATION = (
+    '<p>Average precision measures how well a signal ranks upcoming elevated readings. Higher values indicate '
+    'better ranking. The baseline uses today’s score as the ranking signal for the same dates and outcomes as the classifier.</p>'
+    '<p>Historical frequencies count starting sessions with observed outcomes five sessions later. Consecutive windows '
+    'overlap and can reflect the same stress episode. The held-out column covers only the final test dates.</p>'
+)
+PPO_EXPLANATION = (
+    '<p>Proximal policy optimization (PPO) learned to allocate a simulated portfolio from market features, '
+    'recent returns and current holdings. The validation period selected one trained seed before the final test.</p>'
+    '<p>Each row uses the same test dates and next-close execution. Volatility measures the size of daily swings on an '
+    'annualized scale. Maximum drawdown is the deepest peak-to-trough loss. Daily expected shortfall averages losses '
+    'in the worst 5% of daily observations.</p>'
+)
+CASH_EXPLANATION = (
+    '<p>The CVaR optimizer weighs trailing return estimates against expected shortfall, portfolio volatility, '
+    'contagion exposure and turnover. The stress regime sets portfolio limits. The objective can select '
+    'additional cash within those limits.</p>'
+    '<p>Cash earns zero in this simulation. It limits exposure during declines and captures less of an equity rally. '
+    'The mandate tests a downside-focused policy with those trade-offs.</p>'
+)
+
+
 def shell(c: dict, page: str, body: str, *, brief: bool = False) -> str:
     """Wrap one page with pinned navigation, provenance and publication controls."""
     manifest = c['manifest']
@@ -78,27 +126,34 @@ def shell(c: dict, page: str, body: str, *, brief: bool = False) -> str:
     toolbar = f'''<section class="update-box" aria-label="Market data refresh agent" hidden>
       <div class="update-row">
         <div>
-          <p class="agent-label">Data refresh agent</p>
+          <p class="agent-label">Market data</p>
           <strong id="live-session">Awaiting provider check</strong>
         </div>
         <button id="check-update">Check for updated data</button>
       </div>
       <p class="status" id="update-status" role="status" aria-live="polite"></p>
-      <details id="agent-evidence">
-        <summary>How the agent works</summary>
-        <div class="detail-body">
-          <p>The agent queries Yahoo Finance and Bank of Canada Valet, verifies complete adjusted closes and lagged macro inputs, and reruns the stress score, network and CVaR simulation. It uses fixed Python rules and public data, with no language model or API key.</p>
-          <div id="agent-receipt"></div>
-          <p><a href="{base}research#data">Inspect observation dates and source files</a></p>
-        </div>
-      </details>
+      {help_link('agent-evidence', 'Learn about the refresh agent', base + 'research#agents')}
     </section>
     <noscript><p class="callout">Enable JavaScript to check the data providers. The dated research remains available below.</p></noscript>
     <div id="live-results" hidden>{live_content}</div>''' if live else ''
+    explanations = ''
+    if live:
+        explanations = dialog('agent-evidence', 'How the data refresh agent works', AGENT_STEPS +
+                              '<div id="agent-receipt"></div>' +
+                              f'<p><a href="{base}research#data">Inspect observation dates and source files</a></p>')
+    if page in ('overview', 'risk', 'models'):
+        explanations += dialog('score-explanation', 'How to read the contagion score', SCORE_EXPLANATION)
+        explanations += dialog('forecast-explanation', 'How the forward test works', FORECAST_EXPLANATION)
+    if page in ('overview', 'performance', 'models'):
+        explanations += dialog('ppo-explanation', 'How to read the PPO backtest', PPO_EXPLANATION)
+    if page in ('decision', 'performance', 'models'):
+        explanations += dialog('cash-explanation', 'Why the CVaR simulation holds cash',
+                               CASH_EXPLANATION + '<p id="cash-evidence"></p>')
     if not live and not brief:
         body = ''.join(f'<span id="{anchor}"></span>' for anchor in slots[::2]) + body
     snapshot_note = (f'<p class="snapshot-note">Saved review · {e(manifest["feature_date"])}</p>'
                      if brief else '')
+    content = body + toolbar if page in ('performance', 'models') else toolbar + body
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -123,8 +178,8 @@ def shell(c: dict, page: str, body: str, *, brief: bool = False) -> str:
       <h1>{e(title)}</h1>
       <p class="intro">{e(subtitle)}</p>
     </header>
-    {toolbar}
-    {body}
+    {content}
+    {explanations}
   </main>
   <footer>
     <p>Educational research, not investment advice. Portfolios are simulated.</p>
@@ -146,27 +201,116 @@ def nextlink(c: dict, page: str, label: str) -> str:
     return f'<div class="next"><a class="button" href="{href}">{e(label)} →</a></div>'
 
 
-def saved_analysis(c: dict, body: str, *, open_by_default: bool = False) -> str:
+def saved_analysis(c: dict, body: str) -> str:
     date = e(c['manifest']['feature_date'])
-    opened = ' open' if open_by_default else ''
-    return (f'<details class="saved-analysis"{opened}><summary>Saved analysis · {date}</summary>'
+    return (f'<details class="saved-analysis"><summary>Saved analysis · {date}</summary>'
             f'<div class="detail-body">{body}</div></details>')
 
 
-def overview(c):
+def forward_evidence(c: dict, *, show_bands: bool = False) -> str:
     base = c['manifest']['case_url']
-    results = c.get('results')
-    content = ''
-    if results:
-        facts = findings(results)
-        content = section(
-            'findings', 'Historical strategy comparison',
-            '<p class="muted">' + e(period_text(results)) + '</p><ul class="finding-list">'
-            + ''.join('<li>' + e(fact) + '</li>' for fact in facts[:3])
-            + f'</ul><a href="{base}performance#strategy-performance">Compare returns, drawdowns and trading costs →</a>')
+    study = c.get('stress_outcomes')
+    if not study:
+        return ''
+    classifier = c['results']['classifier']
+    test = classifier['test']
+    persistence = test['Current-score persistence']['average_precision']
+    learned = test[classifier['selected']]['average_precision']
+    test_dates = study['test']
+    all_test = test_dates['bands']['All sessions']
+    title = 'What did the score signal five sessions ahead?'
+    if persistence is not None and learned is not None:
+        result = ('The current score gave the stronger ranking of future elevated readings.'
+                  if persistence > learned else 'The classifier matched or improved on the current-score baseline.')
+    else:
+        result = 'The test lacked the positive cases needed to measure average precision.'
+    body = (f'<p><strong>{result}</strong> The target was a score of at least {number(study["threshold"], 2)} '
+            f'{study["horizon"]} sessions later, using a threshold fixed on training data.</p>'
+            + metrics([('Current score as a ranking', number(persistence, 3)),
+                       (classifier['selected'] + ' ranking', number(learned, 3)),
+                       ('Elevated outcomes in the test', f'{all_test["elevated"]} of {all_test["sessions"]}')])
+            + '<p class="muted">Ranking metric is average precision. Held-out starting dates '
+            + f'{e(test_dates["start"])} to {e(test_dates["end"])}. '
+            + f'Outcomes observed through {e(study["last_test_outcome"])}.</p>')
+    if show_bands:
+        history = study['history']
+        def rate(row):
+            total = row['sessions']
+            return f'{row["elevated"]} of {total} ({pct(row["elevated"] / total)})' if total else '0 starting sessions'
+        body += (
+            '<h3>Starting stress level and what followed</h3>'
+            + table(['Starting regime', 'Historical record', 'Held-out test'],
+                    [[band, rate(counts), rate(test_dates['bands'][band])]
+                     for band, counts in history['bands'].items()],
+                    f'Elevated readings {study["horizon"]} sessions later')
+            + f'<p class="muted">The historical record covers starting dates {e(history["start"])} through '
+              f'{e(history["end"])} and includes the training years. Consecutive starting dates can share outcomes from the same episode.</p>'
+        )
+    body += '<div class="actions">' + help_link('forecast-explanation', 'How to read the forward test', base + 'models#validation')
+    destination = 'models#validation' if show_bands else 'risk#forward-test'
+    label = 'Inspect validation metrics' if show_bands else 'Compare outcomes by stress regime'
+    body += f'<a href="{base}{destination}">{label} →</a></div>'
+    return section('forward-test', title, body)
+
+
+def ppo_evidence(c: dict, *, full: bool = False) -> str:
+    results = c['results']
+    seeds = [row for row in results['rows'] if row['seed'] is not None]
+    if not seeds:
+        return section('ppo-results', 'PPO backtest', '<p>This case contains the score evaluation and paper mandate.</p>')
+    base = c['manifest']['case_url']
+    selected = next(row for row in seeds if row['seed'] == results['selected_seed'])
+    zeb = c.get('zeb_reference')
+    reference = zeb['metrics'] if zeb else next(row for row in results['rows'] if row['name'] == 'Equal-weight Big Six')
+    benchmark = 'ZEB' if zeb else 'equal-weight Big Six'
+    risk_reduction = 1 - selected['volatility'] / reference['volatility']
+    drawdown_gap = abs(reference['max_drawdown']) - abs(selected['max_drawdown'])
+    return_gap = reference['cumulative_return'] - selected['cumulative_return']
+    summary = (f'Annualized volatility was {pct(abs(risk_reduction))} '
+               f'{"lower" if risk_reduction >= 0 else "higher"} versus {benchmark}, with a '
+               f'{number(abs(drawdown_gap) * 100, 2)}-point {"shallower" if drawdown_gap >= 0 else "deeper"} drawdown. '
+               f'Return was {number(abs(return_gap) * 100, 1)} percentage points '
+               f'{"lower" if return_gap >= 0 else "higher"}.')
+    body = ('<div class="ppo-summary"><p class="snapshot-note">'
+            f'Historical test · {e(results["start"])} to {e(results["end"])}</p>'
+            f'<p><strong>Validation selected seed {selected["seed"]} before the test.</strong> {e(summary)}</p>'
+            + metrics([('Selected PPO return', pct(selected['cumulative_return'])),
+                       (benchmark + ' return', pct(reference['cumulative_return'])),
+                       ('PPO / ' + benchmark + ' max drawdown',
+                        pct(abs(selected['max_drawdown'])) + ' / ' + pct(abs(reference['max_drawdown'])))])
+            + '</div>')
+    if full:
+        feasible = next(row for row in results['rows'] if row['name'] == 'Equal-weight feasible')
+        series = [(f'PPO seed {row["seed"]}' + (' (selected)' if row is selected else ''), row) for row in seeds]
+        series += [(benchmark, reference), ('Equal-weight feasible', feasible)]
+        body += table(['Strategy', 'Return', 'Ann. volatility', 'Max drawdown', 'Daily expected shortfall'],
+                      [[label, pct(row['cumulative_return'], 2), pct(row['volatility'], 2),
+                        pct(abs(row['max_drawdown']), 2), pct(row['daily_cvar_95'], 2)]
+                       for label, row in series], 'All PPO seeds, with bank exposure and same-cap references')
+        body += (f'<p>The feasible equal-weight strategy used the same target caps as PPO and returned '
+                 f'{pct(feasible["cumulative_return"])} with a {pct(abs(feasible["max_drawdown"]))} drawdown. '
+                 'That comparison tests whether learned allocation added value over simple constrained weights.</p>')
+        if zeb:
+            issuer = ('https://df.bmogam.com/assets/static/etf-profiles-pdfs/'
+                      'BMO%20Equal%20Weight%20Banks%20Index%20ETF_Factsheet_EN_ZEB.pdf')
+            body += ('<p class="muted">ZEB is the BMO Equal Weight Banks Index ETF. Its simulated order filled at the '
+                     f'{e(zeb["fill"])} close and held through the last matched session. '
+                     f'<a href="{issuer}">Issuer factsheet</a> · '
+                     f'<a href="{base}case.json" download>Benchmark ledger and input hash</a></p>')
+    body += '<div class="actions">' + help_link('ppo-explanation', 'Learn about the PPO agents', base + 'models#rl-strategy')
+    if not full:
+        body += f'<a href="{base}performance#ppo-results">See every PPO seed and benchmark →</a>'
+    return section('ppo-results', 'PPO backtest showed lower drawdown and volatility' if drawdown_gap > 0 and risk_reduction > 0
+                   else 'PPO performance and risk', body + '</div>')
+
+
+def overview(c):
+    content = forward_evidence(c) + ppo_evidence(c)
+    if c.get('stress_outcomes'):
+        study_json = json.dumps(c['stress_outcomes']).replace('<', '\\u003c')
+        content += f'<script type="application/json" id="stress-study">{study_json}</script>'
     content += saved_analysis(c, metrics([('Saved stress score', number(c['score']) + ' / 100'),
-                                          ('Saved regime', c['regime'])]) + review(c)
-                              + f'<p><a href="{base}review">Open the saved review brief →</a></p>')
+                                          ('Saved regime', c['regime'])]))
     return shell(c, 'overview', content)
 
 def correlation_table(banks: list[str], correlations: dict[str, dict[str, float]], sessions: int) -> str:
@@ -214,10 +358,12 @@ def risk(c):
                     '<p>Risk shows the recent pairwise bank correlations. Scenarios keep positive correlations '
                     'and divide them by total outgoing weight. The CVaR optimizer uses its own longer window '
                     'and weighted connectivity to adjust portfolio risk.</p>')
-    return shell(c, 'risk', saved_analysis(c, body) + nextlink(c,'decision','Inspect the allocation proposal'))
+    return shell(c, 'risk', forward_evidence(c, show_bands=True) + saved_analysis(c, body)
+                 + nextlink(c,'scenarios','Explore hypothetical spillovers'))
 
 def decision(c):
     p=c['proposal']; run=c['paper_run']; base=c['manifest']['case_url']; last=c['last_scheduled_target']
+    explanation = '<p>' + help_link('cash-explanation', 'Why does the simulation hold cash?', base + 'models#cvar-strategy') + '</p>'
     body=section('saved-review','Saved research disposition',review(c))
     body+=metrics([('Actual paper value',money(run['metrics']['ending_value'])),('Proposal cash',pct(p['weights'][-1])),('Editorial cash guidance',c['guidance']['cash_text'])])
     body+=f'<p>Actual holdings are marked through {c["manifest"]["feature_date"]}. The last scheduled target was decided on {last["decision_date"]} for execution on {last["execution_date"]}. The proposal below uses the same paper mandate and actual current holdings as its prior; it is an off-cycle research solve.</p>'
@@ -233,27 +379,34 @@ def decision(c):
     body+=section('mechanism','Why is this a model proposal, not a mandate?', '<p>The optimizer balances a clipped trailing-return estimate against historical tail loss, covariance, graph terms and turnover, subject to the selected paper constraints. The score informs regime limits and graph treatment. None of those inputs, alone, explains an exact final weight.</p><p>ETFs retain historical market-return risk but are outside the six-bank graph’s explicit node treatment. Controlled comparisons in Models test how much that modeling choice changes this proposal.</p>')
     body+=details('Proposal identity and configuration',f'<p>Proposal: <code>{p["id"]}</code>. As of {p["as_of"]}. Scope: {p["kind"]}.</p><pre>{e(json.dumps(p["configuration"],indent=2))}</pre><p>The former snapshot configuration remains a separate experiment. Its equal-weight prior and different penalties are not this paper portfolio’s next rebalance.</p>')
     body+=f'<div class="actions"><a class="button secondary" href="{base}review">Open printable review brief</a><a class="button secondary" href="{base}models#cvar-strategy">Inspect controlled diagnostics</a></div>'
-    return shell(c, 'decision', saved_analysis(c, body) + nextlink(c,'performance','Compare historical performance'))
+    return shell(c, 'decision', saved_analysis(c, explanation + body)
+                 + nextlink(c,'performance','Compare historical performance'))
 
 def performance(c):
     runs = c['benchmarks']
     common = runs['CVaR paper mandate']
     results = c['results']
-    facts = findings(results)
-    body = '<p>' + e(period_text(results)) + ' Orders fill at the following close.</p>'
-    if any(row['seed'] is not None for row in results['rows']):
-        cvar = next(row for row in results['rows'] if row['name'] == 'CVaR portfolio')
-        chosen = next(row for row in results['rows'] if row['seed'] == results['selected_seed'])
-        takeaway = (f"The CVaR portfolio earned {pct(cvar['cumulative_return'])} versus the selected PPO agent’s "
-                    f"{pct(chosen['cumulative_return'])}, with peak-to-trough losses of "
-                    f"{pct(abs(cvar['max_drawdown']))} and {pct(abs(chosen['max_drawdown']))}, respectively.")
-        body += (f'<p class="callout">{e(takeaway)}</p><p>Starting with the same capital, the CVaR portfolio finished at {money(cvar["ending_value"])} '
-                 f'and the selected PPO agent finished at {money(chosen["ending_value"])}.</p>')
+    base = c['manifest']['case_url']
+    body = ppo_evidence(c, full=True)
+    plotted = ['PPO corrected comparator', 'Equal-weight feasible', 'CVaR paper mandate']
+    series = [(display_name(name), [x['portfolio_value'] for x in runs[name]['ledger']])
+              for name in plotted if name in runs]
+    if c.get('zeb_reference'):
+        series.insert(1, ('ZEB', [row['portfolio_value'] for row in c['zeb_reference']['ledger']]))
+    body += linechart(series, 'Growth of original capital', 'CAD · ' + common['start'] + ' to ' + common['end'])
     body += section('strategy-performance', 'Historical backtest results',
-                    table(HEADERS, formatted_rows(results), 'Matched portfolios after simulated trading costs')
+                    '<p>' + e(period_text(results)) + ' Orders fill at the following close.</p>'
+                    + table(HEADERS, formatted_rows(results), 'Matched portfolios after simulated trading costs')
                     + f'<p><a href="{c["manifest"]["case_url"]}results.json" download>Download the results and stress windows</a></p>'
                     + details('Metric definitions', '<p>' + e(METRIC_NOTE) + '</p>'))
-    body += '<ul>' + ''.join('<li>' + e(fact) + '</li>' for fact in facts[1:]) + '</ul>'
+    cvar = next(row for row in results['rows'] if row['name'] == 'CVaR portfolio')
+    xiu = next(row for row in results['rows'] if row['name'] == 'XIU buy and hold')
+    body += details('Why the CVaR portfolio gave up return',
+                    f'<p>CVaR averaged {pct(1 - cvar["average_exposure"])} cash over the test. It earned '
+                    f'{pct(cvar["cumulative_return"])} and its maximum drawdown was {pct(abs(cvar["max_drawdown"]))}. '
+                    f'The broad-market XIU ETF returned {pct(xiu["cumulative_return"])} with a '
+                    f'{pct(abs(xiu["max_drawdown"]))} drawdown.</p>'
+                    + '<p>' + help_link('cash-explanation', 'Why the optimizer holds cash', base + 'decision') + '</p>')
     focus = [r for r in results['rows'] if r['name'] in ('CVaR portfolio', 'Equal-weight Big Six')
              or (r['seed'] is not None and r['seed'] == results['selected_seed'])]
     stress_rows = []
@@ -279,11 +432,6 @@ def performance(c):
                         + details('Every stress window', table(
                             ['First signal', 'Ending close', *headings], stress_rows,
                             'All windows under the existing High or Severe regime rule')))
-    series=[(display_name(name),[x['portfolio_value'] for x in r['ledger']]) for name,r in runs.items() if name in ['CVaR paper mandate','PPO corrected comparator','Equal-weight feasible','Development-fixed allocation']]
-    body+=linechart(series,'Growth of original capital','CAD; '+common['start']+' to '+common['end'])
-    if 'PPO corrected comparator' in runs:
-        equal=runs['Equal-weight feasible']['metrics'];ppo=runs['PPO corrected comparator']['metrics'];wealth=equal['ending_value']-ppo['ending_value'];draw=abs(ppo['max_drawdown'])-abs(equal['max_drawdown'])
-        body+=f'<p>The equal-weight feasible reference ends {money(abs(wealth))} {"higher" if wealth>=0 else "lower"} than PPO, with a {number(abs(draw)*100,2)}-percentage-point {"smaller" if draw>=0 else "larger"} drawdown magnitude. This simple reference is an essential part of the result.</p>'
     execution = c.get('execution', {'cost_bps': 5, 'trade_threshold': .01})
     body+=details('Benchmark construction and comparability',f'<p>All runs use {number(execution["cost_bps"], 0)} basis points per absolute risky-asset trade, a {pct(execution["trade_threshold"], 0)} per-asset trade threshold, next-close execution and zero cash interest. CVaR assesses a target every {common["frequency"]} observations. PPO, equal-weight and development-fixed references assess targets daily. XFN and XIU buy once and hold.</p><p>Equal-weight feasible uses the existing PPO caps. Development-fixed allocation was solved on {c["static_fixed_on"]}, before the final period, then frozen. XFN/XIU buy-and-hold are costed exposure references with different constraints. The fixed reference weights use no final-test outcomes. Targets are constrained; drift, costs and the per-asset trade threshold can leave realized holdings temporarily beyond a target cap. The variability table reports those realized ranges instead of claiming continuous cap compliance.</p>'+table(['Asset','Development-fixed target'],[[a,pct(w)] for a,w in zip(common['assets'],c['static_weights'])],'Weights fixed before final evaluation'))
     body+=saved_analysis(c, table(
@@ -318,7 +466,8 @@ def models_page(c):
     body+='<p class="muted">These controlled model comparisons test sensitivity to explicit graph treatment. They do not identify economic causality or establish an additive allocation explanation. ETF ordinary return/covariance risk remains present.</p>'
     body+=section('sensitivity','Risk-preference sensitivity',table(['Risk aversion','Annual return estimate','Annual volatility estimate','Daily CVaR','Cash'],[[r['risk_aversion'],pct(r['expected_return']),pct(r['volatility']),pct(r['daily_cvar_95']),pct(r['weights'][-1])] for r in c['sensitivities']],f"Independent solves with the same prior. The proposal uses risk aversion {p['configuration']['risk_aversion']:g}"))
     body+=details('Alternative configuration and covariance interpretation',f'<p>The former snapshot is retained separately: risk aversion 7, CVaR penalty 9, node penalty 0.9, turnover penalty 0.15, equal-weight prior, 20% direct-bank cap, 70% proxy cap and 5–60% cash.</p><p>Its current cash is {pct(c["alternative"]["weights"][-1])}; it does not replace the primary paper-mandate proposal.</p><p>Graph pressure = 0.45 × score/100 + 0.30 × density + 0.25 × average absolute correlation. At strength 0.40 this multiplies direct-bank covariance entries by 1 + 0.40 × pressure, with additional per-bank factors and a positive-semidefinite projection. A covariance uplift is not the same percentage increase in volatility.</p>')
-    body+=section('rl-strategy','PPO: an experimental comparator', '<p>The corrected policy observes 21 sessions of asset returns, forty explicitly named market features and current holdings. It uses the same next-close ledger as evaluation. Architectural nonlinearity does not prove useful adaptation.</p>')
+    cvar_body = body
+    body=section('rl-strategy','How the PPO allocation agents learned', '<p>The policy observes 21 sessions of asset returns, market features and current holdings. It learns with simulated rewards and uses the same next-close ledger in the evaluation.</p>')
     if c['ppo']:
         m=c['ppo'];body+=table(['Seed','Completed steps','Validation reward','Final-test ending wealth','Final-test drawdown','Selection'],[[r['seed'],r['completed_steps'],number(r['validation_reward'],6),money(r['test_metrics']['ending_value']),pct(r['test_metrics']['max_drawdown']),'Validation-selected' if r['seed']==m['selected_seed'] else 'Reported comparator'] for r in m['candidates']],'All seeds; checkpoint selected before final-test outcomes were inspected')
         body+=f'<p>Training requested {m["identity"]["requested_steps"]:,} steps per seed. The table shows the completed steps after the final rollout in each run.</p>'
@@ -328,9 +477,10 @@ def models_page(c):
     if c.get('reward_diagnostic'):
         reward=c['reward_diagnostic']
         body+=details('Worked reward decomposition for alternative queued allocations',f'<p>Fixed observed market state on {reward["date"]}; same prior holdings and peak. Under next-close timing, target changes affect this step through execution costs/turnover; new holdings cannot earn its already-observed market move.</p>'+table(['Queued target','Return','Dispersion','Drawdown','Turnover','Contagion','Stress','Excess','Total'],[[r['action']]+[number(r['terms'][k],6) for k in ['return','dispersion','drawdown','turnover','contagion','stress','excess']]+[number(r['total'],6)] for r in reward['rows']],'Each cell is its weighted reward contribution; identical market terms are visible'))
+    ppo_body = body
     classifier = c['classifier']
     protocol = classifier['protocol']
-    body += section('validation', 'Can a classifier improve on simply carrying the score forward?',
+    body = section('validation', 'Can a classifier improve on carrying the score forward?',
                     f'<p>The target is the contagion risk score {protocol["horizon_observations"]} observations ahead. '
                     f'A positive label means the future score meets the {number(protocol["label_quantile"] * 100, 0)}th '
                     'percentile of training outcomes. The test compares one model and simple baselines on the same dates.</p>')
@@ -339,10 +489,12 @@ def models_page(c):
         rf=classifier['test'][classifier['selected_model']];pers=classifier['test']['Current-score persistence'];word='does not beat' if rf['average_precision']<=pers['average_precision'] else 'beats'
         body+=f'<div class="callout"><p>The validation-selected {e(classifier["selected_model"].lower())} {word} current-score persistence on final-test average precision. A high AUC alone does not establish incremental value.</p></div>'
         body+=details('Evaluation dates, label coverage and confusion counts',table(['Partition','Feature start','Feature end','Last label outcome','Rows'],[[n,r['start'],r['end'],r['last_outcome'],r['count']] for n,r in classifier['partitions'].items()],'Chronological partitions with crossing labels purged')+f'<p>Training-only threshold: {number(classifier["threshold"],3)}. {classifier["excluded_unavailable_or_incomplete"]} rows excluded for incomplete features or unavailable future outcomes; {classifier["purged_boundary_rows"]} more removed at partition boundaries. Decision threshold stays 0.50. No preprocessing fits final-test data.</p>'+table(['Model','TN','FP','FN','TP'],[[n]+m['confusion_matrix_tn_fp_fn_tp'] for n,m in classifier['test'].items()],'Actual final-test confusion counts')+table(['Development validation period','Model','AUROC','Average precision'],[[f['validation_start']+' → '+f['validation_end'],n,number(m['auroc'],3),number(m['average_precision'],3)] for f in classifier['development_folds'] for n,m in f['metrics'].items()],'Expanding development folds, outside the final test'))
-    body += section('comparison', 'Compare the portfolios', f'<a href="{base}performance#strategy-performance">View matched historical results and every PPO seed</a>')
     summary = f'<p class="callout">{e(classifier_takeaway(c["results"]))}</p>'
-    return shell(c, 'models', summary + saved_analysis(c, body, open_by_default=True)
-                 + nextlink(c,'decision','Review the latest proposal'))
+    methodology = section('score-method', 'The live contagion score', SCORE_EXPLANATION
+                          + f'<p><a href="{base}risk#forward-test">See five-session outcomes by starting stress</a></p>')
+    comparison = section('comparison', 'Portfolio evidence', f'<a href="{base}performance#ppo-results">View matched historical results and every PPO seed</a>')
+    secondary = details('CVaR optimization research', cvar_body)
+    return shell(c, 'models', summary + methodology + body + ppo_body + comparison + secondary)
 
 def scenarios_page(c: dict) -> str:
     """Render the documented shock and controls for exploring the saved network."""
@@ -415,7 +567,13 @@ def research(c):
         for series,date in source['quality']['last_observation'].items(): rows.append([source['provider'],series,date,source['retrieved_at']])
     saved=section('saved-data','Inputs to the saved case', '<p>The saved inputs carry the provider retrieval dates and file hashes. Market sessions with incomplete closes for any portfolio asset are excluded.</p>'+table(['Provider','Series','Last observed date','Retrieved UTC'],rows,'Observation dates differ from retrieval, feature and publication dates')+f'<p>Feature date: {m["feature_date"]}. Build time: {m["generated_at"]}. Tradable prices are not forward-filled; incomplete sessions are excluded. Macro observations are forward-aligned with an explicit one-market-session delay. Actual historical release timestamps remain unavailable.</p>')
     saved+=details('Completeness, staleness and source adjustments',f'<p>{len(p["quality"]["incomplete_dates"])} market dates lacked a required tradable or VIX observation and were excluded. At the feature cutoff, the oldest aligned macro observation was {p["macro_age_days_latest"]} calendar days old. Historical release timestamps remain unavailable.</p><p>Yahoo Finance Close is requested with auto_adjust=True. Vendor split/dividend adjustments are used; dividends are not separately credited. Portfolio prices are treated as CAD. USD oil, VIX and CAD/USD are contextual features, not USD portfolio holdings. Housing, CDS and ETF holdings templates are unused.</p><pre>{e(json.dumps(p["quality"]["missing_counts"],indent=2))}</pre>')
-    body=saved_analysis(c, saved)
+    agents = section('agents', 'Where the agents are used',
+                     '<h3>Live data refresh agent</h3>' + AGENT_STEPS +
+                     f'<h3>Historical PPO allocation agents</h3><p>The policies trained offline and generated '
+                     'portfolio weights over the held-out backtest. The site publishes each seed’s results, with the '
+                     'validation-selected seed identified in the comparison.</p>'
+                     f'<p><a href="{base}performance#ppo-results">See the PPO test results</a></p>')
+    body=agents+saved_analysis(c, saved)
     body+=section('methodology','Which calculation answers which question?',table(['Mechanism','Question','Feeds the current proposal?'],[['Contagion risk score','How elevated are five historical market indicators?','Yes: regime rules and graph adjustment'],['Return-correlation graph','How closely do bank returns move?','Optimizer uses its own configured graph'],['CVaR optimizer','What allocation balances its objective under this mandate?','It generates the proposal'],['Scenario recurrence','What follows from an assumed shock and network?','No'],['Supervised classifier','Can future score rankings improve on persistence?','No'],['PPO historical comparator','Does a trained policy add evidence over simple allocations?','No'],['Bank attractiveness / standalone heuristic','What does an independent scoring rule suggest?','No']],'Actual computational dependencies'))
     body += section('glossary', 'Glossary', table(['Term', 'Meaning'], [
         ['Contagion', 'Stress spreading between institutions. This study measures shared stock-price moves and explores hypothetical transmission.'],

@@ -2,7 +2,7 @@
 
 **[Open the live Northern Signal site](https://canadian-bank-contagion-rl.vercel.app)**
 
-Northern Signal measures stress across Canada's Big Six bank stocks and tests how much downside protection two simulated portfolios bought.
+Northern Signal tracks stress across Canada's Big Six bank stocks, compares today's contagion score with its history, and tests what the score signals five sessions ahead. A separate PPO backtest compares learned allocations with simple portfolios and ZEB.
 
 ## Research question
 
@@ -62,9 +62,9 @@ flowchart LR
     F --> W
 ```
 
-Overview checks the data providers when you open the site. **Check for updated data** reruns the Python refresh agent on demand using Yahoo Finance and Bank of Canada Valet. The agent validates complete sessions and recomputes the stress score, bank network, scenarios and CVaR paper portfolio. It requires no language model or API key. Open **How the agent works** for the check timestamp and input revision, or **Research** for the exact provider observation dates and file hashes.
+Overview checks the data providers when you open the site. **Check for updated data** reruns the Python refresh agent on demand using Yahoo Finance and Bank of Canada Valet. The agent validates complete sessions and recomputes the stress score, bank network, scenarios and CVaR paper portfolio. Open **Learn about the refresh agent** for the check timestamp and input revision, or **Data** for the exact provider observation dates and file hashes.
 
-Start with the score drivers on Risk, then compare the simulated holdings with the indicative proposal on Decision. Performance shows the live paper ledger summary alongside the dated historical strategy comparison.
+**Score history** shows the past range, outcomes by stress regime and the held-out test against carrying the score forward. **PPO results** compares each frozen seed with a same-period ZEB reference and simple allocations. **CVaR lab** shows the separate downside-focused simulation and explains its cash allocations.
 
 ## Run locally
 

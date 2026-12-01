@@ -1,6 +1,6 @@
 import {showAgentReceipt, showLiveView} from './live_view.js';
 
-const SESSION_KEY = 'northern-signal-live-v2';
+const SESSION_KEY = 'northern-signal-live-v3';
 const RECHECK_AFTER_MS = 15 * 60 * 1000;
 const isDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
   && !Number.isNaN(Date.parse(value));
@@ -12,6 +12,7 @@ const timestamp = new Intl.DateTimeFormat('en-CA', {
 export function validateRefresh(data) {
   const scenario = data?.scenarios;
   const portfolio = data?.portfolio;
+  const record = data?.score_record;
   const banks = scenario?.banks;
   const finite = Number.isFinite;
   if (data?.schema_version !== 1 || !isText(data.refresh_id) || !isDate(data.feature_date) || !isDate(data.frozen_through) ||
@@ -19,6 +20,11 @@ export function validateRefresh(data) {
       !isText(data.regime) || !finite(data.mean_correlation) || !finite(data.correlation_lookback) ||
       !Array.isArray(data.history) || data.history.at(-1)?.date !== data.feature_date ||
       !data.history.every(row => isDate(row?.date) && finite(row.score) && row.score >= 0 && row.score <= 100) ||
+      !Array.isArray(record?.history) || record.history.length < 2 ||
+      record.prior_sessions !== record.history.length - 1 || record.history.at(-1)?.date !== data.feature_date ||
+      record.history.at(-1).score !== data.score || !finite(record.median) ||
+      !finite(record.pct_below) || record.pct_below < 0 || record.pct_below > 1 ||
+      !record.history.every(row => isDate(row?.date) && finite(row.score) && row.score >= 0 && row.score <= 100) ||
       !Array.isArray(data.components) || !data.components.length ||
       !data.components.every(row => isText(row?.component) && isText(row.feature) && isText(row.unit) && isText(row.window) &&
         [row.raw, row.percentile, row.contribution].every(finite)) ||
@@ -32,6 +38,7 @@ export function validateRefresh(data) {
       !isDate(portfolio?.start) || ![portfolio.value, portfolio.initial_capital, portfolio.cash,
         portfolio.target_cash, portfolio.target_daily_shortfall, portfolio.max_drawdown].every(finite) ||
       portfolio.initial_capital <= 0 || !isText(portfolio.cash_guidance) ||
+      ![portfolio.cash_limits?.min, portfolio.cash_limits?.max].every(finite) ||
       !isText(portfolio.review?.status) || !Array.isArray(portfolio.review.reasons) ||
       !portfolio.review.reasons.every(isText) ||
       !Array.isArray(portfolio.constraints) || !portfolio.constraints.length ||
@@ -131,8 +138,17 @@ function mountRefresh() {
 
 if (typeof document !== 'undefined') {
   document.documentElement.classList.add('has-js');
+  document.addEventListener('click', event => {
+    const opener = event.target.closest('a[data-dialog]');
+    if (!opener || event.button || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const dialog = document.getElementById(opener.dataset.dialog);
+    if (typeof dialog?.showModal === 'function') {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  });
   const fragment = document.getElementById(location.hash.slice(1));
-  const saved = fragment?.closest('.saved-analysis') ??
+  const saved = fragment?.closest('details') ??
     (new URLSearchParams(location.search).has('scenario') && document.querySelector('.saved-analysis'));
   if (saved) {
     saved.open = true;

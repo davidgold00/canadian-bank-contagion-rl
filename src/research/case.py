@@ -18,6 +18,7 @@ from src.simulation.review_scenarios import BANKS, PRESETS, scenario_evidence, s
 from .execution import CloseLedger, METHOD as EXECUTION_METHOD, ObservationSpec, constrained_ppo, simulate
 from .provenance import (ASSETS, TRADABLES, digest, object_id, utcnow, verify_case_evidence,
                          verify_prepared_dataset, write_json)
+from .signal_evidence import score_record, stress_outcomes, zeb_reference
 
 COMPONENTS = [
     ("Bank volatility", "avg_bank_vol_21d", "annualized volatility", "21 sessions"),
@@ -291,7 +292,8 @@ def _source_tree_hash() -> str:
 
 
 def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Path,
-               previous_case: str | Path | None = None, prior_snapshots: Path | None = None) -> dict:
+               previous_case: str | Path | None = None, prior_snapshots: Path | None = None,
+               *, evaluation_dataset: str | Path | None = None) -> dict:
     """Build a current proposal and tie it to a reproducible, immutable historical comparison."""
     dataset, evaluation_dir, output = Path(dataset), Path(evaluation_dir), Path(output)
     provenance = verify_prepared_dataset(dataset)
@@ -331,6 +333,15 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
 
     prices = pd.read_csv(dataset / "prices.csv", index_col=0, parse_dates=True)
     features = pd.read_csv(dataset / "features.csv", index_col=0, parse_dates=True)
+    if provenance["hashes"] == evaluation["input_hashes"]:
+        frozen_prices, frozen_features = prices, features
+    else:
+        frozen_dataset = Path(evaluation_dataset or dataset)
+        if any(digest(frozen_dataset / f"{key}.csv") != evaluation["input_hashes"][key]
+               for key in ("prices", "features")):
+            raise ValueError("Supplemental evidence requires the frozen evaluation inputs")
+        frozen_prices = pd.read_csv(frozen_dataset / "prices.csv", index_col=0, parse_dates=True)
+        frozen_features = pd.read_csv(frozen_dataset / "features.csv", index_col=0, parse_dates=True)
     end = str(prices.index[-1].date())
     benchmarks = evaluation["benchmarks"]
     if evaluation["input_hashes"] == provenance["hashes"] and end == protocol["portfolio_evaluation_end"]:
@@ -396,6 +407,11 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
         "reward_diagnostic": _reward_diagnostic(prices, cvar, score),
         "provenance": provenance,
         "score": score,
+        "score_record": score_record(features.loc[coverage == len(COMPONENTS), "contagion_risk_score"]),
+        "stress_outcomes": stress_outcomes(frozen_features.contagion_risk_score,
+                                           frozen_features[[column for _, column, _, _ in COMPONENTS]].notna().all(axis=1),
+                                           classifier),
+        "zeb_reference": zeb_reference(frozen_prices, frozen_features, results),
         "regime": regime_label(score),
         "score_percentile": float(features.contagion_risk_score.rank(pct=True).iloc[-1] * 100),
         "components": components,

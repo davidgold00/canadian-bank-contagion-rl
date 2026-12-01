@@ -33,6 +33,14 @@ function link(target, label) {
   return anchor;
 }
 
+function explain(target, label, fallback) {
+  const anchor = element('a', label, 'explain-link');
+  anchor.href = fallback;
+  anchor.dataset.dialog = target;
+  anchor.setAttribute('aria-haspopup', 'dialog');
+  return anchor;
+}
+
 function table(headers, rows, label, colorize) {
   const wrapper = element('div', undefined, 'table-wrap');
   wrapper.tabIndex = 0;
@@ -83,31 +91,55 @@ function metrics(...items) {
   return grid;
 }
 
-function card(title, ...content) {
-  const panel = element('article', undefined, 'card');
-  panel.append(element('h3', title), ...content);
-  return panel;
-}
-
 function windowText(history) {
   return history.length + ' complete sessions · ' + longDate.format(new Date(history[0].date))
     + ' to ' + longDate.format(new Date(history.at(-1).date));
 }
 
-function trend(update) {
-  const chart = element('div', undefined, 'stress-trend');
-  chart.setAttribute('aria-hidden', 'true');
-  const scale = element('div', undefined, 'trend-scale');
-  scale.append(...['100', '50', '0'].map(value => element('span', value)));
-  const bars = element('div', undefined, 'trend-bars');
-  for (const day of update.history) {
-    const bar = element('div', undefined, 'trend-bar');
-    bar.style.height = day.score + '%';
-    bar.title = day.date + ' · ' + day.score.toFixed(1);
-    bars.append(bar);
+function trend(history, range = '21') {
+  const section = element('div', undefined, 'score-chart');
+  const label = element('label', 'Score history', 'chart-range');
+  const select = element('select');
+  select.className = 'history-range';
+  for (const [name, count] of [['1 month', 21], ['1 year', 252], ['Full record', history.length]]) {
+    select.add(new Option(name, name === 'Full record' ? 'all' : String(count)));
   }
-  chart.append(scale, bars);
-  return chart;
+  select.value = range;
+  label.append(select);
+  const chart = element('div', undefined, 'stress-plot');
+  const scale = element('div', undefined, 'trend-scale');
+  scale.append(...['100', '80', '60', '30', '0'].map(value => {
+    const tick = element('span', value);
+    tick.style.top = (100 - Number(value)) + '%';
+    return tick;
+  }));
+  scale.setAttribute('aria-hidden', 'true');
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', '0 0 500 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+  svg.setAttribute('role', 'img');
+  const path = document.createElementNS(svg.namespaceURI, 'polyline');
+  path.setAttribute('vector-effect', 'non-scaling-stroke');
+  svg.append(path);
+  chart.append(scale, svg);
+  const caption = element('p', undefined, 'chart-caption');
+  const stats = element('p', undefined, 'chart-stats');
+  function draw() {
+    const visible = select.value === 'all' ? history : history.slice(-Number(select.value));
+    const points = visible.map((row, i) => [
+      (500 * i / Math.max(1, visible.length - 1)).toFixed(1), (100 - row.score).toFixed(2)
+    ].join(','));
+    path.setAttribute('points', points.join(' '));
+    caption.textContent = windowText(visible);
+    svg.setAttribute('aria-label', 'Contagion score trend over ' + caption.textContent);
+    const values = visible.map(row => row.score);
+    stats.textContent = 'Range ' + Math.min(...values).toFixed(1) + '–' + Math.max(...values).toFixed(1)
+      + ' · Dotted lines mark the regime thresholds.';
+  }
+  select.addEventListener('change', draw);
+  draw();
+  section.append(label, chart, caption, stats);
+  return section;
 }
 
 function largestPair(update) {
@@ -129,6 +161,7 @@ function cashSummary(portfolio) {
 }
 
 function overview(container, update, base) {
+  const range = container.querySelector('.history-range')?.value;
   const previous = update.history.at(-2);
   const lead = element('section', undefined, 'market-lead');
   const scorePanel = element('article', undefined, 'stress-panel');
@@ -143,40 +176,50 @@ function overview(container, update, base) {
     scorePanel.append(element('p', signed(update.score - previous.score) + ' points since '
       + longDate.format(new Date(previous.date)), 'score-change'));
   }
-  scorePanel.append(trend(update), element('p', windowText(update.history), 'chart-caption'),
-    link(base + 'risk#composite-score', 'See the score drivers'));
+  scorePanel.append(trend(update.score_record.history, range),
+    explain('score-explanation', 'How to read the score', base + 'models#score-method'));
 
-  const {portfolio} = update;
-  const decision = element('article', undefined, 'decision-panel');
-  decision.append(element('h2', 'Research disposition'),
-    element('strong', disposition(portfolio.review), 'disposition'), element('p', cashSummary(portfolio)),
-    ...portfolio.review.reasons.slice(1).map(reason => element('p', reason)),
-    element('p', 'Dated ETF holdings are needed to assess total bank and issuer exposure.', 'muted'),
-    link(base + 'decision#review', 'Review the allocation evidence'));
-  lead.append(scorePanel, decision);
-
-  const signals = element('section', undefined, 'signal-section');
-  const grid = element('div', undefined, 'signal-grid');
+  const context = element('article', undefined, 'decision-panel history-panel');
+  const record = update.score_record;
   const pair = largestPair(update);
   const driver = update.components[0];
-  grid.append(
-    card('Largest stress driver', element('strong', driver.contribution.toFixed(1) + ' points'),
-      element('p', driver.component + ' contributed the most to the current score.'),
-      link(base + 'risk#composite-score', 'Compare all indicators')),
-    card('Bank co-movement', element('strong', update.mean_correlation.toFixed(2) + ' average'),
-      element('p', pair.label + ' had the highest correlation at ' + pair.value.toFixed(2)
-        + ' over ' + update.correlation_lookback + ' sessions.'),
-      link(base + 'risk#network', 'Inspect the Big Six network')),
-    card('CVaR paper portfolio', element('strong', currency.format(portfolio.value)),
-      element('p', 'Simulated value in CAD. The largest peak-to-trough loss since '
-        + portfolio.start + ' was ' + percent(Math.abs(portfolio.max_drawdown)) + '.'),
-      link(base + 'performance#paper-portfolio', 'Inspect holdings and performance'))
-  );
-  signals.append(element('h2', 'What to investigate'), grid);
-  container.replaceChildren(lead, signals);
+  context.append(element('h2', 'How unusual is today?'),
+    element('strong', 'Above ' + percent(record.pct_below) + ' of earlier readings', 'history-rank'),
+    element('p', 'Historical median ' + record.median.toFixed(1) + ' across '
+      + record.prior_sessions.toLocaleString('en-CA') + ' complete sessions since '
+      + longDate.format(new Date(record.history[0].date)) + '.', 'muted'));
+  const drivers = element('div', undefined, 'history-drivers');
+  drivers.append(element('h3', 'What drove the score'),
+    element('p', driver.component + ' led with ' + driver.contribution.toFixed(1)
+      + ' points. ' + pair.label + ' had the highest return correlation at ' + pair.value.toFixed(2)
+      + ' over ' + update.correlation_lookback + ' sessions.'),
+    link(base + 'risk#composite-score', 'See the five inputs'));
+  context.append(drivers);
+
+  const source = document.querySelector('#stress-study');
+  if (source) {
+    const study = JSON.parse(source.textContent);
+    const matched = study.history.bands[update.regime];
+    const heldOut = study.test.bands[update.regime];
+    const analog = element('div', undefined, 'history-drivers');
+    analog.append(element('h3', 'What followed similar readings'));
+    if (matched.sessions) {
+      analog.append(element('p', 'In the historical record, ' + matched.elevated + ' of ' + matched.sessions
+        + ' ' + update.regime + ' sessions (' + percent(matched.elevated / matched.sessions)
+        + ') were followed ' + study.horizon + ' sessions later by a score of '
+        + study.threshold.toFixed(2) + ' or higher.'));
+    }
+    if (!heldOut.sessions) {
+      analog.append(element('p', 'The held-out test had zero ' + update.regime + ' starting sessions.', 'muted'));
+    }
+    analog.append(link(base + 'risk#forward-test', 'See sample sizes and validation'));
+    context.append(analog);
+  }
+  lead.append(scorePanel, context);
+  container.replaceChildren(lead);
 }
 
-function scoreDrivers(update) {
+function scoreDrivers(update, base, range) {
   const fractional = ['avg_bank_vol_21d', 'XFN.TO_drawdown_63d'];
   const drivers = table(['Indicator', 'Observed', 'Window', 'Stress percentile', 'Index points'],
     update.components.map(row => [
@@ -186,7 +229,8 @@ function scoreDrivers(update) {
     ]), 'Contributions to ' + update.score.toFixed(1) + ' / 100 on ' + update.feature_date);
   return [
     element('p', 'The index averages the indicators’ historical stress percentiles. Its 0–100 scale measures market stress ranks.'),
-    trend(update), element('p', windowText(update.history), 'chart-caption'), drivers,
+    trend(update.score_record.history, range ?? '252'), drivers,
+    explain('score-explanation', 'How to read the score', base + 'models#score-method'),
     details('Dated stress scores', table(['Session', 'Score'], update.history.map(row =>
       [row.date, row.score.toFixed(1)]), 'Recent complete sessions'))
   ];
@@ -211,7 +255,7 @@ function network(update, base) {
   ];
 }
 
-function researchReview({portfolio}) {
+function researchReview({portfolio}, base) {
   const panel = element('div', undefined, 'callout warning');
   const reasons = element('ul');
   reasons.append(...portfolio.review.reasons.map(reason => element('li', reason)));
@@ -219,6 +263,7 @@ function researchReview({portfolio}) {
   return [
     panel,
     element('p', 'Dated ETF holdings would be needed to assess total bank and issuer exposure. The review applies to a simulated portfolio.'),
+    explain('cash-explanation', 'Why does the simulation hold cash?', base + 'models#cvar-strategy'),
     metrics(['Cash held', percent(portfolio.cash)], ['Proposed cash', percent(portfolio.target_cash)],
       ['Proposed daily expected shortfall', percent(portfolio.target_daily_shortfall), 'Historical tail loss at 95% confidence'])
   ];
@@ -341,7 +386,8 @@ export function showLiveView(container, update, page, base) {
     overview(container, update, base);
   } else {
     const views = {
-      'composite-score': scoreDrivers, network,
+      'composite-score': (view, url) => scoreDrivers(view, url, container.querySelector('.history-range')?.value),
+      network,
       review: researchReview, allocation, constraints,
       'paper-portfolio': paperPortfolio, 'live-cvar': liveModel,
       'live-scenarios': view => scenarios(view, {
@@ -353,6 +399,13 @@ export function showLiveView(container, update, page, base) {
     for (const slot of container.querySelectorAll('[data-live-section]')) {
       slot.replaceChildren(...views[slot.dataset.liveSection](update, base));
     }
+  }
+  const cashEvidence = document.querySelector('#cash-evidence');
+  if (cashEvidence) {
+    const {portfolio, regime} = update;
+    cashEvidence.textContent = 'The current ' + regime.toLowerCase() + ' regime allows '
+      + percent(portfolio.cash_limits.min) + ' to ' + percent(portfolio.cash_limits.max)
+      + ' cash. The latest solve chose ' + percent(portfolio.target_cash) + '.';
   }
   container.hidden = false;
 }

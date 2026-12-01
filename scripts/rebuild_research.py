@@ -68,7 +68,8 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
             from src.research.case import build_case
             stage("Prepare the current paper path and proposal")
             case = build_case(dataset, settings.evaluation, job / "prepared",
-                              settings.current_case, pointer / "snapshots")
+                              settings.current_case, pointer / "snapshots",
+                              evaluation_dataset=settings.dataset)
             from src.dashboard.case_site import render_case
             stage("Render and validate the immutable release")
             render_case(job / "prepared/case.json")

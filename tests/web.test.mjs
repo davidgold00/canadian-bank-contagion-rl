@@ -9,11 +9,13 @@ const example = {
   schema_version: 1, refresh_id: 'live-test', feature_date: featureDate, frozen_through: saved.results.end,
   checked_at: saved.manifest.generated_at, score: saved.score, regime: saved.regime,
   history: saved.history.slice(-21),
+  score_record: saved.score_record,
   components: saved.components, correlations: saved.correlation, correlation_lookback: 63,
   mean_correlation: saved.mean_correlation, scenarios: saved.scenarios,
   portfolio: {start: saved.paper_run.start, value: saved.paper_run.metrics.ending_value,
     initial_capital: saved.paper_run.capital, max_drawdown: saved.paper_run.metrics.max_drawdown,
     cash: saved.actual_weights.at(-1), target_daily_shortfall: saved.proposal.daily_cvar_95,
+    cash_limits: {min: saved.proposal.constraints.min_cash_weight, max: saved.proposal.constraints.max_cash_weight},
     cash_guidance: saved.guidance.cash_text, constraints: saved.proposal.constraint_checks,
     target_cash: saved.proposal.weights.at(-1), review: saved.review, allocation: saved.allocation_rows},
   sources: Object.fromEntries(['market', 'macro'].map(key => {
@@ -37,7 +39,8 @@ test('each check reaches the live provider endpoint', async () => {
 
 test('bad upstream and incomplete responses cannot report success', async () => {
   for (const payload of [{}, null, {...example, portfolio: null}, {...example, score: null},
-    {...example, history: []}, {...example, portfolio: {...example.portfolio, constraints: []}}]) {
+    {...example, history: []}, {...example, score_record: null},
+    {...example, portfolio: {...example.portfolio, constraints: []}}]) {
     assert.throws(() => validateRefresh(payload), /incomplete/);
   }
   await assert.rejects(refreshData(async () => ({ok: false, json: async () => ({error: 'Provider unavailable'})})), /unavailable/);
