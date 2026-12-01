@@ -1,5 +1,7 @@
 # Northern Signal
 
+**[Open the live Northern Signal site](https://canadian-bank-contagion-rl.vercel.app)**
+
 Northern Signal measures stress across Canada's Big Six bank stocks and tests how much downside protection two simulated portfolios bought.
 
 ## Research question
@@ -60,7 +62,7 @@ flowchart LR
     F --> W
 ```
 
-[Open the live research site](https://canadian-bank-contagion-rl.vercel.app). Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the historical trade-offs. **Check for updated data** fetches the latest complete trading session and recalculates the current risk score, bank network, scenarios and simulated CVaR portfolio. The live panel shows its observation date and keeps the matched study’s dates visible.
+Start at Overview, follow the score drivers on Risk, then compare the actual holdings with the proposal on Decision. Performance shows the historical trade-offs. **Check for updated data** fetches the latest complete trading session and recalculates the current risk score, bank network, scenarios and simulated CVaR portfolio. The live panel shows its observation date and keeps the matched study’s dates visible.
 
 ## Run locally
 
