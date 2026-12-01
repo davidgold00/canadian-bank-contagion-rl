@@ -1,0 +1,35 @@
+{
+  "experiment": "ppo-stress-observation-v1",
+  "published_base": "0bd8a80d648b74a522ac7ae165db159a686fa2e9",
+  "intake": "artifacts/intake/verified-2026-09-06",
+  "sha256": {
+    "market.csv": "f63d33258b086ae50e69244e21981692ad745ec6a96a3ab35a2952caa465b3c6",
+    "macro.csv": "31b7a296e94372a747cd0e3c11ca0e93f98b0985be72e5fc3464cef3962d1727",
+    "market.csv.manifest.json": "18511c96dfe63d439433c05f23946b8cfa646e61fdbb1a6489a6746ac758244e",
+    "macro.csv.manifest.json": "f846536d52435be3fbc74acf7f62d9ff380d6f17ae26e390db961bd2c98390c4"
+  },
+  "published_observation_schema": "artifacts/evaluations/verified-v2.1/ppo/observation-schema.json",
+  "train_start": "2012-04-03",
+  "folds": [
+    {"id": "2020-2021", "validation_start": "2019-01-01", "evaluation_start": "2020-01-01", "evaluation_end": "2021-12-31"},
+    {"id": "2022-2023", "validation_start": "2021-01-01", "evaluation_start": "2022-01-01", "evaluation_end": "2023-12-31"},
+    {"id": "2024-2025", "validation_start": "2023-01-01", "evaluation_start": "2024-01-01", "evaluation_end": "2025-12-31"}
+  ],
+  "seeds": [17, 42, 83, 101, 137, 173, 211, 257, 307, 359],
+  "training_steps": 32768,
+  "rollout_steps": 2048,
+  "capital_cad": 100000,
+  "cost_bps": 5,
+  "trade_threshold": 0.01,
+  "decision_frequency_sessions": 1,
+  "rule_thresholds": [70, 80, 90],
+  "rule_exposure_multipliers": [0.85, 0.7],
+  "high_stress_score": 80,
+  "low_stress_score": 50,
+  "expected_shortfall_tail": 0.05,
+  "meaningful_es_reduction": 0.001,
+  "maximum_annual_return_cost": 0.02,
+  "annual_sessions": 252,
+  "bootstrap": {"block_sessions": [20, 10, 40], "draws": 4000, "seed": 48191, "confidence": 0.95},
+  "integration": {"fold": "2020-2021", "seed": 17, "training_steps": 2048}
+}
