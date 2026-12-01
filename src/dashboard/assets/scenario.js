@@ -25,23 +25,34 @@ export function scenarioResult(data, name, severity) {
   const initial = data.presets[name];
   const uniform = data.matrix.map((row, i) => row.map((_, j) => i === j ? 0 : 1 / (row.length - 1)));
   const options = {...DEFAULTS, ...data};
-  return {
-    path: propagate(data.matrix, initial, severity, data.spillover, options),
-    uniform: propagate(uniform, initial, severity, data.spillover, options),
-    noSpill: propagate(data.matrix, initial, severity, 0, options)
-  };
+  const path = propagate(data.matrix, initial, severity, data.spillover, options);
+  const equalLinks = propagate(uniform, initial, severity, data.spillover, options);
+  const noSpill = propagate(data.matrix, initial, severity, 0, options);
+  const comparison = data.banks.map((bank, i) => {
+    const observed = path.at(-1)[i];
+    const equal = equalLinks.at(-1)[i];
+    return {bank, observed, equal, difference: observed - equal, isolated: noSpill.at(-1)[i]};
+  });
+  return {path, uniform: equalLinks, noSpill, comparison};
 }
 
-function rank(values, value) {
-  return 1 + values.filter(other => Number(draw(other)) > Number(draw(value))).length;
+export function scenarioCells({difference, observed, equal, isolated}) {
+  const signed = Math.abs(difference) < .05 ? '0.0' : (difference > 0 ? '+' : '') + draw(difference);
+  return [signed, draw(observed), draw(equal), draw(isolated)];
+}
+
+export function propagationNote({steps, persistence, spillover}) {
+  const growth = ((persistence + spillover) ** steps).toFixed(3);
+  return 'Each step retains ' + Math.round(persistence * 100) + '% of prior stress and transmits '
+    + Math.round(spillover * 100) + '% through outgoing links. If every bank sends its full share '
+    + 'and the cap never binds, total intensity ends at ' + growth + ' times its starting level after '
+    + steps + ' steps. The network redistributes that intensity among banks.';
 }
 
 function displayScenario(data, selection, result) {
   const {name, severity} = selection;
   const first = result.path[0];
   const final = result.path.at(-1);
-  const uniform = result.uniform.at(-1);
-  const isolated = result.noSpill.at(-1);
   const capCount = final.filter(value => value >= data.cap).length;
   const set = (id, value) => { document.getElementById(id).textContent = value; };
   set('severity-label', severity + '%');
@@ -53,15 +64,13 @@ function displayScenario(data, selection, result) {
 
   const tbody = document.getElementById('scenario-rows');
   tbody.replaceChildren();
-  data.banks.forEach((bank, i) => {
+  result.comparison.forEach(comparison => {
     const row = tbody.insertRow();
     const heading = document.createElement('th');
     heading.scope = 'row';
-    heading.textContent = bank;
+    heading.textContent = comparison.bank;
     row.append(heading);
-    const values = [draw(first[i]), draw(final[i]), draw(uniform[i]), draw(isolated[i]),
-      rank(first, first[i]) + ' → ' + rank(final, final[i])];
-    for (const value of values) row.insertCell().textContent = value;
+    for (const value of scenarioCells(comparison)) row.insertCell().textContent = value;
   });
 
   const leaders = data.banks.filter((_, i) => draw(final[i]) === draw(Math.max(...final)));

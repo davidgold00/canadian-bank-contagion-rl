@@ -1,4 +1,4 @@
-import {scenarioResult} from './scenario.js';
+import {propagationNote, scenarioCells, scenarioResult} from './scenario.js';
 
 const percent = value => (value * 100).toFixed(1) + '%';
 const signed = value => (value >= .05 ? '+' : '') + (Math.abs(value) < .05 ? '0.0' : value.toFixed(1));
@@ -207,13 +207,11 @@ function overview(container, update, base) {
       analog.append(element('p', 'In the historical record, ' + matched.elevated + ' of ' + matched.sessions
         + ' ' + update.regime + ' sessions (' + percent(matched.elevated / matched.sessions)
         + ') were followed ' + study.horizon + ' sessions later by a score of '
-        + study.threshold.toFixed(2) + ' or higher.'));
-    }
-    if (!heldOut.sessions) {
-      analog.append(element('p', 'The held-out test had zero ' + update.regime + ' starting sessions.', 'muted'));
+        + study.threshold.toFixed(2) + ' or higher.' + (heldOut.sessions ? '' : ' The held-out test had zero '
+          + update.regime + ' starting sessions.')));
     }
     analog.append(link(base + 'risk#forward-test', 'See sample sizes and validation'));
-    context.append(analog);
+    document.querySelector('#market-analog')?.replaceChildren(analog);
   }
   lead.append(scorePanel, context);
   container.replaceChildren(lead);
@@ -255,17 +253,19 @@ function network(update, base) {
   ];
 }
 
-function researchReview({portfolio}, base) {
+function researchReview({portfolio, feature_date}, base) {
   const panel = element('div', undefined, 'callout warning');
   const reasons = element('ul');
   reasons.append(...portfolio.review.reasons.map(reason => element('li', reason)));
   panel.append(element('strong', disposition(portfolio.review)), element('p', cashSummary(portfolio)), reasons);
   return [
+    element('p', 'Live lab inputs through ' + feature_date + '.', 'snapshot-note'),
     panel,
     element('p', 'Dated ETF holdings would be needed to assess total bank and issuer exposure. The review applies to a simulated portfolio.'),
     explain('cash-explanation', 'Why does the simulation hold cash?', base + 'models#cvar-strategy'),
     metrics(['Cash held', percent(portfolio.cash)], ['Proposed cash', percent(portfolio.target_cash)],
-      ['Proposed daily expected shortfall', percent(portfolio.target_daily_shortfall), 'Historical tail loss at 95% confidence'])
+      ['Proposed daily expected shortfall', percent(portfolio.target_daily_shortfall), 'Average loss on the worst 5% of historical daily outcomes for the proposed weights.']),
+    link(base + 'research#portfolio-metric-formulas', 'Portfolio metric formulas')
   ];
 }
 
@@ -295,8 +295,8 @@ function paperPortfolio({portfolio, feature_date}, base) {
     element('p', 'Simulated holdings marked through ' + feature_date + '. The replay starts on ' + portfolio.start
       + ' with ' + currency.format(portfolio.initial_capital) + ' CAD.'),
     metrics(['Paper value (CAD)', currency.format(portfolio.value)],
-      ['Return since start', percent(portfolio.value / portfolio.initial_capital - 1)],
-      ['Maximum drawdown', percent(Math.abs(portfolio.max_drawdown))]),
+      ['Cumulative return since start', percent(portfolio.value / portfolio.initial_capital - 1)],
+      ['Maximum drawdown', percent(Math.abs(portfolio.max_drawdown)), 'Worst fall from a previous portfolio peak.']),
     details('Latest simulated holdings', table(['Asset', 'Held'], portfolio.allocation.map(row =>
       [row.asset, percent(row.current)]), 'Simulated holdings on ' + feature_date)),
     link(base + 'decision#allocation', 'Compare with the latest proposal')
@@ -329,30 +329,26 @@ function scenarios({scenarios: data, feature_date}, oldSelection) {
   function update() {
     severityValue.textContent = 'Severity ' + severity.value + '%';
     severity.setAttribute('aria-valuetext', severity.value + '%');
-    const {path, uniform, noSpill} = scenarioResult(data, select.value, Number(severity.value) / 100);
-    const final = path.at(-1);
-    const rows = data.banks.map((bank, i) => [
-      bankName(bank), ...[path[0], final, uniform.at(-1), noSpill.at(-1)].map(values => values[i].toFixed(1))
-    ]);
-    const most = Math.max(...final).toFixed(1);
-    const leaders = data.banks.filter((_, i) => final[i].toFixed(1) === most).map(bankName);
-    const leaderText = leaders.length === data.banks.length
-      ? 'All six banks tie for the highest intensity at ' + most + '.'
-      : leaders.join(', ') + ' reach the highest intensity at ' + most + '.';
-    summary.textContent = select.value + ' at ' + severity.value + '% raises mean modeled intensity from '
-      + mean(path[0]).toFixed(1) + ' to ' + mean(final).toFixed(1) + ' over ' + data.steps + ' steps. ' + leaderText;
-    results.replaceChildren(metrics(['Mean final intensity', mean(final).toFixed(1)],
-      ['Mean with no spillover', mean(noSpill.at(-1)).toFixed(1)],
-      ['Banks at intensity cap', final.filter(value => value >= data.cap).length + ' / ' + final.length]),
-    table(['Bank', 'Initial', 'Final', 'Equal links', 'No spillover'], rows,
-      'Simulated intensity by bank on the ' + feature_date + ' network'));
+    const {path, noSpill, comparison} = scenarioResult(data, select.value, Number(severity.value) / 100);
+    const rows = comparison.map(row => [bankName(row.bank), ...scenarioCells(row)]);
+    summary.textContent = select.value + ' at ' + severity.value + '% severity. Comparison updated.';
+    results.replaceChildren(
+      table(['Bank', 'Observed minus equal (points)', 'Observed network', 'Equal links', 'No spillover'],
+        rows, 'Final simulated stress intensity (0–100 points)'),
+      element('p', 'Mean simulated intensity starts at ' + mean(path[0]).toFixed(1)
+        + ' points and ends at ' + mean(path.at(-1)).toFixed(1) + ' with the observed network. '
+        + 'With no spillover, it ends at ' + mean(noSpill.at(-1)).toFixed(1) + '.', 'muted'));
   }
 
   select.addEventListener('change', update);
   severity.addEventListener('input', update);
   update();
-  return [element('p', 'Change the starting shock and compare the fitted return network with two reference cases. '
-    + 'Intensity is measured on a 0–100 scale under the chosen assumptions.'), controls, summary, results];
+  return [
+    element('p', 'Network inputs through ' + feature_date + '.', 'snapshot-note'),
+    element('p', 'A positive difference means the observed network gives that bank more simulated stress than '
+      + 'equal links. Both runs use the same initial shock, severity and propagation settings.'),
+    controls, summary, results, element('p', propagationNote(data))
+  ];
 }
 
 function providerEvidence(update) {

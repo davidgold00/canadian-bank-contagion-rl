@@ -294,7 +294,8 @@ def _source_tree_hash() -> str:
 def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Path,
                previous_case: str | Path | None = None, prior_snapshots: Path | None = None,
                *, evaluation_dataset: str | Path | None = None,
-               ppo_stress_study: dict | None = None) -> dict:
+               ppo_stress_study: dict | None = None, ppo_stress_exposure: list | None = None,
+               ppo_fixed_cash: dict | None = None) -> dict:
     """Build a current proposal and tie it to a reproducible, immutable historical comparison."""
     dataset, evaluation_dir, output = Path(dataset), Path(evaluation_dir), Path(output)
     provenance = verify_prepared_dataset(dataset)
@@ -315,10 +316,16 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
     evidence_inputs = {filename: digest(evaluation_dir / filename) for filename in
                        ("classifier.json", "portfolio-evaluation.json", "results.json")}
     legacy_path = Path("artifacts/legacy/2026-09-04/run-evidence.json")
+    supplemental = {
+        key: evidence for key, evidence in {
+            "ppo_stress_study": ppo_stress_study, "ppo_stress_exposure": ppo_stress_exposure,
+            "ppo_fixed_cash": ppo_fixed_cash,
+        }.items() if evidence is not None
+    }
     snapshot_id = "case-" + object_id({
         "method": method, "source": source_hash, "provenance": provenance, "evaluation": evidence_inputs,
         "evaluation_directory": str(evaluation_dir), "legacy": digest(legacy_path),
-        **({"ppo_stress_study": object_id(ppo_stress_study)} if ppo_stress_study else {}),
+        **{key: object_id(evidence) for key, evidence in supplemental.items()},
     })
     archive = output.parent / "cases" / snapshot_id / "case.json"
     published = prior_snapshots / snapshot_id / "case.json" if prior_snapshots else None
@@ -449,8 +456,7 @@ def build_case(dataset: str | Path, evaluation_dir: str | Path, output: str | Pa
         "execution": {"cost_bps": ledger.cost_rate * 10_000, "trade_threshold": ledger.threshold},
     }
 
-    if ppo_stress_study:
-        case["ppo_stress_study"] = ppo_stress_study
+    case.update(supplemental)
     evidence_hash = object_id(case)
     case["manifest"] = {
         "schema_version": 1, "snapshot_id": snapshot_id, "generated_at": utcnow(), "feature_date": end,

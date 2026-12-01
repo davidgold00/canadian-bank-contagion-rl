@@ -6,6 +6,10 @@ on:
         description: Download new provider data (historical revisions stop for review)
         type: boolean
         default: false
+      preview_only:
+        description: Verify a Vercel preview without promoting it
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -43,6 +47,10 @@ jobs:
           npm install --global vercel@59.11.2
       - name: Restore prior pinned publication when available
         run: python scripts/restore_publication.py
+      - name: Verify the frozen PPO and fixed-cash studies
+        run: |
+          python scripts/run_ppo_stress_study.py --verify experiments/ppo-stress-observation-v1/run
+          python scripts/run_ppo_fixed_cash.py --verify experiments/ppo-fixed-cash-v1/run
       - name: Rebuild verified review
         env:
           DOWNLOAD: ${{ inputs.download }}
@@ -62,6 +70,7 @@ jobs:
           vercel deploy build/deploy --yes --token "$VERCEL_TOKEN" > build/preview-url.txt
           python scripts/verify_deployment.py "$(cat build/preview-url.txt)" --refresh
       - name: Promote the verified preview
+        if: ${{ !inputs.preview_only }}
         run: |
           python scripts/guard_publication.py https://canadian-bank-contagion-rl.vercel.app
           vercel promote "$(cat build/preview-url.txt)" --yes --token "$VERCEL_TOKEN"

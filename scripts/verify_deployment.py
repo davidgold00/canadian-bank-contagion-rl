@@ -69,6 +69,12 @@ def verify(base: str, expected: str, vercel_cli: bool = False, verify_refresh: b
         evidence.append("ppo-stress-study.json")
         if "ppo-stress-study" not in _Anchors(pages["/performance"].decode()).anchors:
             raise RuntimeError("Published PPO study is missing from the performance page")
+    for name in ("ppo-stress-exposure.json", "fixed-cash-evidence.json", "fixed-cash-results.csv"):
+        if (pinned + name).lstrip("/") in catalogue["files"]:
+            evidence.append(name)
+    if "fixed-cash-evidence.json" in evidence:
+        if "fixed-cash-study" not in _Anchors(pages["/performance"].decode()).anchors:
+            raise RuntimeError("Published fixed-cash evidence is missing from the performance page")
     for filename in evidence:
         path = pinned + filename
         if sha256(get(path)).hexdigest() != catalogue["files"][path.lstrip("/")]:

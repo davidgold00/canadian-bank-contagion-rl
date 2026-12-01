@@ -244,3 +244,33 @@ def test_legacy_redirect_destinations(pages):
         target = urlsplit(redirect["destination"])
         page = pages[target.path]
         assert not target.fragment or target.fragment in id_map(page)
+
+
+def test_study_chart_flips_published_interval_and_has_text_equivalent():
+    from scripts.rebuild_research import published_ppo_exposure, published_ppo_study
+    from src.dashboard.case_site import study_exposure, study_interval_chart, study_period_values
+
+    study = published_ppo_study()
+    periods = study_period_values(study)
+    assert [period for period, _, _ in periods] == ["2020-2021", "2022-2023", "2024-2025", "all_folds"]
+    assert periods[0][1] == pytest.approx((-34.84, -73.37, -3.03), abs=.005)
+    assert periods[2][1] == pytest.approx((1.21, .71, 1.77), abs=.005)
+    assert periods[-1][2] == pytest.approx((-.40, -1.90, .55), abs=.005)
+    chart = study_interval_chart(periods)
+    assert "-34.84 [-73.37, -3.03] bp" in chart
+    assert "+1.21 [+0.71, +1.77] bp" in chart
+    exposure, detail = study_exposure({"ppo_stress_study": study, "ppo_stress_exposure": published_ppo_exposure()})
+    assert "79.2%" in exposure
+    assert detail.count("No observations") == 4
+
+
+def test_fixed_cash_snapshot_matches_verified_follow_up(release, pages):
+    manifest = json.loads((release / "snapshot-manifest.json").read_text())
+    pinned = release / manifest["case_url"].strip("/")
+    evidence = json.loads((pinned / "fixed-cash-evidence.json").read_text())
+    frozen = ROOT / "experiments/ppo-fixed-cash-v1/run"
+    assert evidence["summary"] == json.loads((frozen / "summary.json").read_text())
+    assert (pinned / "fixed-cash-results.csv").read_bytes() == (frozen / "results.csv").read_bytes()
+    study = id_map(pages["/performance"])["fixed-cash-study"]
+    assert "inconclusive" in study.text()
+    assert "-10.37 [-23.00, +1.10]" in study.text()

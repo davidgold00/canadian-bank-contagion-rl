@@ -130173,16 +130173,16 @@
     "policy_rate": 2.25
   },
   "manifest": {
-    "case_url": "/snapshots/case-4ca7c917b237ac83/",
+    "case_url": "/snapshots/case-4e5885584f0932df/",
     "classifier_id": "classifier-chronological-v2-9ae62b735b0c95c2",
-    "evidence_hash": "c37bfd799366360a",
+    "evidence_hash": "019a634111e614a6",
     "feature_date": "2026-09-04",
     "feature_sha256": "b5b848e8d3a119dfd48be74df23ac9acd822d6e37fccfcbe9076b1def97f698d",
-    "generated_at": "2026-12-01T18:28:51+00:00",
+    "generated_at": "2026-12-01T19:37:21+00:00",
     "method": "research-review-v2",
     "model_id": "ppo-v2-935b4efa66041643",
     "schema_version": 1,
-    "snapshot_id": "case-4ca7c917b237ac83",
+    "snapshot_id": "case-4e5885584f0932df",
     "source_observation_dates": {
       "macro": {
         "ca_10y": "2026-09-03",
@@ -130210,9 +130210,9 @@
         "^VIX": "2026-09-04"
       }
     },
-    "source_revision": "5834eeff43a932a5ffdf17cdb558f6e9bc3cd9df",
+    "source_revision": "837465f5d8047fae0682b38f763e4702da8996fd",
     "source_status": "downloaded_verified",
-    "source_tree_hash": "e7fe7b6b79b18c82"
+    "source_tree_hash": "4bfdfee8f56583e5"
   },
   "mean_correlation": 0.8119516895938556,
   "node_stress": {
@@ -143205,6 +143205,1478 @@
     "status": "completed",
     "trained_at": "2026-09-08T02:19:41+00:00"
   },
+  "ppo_fixed_cash": {
+    "manifest": {
+      "execution": {
+        "assets": [
+          "RY.TO",
+          "TD.TO",
+          "BMO.TO",
+          "BNS.TO",
+          "CM.TO",
+          "NA.TO",
+          "XFN.TO",
+          "XIU.TO",
+          "cash"
+        ],
+        "capital_cad": 100000,
+        "cost_bps": 5,
+        "frequency": 1,
+        "method": "next-close-v2",
+        "threshold": 0.01
+      },
+      "experiment": "ppo-fixed-cash-v1",
+      "folds": [
+        {
+          "evaluation_end": "2021-12-31",
+          "evaluation_start": "2020-01-02",
+          "id": "2020-2021",
+          "training_end": "2018-12-31",
+          "training_start": "2012-04-03",
+          "validation_end": "2019-12-31",
+          "validation_start": "2019-01-02"
+        },
+        {
+          "evaluation_end": "2023-12-29",
+          "evaluation_start": "2022-01-04",
+          "id": "2022-2023",
+          "training_end": "2020-12-31",
+          "training_start": "2012-04-03",
+          "validation_end": "2021-12-31",
+          "validation_start": "2021-01-04"
+        },
+        {
+          "evaluation_end": "2025-12-31",
+          "evaluation_start": "2024-01-02",
+          "id": "2024-2025",
+          "training_end": "2022-12-30",
+          "training_start": "2012-04-03",
+          "validation_end": "2023-12-29",
+          "validation_start": "2023-01-03"
+        }
+      ],
+      "id": "31f75437266e48d8",
+      "input_sha256": {
+        "macro.csv": "31b7a296e94372a747cd0e3c11ca0e93f98b0985be72e5fc3464cef3962d1727",
+        "macro.csv.manifest.json": "f846536d52435be3fbc74acf7f62d9ff380d6f17ae26e390db961bd2c98390c4",
+        "market.csv": "f63d33258b086ae50e69244e21981692ad745ec6a96a3ab35a2952caa465b3c6",
+        "market.csv.manifest.json": "18511c96dfe63d439433c05f23946b8cfa646e61fdbb1a6489a6746ac758244e"
+      },
+      "ledger_sha256": {
+        "ledgers/2020-2021/fixed_cash.json.gz": "6e0e937ae98faf29a80cfcc9c6a49e2540687495e97422624bc07e500a458d25",
+        "ledgers/2022-2023/fixed_cash.json.gz": "3d13b2f5560d7b28bcd1460bb8e7b951e5bac95300e6fff4cc9d6afdd8008a8c",
+        "ledgers/2024-2025/fixed_cash.json.gz": "c989caa3c53ec6610dff74406157af9bccf8c543e8a0585459dcae00be4131e7",
+        "validation-ledgers/2020-2021/fixed_cash.json.gz": "2436cb731938335ecef97c5716c2afcffdf27ad72c053319bba112601ae0d706",
+        "validation-ledgers/2020-2021/stress_rule.json.gz": "e2ef739d618d692b21aa0122fae61f3c1bfbf29d6da67753297201e4c364b81a",
+        "validation-ledgers/2022-2023/fixed_cash.json.gz": "d9de6868de7995f989f7a3122faed97cbe4fc6c6e42887634f9feb7983587eee",
+        "validation-ledgers/2022-2023/stress_rule.json.gz": "b9eedb756e9cb123b2c029b1fb14115683b7510bf0e33c7b50a770a6a371a17e",
+        "validation-ledgers/2024-2025/fixed_cash.json.gz": "51fa0bb54f8ccc9235cbeccda6ab4d4cadfc6d289b60e2535d1f0e1acf7c6f27",
+        "validation-ledgers/2024-2025/stress_rule.json.gz": "7164f59ce1ef0cab7121200f311ecded145aaf7804a2666261b51c478775f172"
+      },
+      "parent_evidence": {
+        "analysis_source_sha256": "d8143cbf1bc658fe5516abffcb79423dc63f5a9257e9ee2a7d5dc7fc8c55f791",
+        "development_sha256": "6b93e5452f0df6206cd31f14a2af401bd1fca87396814f0cdf4683f01b37f5f9",
+        "id": "f88a81a32590f55b",
+        "ledger_sha256": {
+          "ledgers/2020-2021/equal_weight.json.gz": "e7c24794f6196297b4eb968ca82049ba7eb9d4bc0f2724b468bc3321db6a4627",
+          "ledgers/2020-2021/ppo_score-101.json.gz": "a7241e47a87d1687fdc12f9cd91056122b1fa2e3c0b1ea119fb7cfbac5087240",
+          "ledgers/2020-2021/ppo_score-137.json.gz": "def6cf3e9c1720c1c5d9d8e6ec69abd6229f44d8ae77a74be448c37a76d5546f",
+          "ledgers/2020-2021/ppo_score-17.json.gz": "51205a9ed75b2d4e9ae045dbebe2512ca78dd97e08d3ccc3b80d9b11b33e9bef",
+          "ledgers/2020-2021/ppo_score-173.json.gz": "95969835ca1f2404a6b7ae0e262ec3d05e3f16536cd8455c42e980d3c6a10301",
+          "ledgers/2020-2021/ppo_score-211.json.gz": "40945a5d1f165ce02febf71315b23fc72b4485af41e23d46252ae74f2ebc06a9",
+          "ledgers/2020-2021/ppo_score-257.json.gz": "fec3865c58eb710256b606477175aa5c64401321e6c0db91392444a3f073ad93",
+          "ledgers/2020-2021/ppo_score-307.json.gz": "96fef28ba45cd7427e7d4cc32047da5b124bb6b333439c74e30b6d1c4b5152a2",
+          "ledgers/2020-2021/ppo_score-359.json.gz": "1470ebae44dc9f9db2c738e4f1a95698bdc750bbd8df49de3f536453cb08651f",
+          "ledgers/2020-2021/ppo_score-42.json.gz": "6cb097675f589b0c53c55d4d9f465a140ec8fbe64125232353ae20063e1268d9",
+          "ledgers/2020-2021/ppo_score-83.json.gz": "c9ff6b51a38c121a821c76100a238341ba4d135e27d89b1f2272b7ba6590672d",
+          "ledgers/2020-2021/ppo_zero-101.json.gz": "4a4b32a92163a8701843013cd49941aa7accf0a05679c79874e79a42e286fa38",
+          "ledgers/2020-2021/ppo_zero-137.json.gz": "496f4f4f03f6158f49a395833a3e0994013e08b2fcf7a5d3b888cffa9565f635",
+          "ledgers/2020-2021/ppo_zero-17.json.gz": "2c09e248fc092e7fa730d9b06ead199eccf55bfaa3fa6c17c0fe328b12ef78a4",
+          "ledgers/2020-2021/ppo_zero-173.json.gz": "fc1c2e4164020252abc9c59c3ae1269f296d91733cc9f27fa486030fbb0a2b95",
+          "ledgers/2020-2021/ppo_zero-211.json.gz": "c22031d5216fb85d059113cf9603f412b349804fbb5520be932a6c06cde5bf31",
+          "ledgers/2020-2021/ppo_zero-257.json.gz": "0a1d2798820bdb2cb9e25f586878a11417a7956446c5d35bb3b98c02df77ef75",
+          "ledgers/2020-2021/ppo_zero-307.json.gz": "e77614145f13a9f760d5f33a69a17df53818492620b1def5267a7eb05e303592",
+          "ledgers/2020-2021/ppo_zero-359.json.gz": "462bb0a3d1a142d41d525c74e2237f02894650cc51764791229f88f54bfc03db",
+          "ledgers/2020-2021/ppo_zero-42.json.gz": "1dfab09cbf175b38e5f4f500867b72ca7b680444b7aaa6d585ba0614fe96b20b",
+          "ledgers/2020-2021/ppo_zero-83.json.gz": "bd8421580686d6d161c270b3d6f1c54215a8e63ec8575c1f6973898d88c9509a",
+          "ledgers/2020-2021/stress_rule.json.gz": "0255aece81a6e7b82a39fa9b8011ce423236dcdaf0c139a47b142e796984924f",
+          "ledgers/2022-2023/equal_weight.json.gz": "e008bb14d01c84cb274967c1ef886b913c468ec7deeea60f7bd6fc1a92d946e9",
+          "ledgers/2022-2023/ppo_score-101.json.gz": "0dc2a8d4cf6d7d67a0bcc1739ef17b4b7d35cf3c5586c54dea843c8e28ee0efe",
+          "ledgers/2022-2023/ppo_score-137.json.gz": "8131b178cbb6c82a091f7d0e37dd6463230288f083b5fe228bb2a4ef0d77cf68",
+          "ledgers/2022-2023/ppo_score-17.json.gz": "20fa021bba807d27b05fa2d4f9439349bdd0321ebd0eac6ed24995f1dd90ba71",
+          "ledgers/2022-2023/ppo_score-173.json.gz": "c78fe2a376ac1c34877efea3f265d19eb10c21fc87e8dd1869ff7322d8617167",
+          "ledgers/2022-2023/ppo_score-211.json.gz": "e583eb0b3cd347a6c5c27a1fe8d2bbbe94668daa63be4234cd1ebfcc280201f8",
+          "ledgers/2022-2023/ppo_score-257.json.gz": "37ea81c80ead414722a5a25fae7a7e5a37da84fc917bb5ad4bf094d897e2e9fa",
+          "ledgers/2022-2023/ppo_score-307.json.gz": "cc1d9131bc1320b4a3982995e1f75ba019b393a50c26be8a2b20cff52ab6ec21",
+          "ledgers/2022-2023/ppo_score-359.json.gz": "8a7b43b6bfee047b5c8873181e3f08a102343d9858da6d8596099d183fb6f7a4",
+          "ledgers/2022-2023/ppo_score-42.json.gz": "f8df382e0716b9aaaf0f22dac4204d217ed5a346e6a2a93df9505fbf64a9efe0",
+          "ledgers/2022-2023/ppo_score-83.json.gz": "c170e0065249cb09d76129334de94cd212bda0490607d4e124b30c91f41b2c5b",
+          "ledgers/2022-2023/ppo_zero-101.json.gz": "301b5310693479074872c533fb9428d2d1dfce44896e38fe8b4f3d15114488e3",
+          "ledgers/2022-2023/ppo_zero-137.json.gz": "cb818dee597110e64465866db21cd264b08a0c61bf253e974d9d043a75594d97",
+          "ledgers/2022-2023/ppo_zero-17.json.gz": "08ad1bbfc703f3870adc55455eaea93ad5f00c6063b2590373b8432048260085",
+          "ledgers/2022-2023/ppo_zero-173.json.gz": "701fb8549ebfa5a3045ce54292fbb149c8c91a2713e1bf448344be0ae24d2c5b",
+          "ledgers/2022-2023/ppo_zero-211.json.gz": "424674a2fd63ff8125d48e22040342bb2320924cc0a7e3389bc77bb6579edd9b",
+          "ledgers/2022-2023/ppo_zero-257.json.gz": "95a5f0813f290407c814f5ff25753672b6f6aed1a4aede3e66b7623284109dc6",
+          "ledgers/2022-2023/ppo_zero-307.json.gz": "90099e9a39c8eadc0a6870fb8873dcd44f137b8690308e32004ca94e10973624",
+          "ledgers/2022-2023/ppo_zero-359.json.gz": "c2d3f15c5a6b2f71395c1fdcb1ef8b07a13a59797e108fa5a6d2427bebca0d99",
+          "ledgers/2022-2023/ppo_zero-42.json.gz": "baafd9286f3394cbd08891ed8226ba937bfbc88c68e44090a32d86ea92b02b05",
+          "ledgers/2022-2023/ppo_zero-83.json.gz": "a54f27daf735947fc83c149e19aff41d83707c9ac3155d1519f31826029bfa2a",
+          "ledgers/2022-2023/stress_rule.json.gz": "1f6bdc5ea45c629c549e254462ee7ea6aa9eb78e653101cefaaac2fc4b17ab03",
+          "ledgers/2024-2025/equal_weight.json.gz": "06bd14133c280cefa676204ef777c17154d8c67980f89b3e2214b0439ca79810",
+          "ledgers/2024-2025/ppo_score-101.json.gz": "f817acef7e04ebb172e08180ce412d9d04770e31ed8e33899564ad216fcac0c9",
+          "ledgers/2024-2025/ppo_score-137.json.gz": "5fc777f3adeb8beb3992b9364f3679e797c59d04098a220d6972f44968090652",
+          "ledgers/2024-2025/ppo_score-17.json.gz": "d88d5e36fff1064f0782b3eb6b59c0396b026524533c0b20c81e68fb790ce380",
+          "ledgers/2024-2025/ppo_score-173.json.gz": "e63687fef52739c8368bcc0146629b1f4b9152aeb7162f3d8c8fef82ea5e48c4",
+          "ledgers/2024-2025/ppo_score-211.json.gz": "0e1409f566ce79da0746eba0b9f81b4437b14c80a59ef9ddd090629731ab9e03",
+          "ledgers/2024-2025/ppo_score-257.json.gz": "a05995deb5579b686df808dae9176b120b3be06eab38d832ce7ae6f2c1d7dbef",
+          "ledgers/2024-2025/ppo_score-307.json.gz": "9461265ecac5ea3a8fd031f01288c07e39a68cde0e01aef4488be94ef5d090df",
+          "ledgers/2024-2025/ppo_score-359.json.gz": "0730c948ac256cfd7efa5f65e479bdc528a7db1c7f68737b064c36a1f06f99a8",
+          "ledgers/2024-2025/ppo_score-42.json.gz": "cd453b771a134c07b2a4cac5e9b137578b5804af2e38c0827a52d4c26bb0a6c7",
+          "ledgers/2024-2025/ppo_score-83.json.gz": "48cc04370f5bea837dfa7967085bb5e07c61e400c12f1e35edb393570c122589",
+          "ledgers/2024-2025/ppo_zero-101.json.gz": "376670bb985b01cf9ee19b5cc7a2d069f5c2cd5b355baababcb96cd9b5b23c8f",
+          "ledgers/2024-2025/ppo_zero-137.json.gz": "da01c368371b3a1cc85326a2880f67f50784ed5b1729a57986af4a84ba320056",
+          "ledgers/2024-2025/ppo_zero-17.json.gz": "da82ad5ce80c480fe72822ae6cb3ec2dbc32de5b987ac5f6aafef879cf536892",
+          "ledgers/2024-2025/ppo_zero-173.json.gz": "8b3ed34888ba125db23d983a843d8e21411e0e13fba8c8e571907f6d2860c46d",
+          "ledgers/2024-2025/ppo_zero-211.json.gz": "5f12ee52e49499c9ce4e7d1db3acdff1c946da49d0d875b251d6b5cb4aebf8dc",
+          "ledgers/2024-2025/ppo_zero-257.json.gz": "23bf97df33796a45a610982f13bdc68e655d94007d8378b71b92ef2bb8f4102b",
+          "ledgers/2024-2025/ppo_zero-307.json.gz": "abe08b8b7e4789248be30416cfa52e00dfc09a6a9833dfd483e78ad2c73ae0e1",
+          "ledgers/2024-2025/ppo_zero-359.json.gz": "3972725220f79f4a438351975bf55848a65afb92afd343c4d0763a4628f5b7b4",
+          "ledgers/2024-2025/ppo_zero-42.json.gz": "502105c323268e75f5ecf9876514a4af0859f17a1978ff7013d5a562577fd9e5",
+          "ledgers/2024-2025/ppo_zero-83.json.gz": "06cd69295d5db7a53c4cdde7be58b4db45887f0ea137b7df6489d13785ded217",
+          "ledgers/2024-2025/stress_rule.json.gz": "7abf08241456a5c8ed2bf7df88bddca2ee116d9ec82e36b9cf2d4ddc7f19f8fb"
+        },
+        "training_manifest_sha256": "5a883e300d9d42a4d39f0496a58d0daf73feea4751e1b87c7eccfdac2b6148bc"
+      },
+      "protocol_sha256": {
+        "protocol.json": "c7531f561fe11d6301cc9d06e3262ee7b24fd0eeb900d943425d093554c47624",
+        "protocol.md": "6ca4035761c279b6119e78952538281d08838f30f4e02fe1d680dffa8a855356"
+      },
+      "source_sha256": {
+        "scripts/run_ppo_fixed_cash.py": "74fc46a516eba07b3d0c803f601cfea420dcf79d9788f5afed5ab1eebea5c71f",
+        "src/features/macro_features.py": "96e9f7856f7b2ded199b52c54c846191e9d684721efcc925d0e3037cc81e8a98",
+        "src/features/market_features.py": "ef0c2e557a9eb71e7d195df728775c2ae00b6d818761fdd3ac3a95209f0a74ba",
+        "src/features/stress_features.py": "0f5355430ddd8002e5611447f351cfdf2061727710453b1cf9b5b2ee11ccdd8e",
+        "src/research/execution.py": "1955f950aa516a07a5a3f8503b7f8f409a514fa1f3ef6e5b872731fc132aa8cd",
+        "src/research/ppo_fixed_cash.py": "5a33c10df3e1b8df274bb54c7c1bcc08817b80942423e2cde2a95fc863a5795e",
+        "src/research/ppo_stress_results.py": "d8143cbf1bc658fe5516abffcb79423dc63f5a9257e9ee2a7d5dc7fc8c55f791",
+        "src/research/ppo_stress_study.py": "ec7f131283ba412749db6bda12baf5e037945e922ac2fa2e41c49005fadbf840",
+        "src/research/provenance.py": "87a38f6aa614c2807168afa88b35a50b721575d24855376240497df52dd8c395"
+      },
+      "validation_sha256": "013ccf321073b30143815b68fee4352faafd021eb3f8d242816ff1cf59608abf"
+    },
+    "protocol": {
+      "cash_grid_step": 0.0001,
+      "context_comparisons": [
+        [
+          "stress_rule",
+          "equal_weight"
+        ],
+        [
+          "fixed_cash",
+          "equal_weight"
+        ]
+      ],
+      "experiment": "ppo-fixed-cash-v1",
+      "exposure_gap_tie_tolerance": 1e-12,
+      "parent": "ppo-stress-observation-v1",
+      "primary_comparison": [
+        "stress_rule",
+        "fixed_cash"
+      ]
+    },
+    "protocol_text": "# Validation-matched fixed cash v1\n\nDoes the stress rule\u2019s timing help beyond simply holding more cash? Reuse the three folds, point-in-time assumptions, inputs, rule selections and evaluation evidence of the [PPO stress observation study](../ppo-stress-observation-v1/protocol.md). No PPO training or selection is repeated.\n\nFor each fold, replay the already-selected rule over its original validation closes. Compare it with a daily constant target that scales every risky weight in the feasible equal-weight portfolio proportionally and moves the difference to zero-interest cash. Start the grid at feasible equal weight\u2019s cash target. Add cash in steps of 1 basis point up to the selected rule\u2019s stressed cash target and include that upper endpoint exactly. This range covers both of the rule\u2019s target states and preserves the direct-bank and financial-proxy caps. Evaluate every candidate using the shared close ledger because the per-asset trading threshold can make realized exposure nonmonotonic.\n\nMatch mean realized risky exposure held from one close to the next, using the post-fill holdings at the start of each return interval. Include the first all-cash interval and exclude the last fill from the exposure average because it is held beyond the period. Minimize absolute validation exposure gap. For gaps within 1e-12 of the minimum in portfolio-weight units, select the lower cash target. Save the selected target, the validation match and signed residual (rule minus fixed cash), and the two validation ledgers before evaluation. The selected target is constant through the next evaluation period and is never adjusted to match evaluation exposure.\n\nApply the parent study\u2019s next-close fills, dates, cash reset, daily cadence, costs, trade threshold, and cap definitions. Reuse the rule, feasible equal-weight and PPO evaluation ledgers. Align every new ledger to the parent study\u2019s dates and decision scores. For each fold, report mean realized exposure, daily turnover, daily expected shortfall and annualized net return. Compare rule minus fixed cash, with feasible equal weight for context. Negative expected-shortfall differences favor the first policy. Positive net-return differences favor the first policy.\n\nUse the parent study\u2019s metric formulas, 4,000 paired moving-block draws with 20 sessions per block, 10- and 40-session sensitivity, and equal weighting of fold effects. Apply the parent study\u2019s 10 bp daily tail-loss reduction and maximum 2 percentage-point annualized net-return cost criteria. Keep point-estimate and interval conclusions distinct.\n\nThe matched validation exposure controls the portfolio construction and approximates its average risk budget ahead of evaluation. Realized evaluation exposure can drift apart because the frequency of stress changes and the shared ledger allows holdings to drift. Policy differences can therefore reflect timing, differences in realized average exposure and trading costs. The historical comparison does not identify a pure timing effect or establish future performance.\n",
+    "results": [
+      {
+        "annual_net": 0.17191466453206028,
+        "average_daily_turnover": 0.0041218692301953856,
+        "average_risky_exposure": 0.8632136544139398,
+        "costs_cad": 97.90665005724392,
+        "cumulative_net": 0.3716559254308458,
+        "daily_es": 0.034273557127429854,
+        "fold": "2020-2021",
+        "high_held": 0.7540134224289796,
+        "high_intervals": 94.0,
+        "high_post_fill": 0.7486837832056984,
+        "high_stress_daily_es": 0.06475020256107855,
+        "high_stress_daily_net": 0.0009372801384302248,
+        "high_target": 0.7555555555555558,
+        "intervals": 502.0,
+        "low_held": 0.8891003943639033,
+        "low_intervals": 187.0,
+        "low_post_fill": 0.8937175441997812,
+        "low_target": 0.8888888888888891,
+        "max_drawdown": -0.3249474796084707,
+        "middle_held": 0.8877566473367592,
+        "middle_intervals": 221.0,
+        "middle_post_fill": 0.8900960917632615,
+        "middle_target": 0.8888888888888891,
+        "policy": "stress_rule"
+      },
+      {
+        "annual_net": 0.1748253230673066,
+        "average_daily_turnover": 0.002118378805527428,
+        "average_risky_exposure": 0.868225633275418,
+        "costs_cad": 52.2892190640745,
+        "cumulative_net": 0.37845075145136153,
+        "daily_es": 0.03767854753000316,
+        "fold": "2020-2021",
+        "high_held": 0.8666665599198776,
+        "high_intervals": 94.0,
+        "high_post_fill": 0.8666709961732455,
+        "high_stress_daily_es": 0.07491201959544028,
+        "high_stress_daily_net": 0.0012494009867770287,
+        "high_target": 0.8748888888888884,
+        "intervals": 502.0,
+        "low_held": 0.8703242796734159,
+        "low_intervals": 187.0,
+        "low_post_fill": 0.8750056222464174,
+        "low_target": 0.8748888888888884,
+        "max_drawdown": -0.34555274383171664,
+        "middle_held": 0.8671129908274328,
+        "middle_intervals": 221.0,
+        "middle_post_fill": 0.8671239402897971,
+        "middle_target": 0.8748888888888884,
+        "policy": "fixed_cash"
+      },
+      {
+        "annual_net": 0.1777892194353352,
+        "average_daily_turnover": 0.002182117348867632,
+        "average_risky_exposure": 0.8810729784894542,
+        "costs_cad": 54.423618208847394,
+        "cumulative_net": 0.38538704209914454,
+        "daily_es": 0.0382702522419574,
+        "fold": "2020-2021",
+        "high_held": 0.8765774462790897,
+        "high_intervals": 94.0,
+        "high_post_fill": 0.8765020722471454,
+        "high_stress_daily_es": 0.07628698535505203,
+        "high_stress_daily_net": 0.0012687072289270063,
+        "high_target": 0.888888888888889,
+        "intervals": 502.0,
+        "low_held": 0.8853418133788626,
+        "low_intervals": 187.0,
+        "low_post_fill": 0.8900186960616805,
+        "low_target": 0.8888888888888891,
+        "max_drawdown": -0.3507292138291428,
+        "middle_held": 0.8793730142516935,
+        "middle_intervals": 221.0,
+        "middle_post_fill": 0.8794743033790521,
+        "middle_target": 0.8888888888888891,
+        "policy": "equal_weight"
+      },
+      {
+        "annual_net": -0.010401850387862992,
+        "average_daily_turnover": 0.004470126918936072,
+        "average_risky_exposure": 0.8755671968638616,
+        "costs_cad": 104.88961333833133,
+        "cumulative_net": -0.02049230801674906,
+        "daily_es": 0.017869624404751434,
+        "fold": "2022-2023",
+        "high_held": 0.8355069176387113,
+        "high_intervals": 133.0,
+        "high_post_fill": 0.8356891814683342,
+        "high_stress_daily_es": 0.02014565152175198,
+        "high_stress_daily_net": 0.00028790549685345034,
+        "high_target": 0.8387635756056808,
+        "intervals": 499.0,
+        "low_held": 0.8733114795756456,
+        "low_intervals": 36.0,
+        "low_post_fill": 0.8980915973493393,
+        "low_target": 0.8888888888888888,
+        "max_drawdown": -0.21691376033409215,
+        "middle_held": 0.891958781589076,
+        "middle_intervals": 330.0,
+        "middle_post_fill": 0.8918943680571222,
+        "middle_target": 0.888888888888889,
+        "policy": "stress_rule"
+      },
+      {
+        "annual_net": -0.0032778908351479325,
+        "average_daily_turnover": 0.001987525176535371,
+        "average_risky_exposure": 0.8840182769818501,
+        "costs_cad": 49.15284826795515,
+        "cumulative_net": -0.0064803170230424145,
+        "daily_es": 0.01837506827043102,
+        "fold": "2022-2023",
+        "high_held": 0.8835459465770807,
+        "high_intervals": 133.0,
+        "high_post_fill": 0.8837334306554357,
+        "high_stress_daily_es": 0.02219923580734898,
+        "high_stress_daily_net": 0.0004001092479217844,
+        "high_target": 0.888888888888889,
+        "intervals": 499.0,
+        "low_held": 0.8693753199023736,
+        "low_intervals": 36.0,
+        "low_post_fill": 0.8941572715886738,
+        "low_target": 0.8888888888888888,
+        "max_drawdown": -0.20307518692187942,
+        "middle_held": 0.885806053947594,
+        "middle_intervals": 330.0,
+        "middle_post_fill": 0.8857158987383087,
+        "middle_target": 0.888888888888889,
+        "policy": "fixed_cash"
+      },
+      {
+        "annual_net": -0.0032778908351479325,
+        "average_daily_turnover": 0.001987525176535371,
+        "average_risky_exposure": 0.8840182769818501,
+        "costs_cad": 49.15284826795515,
+        "cumulative_net": -0.0064803170230424145,
+        "daily_es": 0.01837506827043102,
+        "fold": "2022-2023",
+        "high_held": 0.8835459465770807,
+        "high_intervals": 133.0,
+        "high_post_fill": 0.8837334306554357,
+        "high_stress_daily_es": 0.02219923580734898,
+        "high_stress_daily_net": 0.0004001092479217844,
+        "high_target": 0.888888888888889,
+        "intervals": 499.0,
+        "low_held": 0.8693753199023736,
+        "low_intervals": 36.0,
+        "low_post_fill": 0.8941572715886738,
+        "low_target": 0.8888888888888888,
+        "max_drawdown": -0.20307518692187942,
+        "middle_held": 0.885806053947594,
+        "middle_intervals": 330.0,
+        "middle_post_fill": 0.8857158987383087,
+        "middle_target": 0.888888888888889,
+        "policy": "equal_weight"
+      },
+      {
+        "annual_net": 0.2909633742800614,
+        "average_daily_turnover": 0.0026443454925139265,
+        "average_risky_exposure": 0.8916763281659786,
+        "costs_cad": 71.14278227242563,
+        "cumulative_net": 0.6632118595096808,
+        "daily_es": 0.014467146989605828,
+        "fold": "2024-2025",
+        "high_held": null,
+        "high_intervals": 0.0,
+        "high_post_fill": null,
+        "high_stress_daily_es": null,
+        "high_stress_daily_net": null,
+        "high_target": null,
+        "intervals": 502.0,
+        "low_held": 0.8970930048776585,
+        "low_intervals": 374.0,
+        "low_post_fill": 0.8970094293381893,
+        "low_target": 0.8888888888888891,
+        "max_drawdown": -0.11432202623910193,
+        "middle_held": 0.8758494758990392,
+        "middle_intervals": 128.0,
+        "middle_post_fill": 0.8829892320049144,
+        "middle_target": 0.8784722222222224,
+        "policy": "stress_rule"
+      },
+      {
+        "annual_net": 0.27945504477316824,
+        "average_daily_turnover": 0.0019797019769485186,
+        "average_risky_exposure": 0.8492304641008454,
+        "costs_cad": 51.24294147476347,
+        "cumulative_net": 0.6338066410422096,
+        "daily_es": 0.013668997961763232,
+        "fold": "2024-2025",
+        "high_held": null,
+        "high_intervals": 0.0,
+        "high_post_fill": null,
+        "high_stress_daily_es": null,
+        "high_stress_daily_net": null,
+        "high_target": null,
+        "intervals": 502.0,
+        "low_held": 0.8538308866322327,
+        "low_intervals": 374.0,
+        "low_post_fill": 0.8537420473859654,
+        "low_target": 0.8410888888888877,
+        "max_drawdown": -0.1072843824699159,
+        "middle_held": 0.8357886045169483,
+        "middle_intervals": 128.0,
+        "middle_post_fill": 0.8426948663365721,
+        "middle_target": 0.8410888888888874,
+        "policy": "fixed_cash"
+      },
+      {
+        "annual_net": 0.2960613534308962,
+        "average_daily_turnover": 0.0021078127526511477,
+        "average_risky_exposure": 0.8959646138085793,
+        "costs_cad": 54.9801881807887,
+        "cumulative_net": 0.6763213177734351,
+        "daily_es": 0.014475661263666664,
+        "fold": "2024-2025",
+        "high_held": null,
+        "high_intervals": 0.0,
+        "high_post_fill": null,
+        "high_stress_daily_es": null,
+        "high_stress_daily_net": null,
+        "high_target": null,
+        "intervals": 502.0,
+        "low_held": 0.8995202733444426,
+        "low_intervals": 374.0,
+        "low_post_fill": 0.8994867946533159,
+        "low_target": 0.8888888888888891,
+        "max_drawdown": -0.11432202623910193,
+        "middle_held": 0.8855754211022286,
+        "middle_intervals": 128.0,
+        "middle_post_fill": 0.8927129541319099,
+        "middle_target": 0.8888888888888892,
+        "policy": "equal_weight"
+      }
+    ],
+    "results_csv": "fold,policy,intervals,daily_es,annual_net,cumulative_net,max_drawdown,average_daily_turnover,costs_cad,average_risky_exposure,high_stress_daily_net,high_stress_daily_es,low_intervals,low_held,low_post_fill,low_target,middle_intervals,middle_held,middle_post_fill,middle_target,high_intervals,high_held,high_post_fill,high_target\n2020-2021,stress_rule,502,0.034273557127429854,0.17191466453206028,0.3716559254308458,-0.3249474796084707,0.0041218692301953856,97.90665005724392,0.8632136544139398,0.0009372801384302248,0.06475020256107855,187,0.8891003943639033,0.8937175441997812,0.8888888888888891,221,0.8877566473367592,0.8900960917632615,0.8888888888888891,94,0.7540134224289796,0.7486837832056984,0.7555555555555558\n2020-2021,fixed_cash,502,0.03767854753000316,0.1748253230673066,0.37845075145136153,-0.34555274383171664,0.002118378805527428,52.2892190640745,0.868225633275418,0.0012494009867770287,0.07491201959544028,187,0.8703242796734159,0.8750056222464174,0.8748888888888884,221,0.8671129908274328,0.8671239402897971,0.8748888888888884,94,0.8666665599198776,0.8666709961732455,0.8748888888888884\n2020-2021,equal_weight,502,0.0382702522419574,0.1777892194353352,0.38538704209914454,-0.3507292138291428,0.002182117348867632,54.423618208847394,0.8810729784894542,0.0012687072289270063,0.07628698535505203,187,0.8853418133788626,0.8900186960616805,0.8888888888888891,221,0.8793730142516935,0.8794743033790521,0.8888888888888891,94,0.8765774462790897,0.8765020722471454,0.888888888888889\n2022-2023,stress_rule,499,0.017869624404751434,-0.010401850387862992,-0.02049230801674906,-0.21691376033409215,0.004470126918936072,104.88961333833133,0.8755671968638616,0.00028790549685345034,0.02014565152175198,36,0.8733114795756456,0.8980915973493393,0.8888888888888888,330,0.891958781589076,0.8918943680571222,0.888888888888889,133,0.8355069176387113,0.8356891814683342,0.8387635756056808\n2022-2023,fixed_cash,499,0.01837506827043102,-0.0032778908351479325,-0.0064803170230424145,-0.20307518692187942,0.001987525176535371,49.15284826795515,0.8840182769818501,0.0004001092479217844,0.02219923580734898,36,0.8693753199023736,0.8941572715886738,0.8888888888888888,330,0.885806053947594,0.8857158987383087,0.888888888888889,133,0.8835459465770807,0.8837334306554357,0.888888888888889\n2022-2023,equal_weight,499,0.01837506827043102,-0.0032778908351479325,-0.0064803170230424145,-0.20307518692187942,0.001987525176535371,49.15284826795515,0.8840182769818501,0.0004001092479217844,0.02219923580734898,36,0.8693753199023736,0.8941572715886738,0.8888888888888888,330,0.885806053947594,0.8857158987383087,0.888888888888889,133,0.8835459465770807,0.8837334306554357,0.888888888888889\n2024-2025,stress_rule,502,0.014467146989605828,0.2909633742800614,0.6632118595096808,-0.11432202623910193,0.0026443454925139265,71.14278227242563,0.8916763281659786,,,374,0.8970930048776585,0.8970094293381893,0.8888888888888891,128,0.8758494758990392,0.8829892320049144,0.8784722222222224,0,,,\n2024-2025,fixed_cash,502,0.013668997961763232,0.27945504477316824,0.6338066410422096,-0.1072843824699159,0.0019797019769485186,51.24294147476347,0.8492304641008454,,,374,0.8538308866322327,0.8537420473859654,0.8410888888888877,128,0.8357886045169483,0.8426948663365721,0.8410888888888874,0,,,\n2024-2025,equal_weight,502,0.014475661263666664,0.2960613534308962,0.6763213177734351,-0.11432202623910193,0.0021078127526511477,54.9801881807887,0.8959646138085793,,,374,0.8995202733444426,0.8994867946533159,0.8888888888888891,128,0.8855754211022286,0.8927129541319099,0.8888888888888892,0,,,\n",
+    "summary": {
+      "comparisons": [
+        {
+          "policy": "stress_rule",
+          "reference": "fixed_cash",
+          "scopes": {
+            "2020-2021": {
+              "annual_net": {
+                "estimate": -0.00291065853524633,
+                "intervals": {
+                  "10": [
+                    -0.04967836805082436,
+                    0.027374924435535224
+                  ],
+                  "20": [
+                    -0.04424471159297461,
+                    0.02130579007671925
+                  ],
+                  "40": [
+                    -0.041128036098033664,
+                    0.02048351055145496
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0034049904025733047,
+                "intervals": {
+                  "10": [
+                    -0.006870171779014298,
+                    -0.0007286006433839281
+                  ],
+                  "20": [
+                    -0.007052789988745055,
+                    -0.0001666896387123544
+                  ],
+                  "40": [
+                    -0.007191782338568438,
+                    0.00025601320139785144
+                  ]
+                }
+              }
+            },
+            "2022-2023": {
+              "annual_net": {
+                "estimate": -0.00712395955271506,
+                "intervals": {
+                  "10": [
+                    -0.01928816944356205,
+                    0.0023331832050902702
+                  ],
+                  "20": [
+                    -0.020283005959677736,
+                    0.0016528872469666561
+                  ],
+                  "40": [
+                    -0.018782083492571683,
+                    5.459769312286489e-05
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0005054438656795848,
+                "intervals": {
+                  "10": [
+                    -0.0013726152835094139,
+                    0.00012866605635698057
+                  ],
+                  "20": [
+                    -0.0014087378133409664,
+                    0.00014921841344186514
+                  ],
+                  "40": [
+                    -0.0014372826497567794,
+                    0.00016446670367598838
+                  ]
+                }
+              }
+            },
+            "2024-2025": {
+              "annual_net": {
+                "estimate": 0.011508329506893178,
+                "intervals": {
+                  "10": [
+                    -0.0002390618632916292,
+                    0.025408863912969152
+                  ],
+                  "20": [
+                    -0.0014970233205982687,
+                    0.027084765722559207
+                  ],
+                  "40": [
+                    -0.0026485119383981774,
+                    0.02772984315228726
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": 0.000798149027842596,
+                "intervals": {
+                  "10": [
+                    0.0005213190889365177,
+                    0.001148978197007503
+                  ],
+                  "20": [
+                    0.0004947622499476954,
+                    0.001182362092767098
+                  ],
+                  "40": [
+                    0.0004716294427969525,
+                    0.0012217956240369583
+                  ]
+                }
+              }
+            },
+            "all_folds": {
+              "annual_net": {
+                "estimate": 0.0004912371396439292,
+                "intervals": {
+                  "10": [
+                    -0.01591435990659182,
+                    0.012328531717433654
+                  ],
+                  "20": [
+                    -0.0142598220063821,
+                    0.01096924235301872
+                  ],
+                  "40": [
+                    -0.013462835357827928,
+                    0.010299334401865994
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0010374284134700977,
+                "intervals": {
+                  "10": [
+                    -0.0022160274609568185,
+                    -9.461695282709391e-05
+                  ],
+                  "20": [
+                    -0.002300040489667203,
+                    0.00010976375234835062
+                  ],
+                  "40": [
+                    -0.002360296800585798,
+                    0.0002164408641094633
+                  ]
+                }
+              }
+            }
+          },
+          "verdict": {
+            "evidence": "insufficient precision",
+            "point_estimates_pass": true
+          }
+        },
+        {
+          "policy": "stress_rule",
+          "reference": "equal_weight",
+          "scopes": {
+            "2020-2021": {
+              "annual_net": {
+                "estimate": -0.005874554903274931,
+                "intervals": {
+                  "10": [
+                    -0.058911260052174494,
+                    0.02843024342678498
+                  ],
+                  "20": [
+                    -0.05161960118728435,
+                    0.021914469884823394
+                  ],
+                  "40": [
+                    -0.04722387830914923,
+                    0.02048075765859748
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.003996695114527549,
+                "intervals": {
+                  "10": [
+                    -0.007880153623429637,
+                    -0.001014824641199395
+                  ],
+                  "20": [
+                    -0.008149694097640225,
+                    -0.0004046592505106816
+                  ],
+                  "40": [
+                    -0.008325079297724013,
+                    3.0311948493700148e-05
+                  ]
+                }
+              }
+            },
+            "2022-2023": {
+              "annual_net": {
+                "estimate": -0.00712395955271506,
+                "intervals": {
+                  "10": [
+                    -0.01928816944356205,
+                    0.0023331832050902702
+                  ],
+                  "20": [
+                    -0.020283005959677736,
+                    0.0016528872469666561
+                  ],
+                  "40": [
+                    -0.018782083492571683,
+                    5.459769312286489e-05
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0005054438656795848,
+                "intervals": {
+                  "10": [
+                    -0.0013726152835094139,
+                    0.00012866605635698057
+                  ],
+                  "20": [
+                    -0.0014087378133409664,
+                    0.00014921841344186514
+                  ],
+                  "40": [
+                    -0.0014372826497567794,
+                    0.00016446670367598838
+                  ]
+                }
+              }
+            },
+            "2024-2025": {
+              "annual_net": {
+                "estimate": -0.005097979150834764,
+                "intervals": {
+                  "10": [
+                    -0.014571397042071776,
+                    0.00032042700530448155
+                  ],
+                  "20": [
+                    -0.01565076666004295,
+                    0.0003734282946962393
+                  ],
+                  "40": [
+                    -0.01605296144159617,
+                    0.0006017252445713274
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -8.514274060835922e-06,
+                "intervals": {
+                  "10": [
+                    -3.3373364159782184e-05,
+                    0.0
+                  ],
+                  "20": [
+                    -3.114400457110469e-05,
+                    0.0
+                  ],
+                  "40": [
+                    -3.36898417036581e-05,
+                    0.0
+                  ]
+                }
+              }
+            },
+            "all_folds": {
+              "annual_net": {
+                "estimate": -0.006032164535608252,
+                "intervals": {
+                  "10": [
+                    -0.024780804331717,
+                    0.006076904037771216
+                  ],
+                  "20": [
+                    -0.021989806570209686,
+                    0.004193992366089522
+                  ],
+                  "40": [
+                    -0.020860320330866877,
+                    0.0033067489601372895
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0015035510847559899,
+                "intervals": {
+                  "10": [
+                    -0.0028326830725937343,
+                    -0.0004718574451447741
+                  ],
+                  "20": [
+                    -0.002931790303130922,
+                    -0.00024323065657106318
+                  ],
+                  "40": [
+                    -0.0030170843787889244,
+                    -0.0001226174777597663
+                  ]
+                }
+              }
+            }
+          },
+          "verdict": {
+            "evidence": "insufficient precision",
+            "point_estimates_pass": true
+          }
+        },
+        {
+          "policy": "fixed_cash",
+          "reference": "equal_weight",
+          "scopes": {
+            "2020-2021": {
+              "annual_net": {
+                "estimate": -0.0029638963680286012,
+                "intervals": {
+                  "10": [
+                    -0.011005617343021579,
+                    0.0027130677864243115
+                  ],
+                  "20": [
+                    -0.01018257713854891,
+                    0.0030440765332709753
+                  ],
+                  "40": [
+                    -0.009219579239089762,
+                    0.0027228427573347336
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.000591704711954244,
+                "intervals": {
+                  "10": [
+                    -0.0010472878148244016,
+                    -0.00024559534414618245
+                  ],
+                  "20": [
+                    -0.0011310782412870004,
+                    -0.0002040382227368087
+                  ],
+                  "40": [
+                    -0.001166678019163383,
+                    -0.00017180916255193367
+                  ]
+                }
+              }
+            },
+            "2022-2023": {
+              "annual_net": {
+                "estimate": 0.0,
+                "intervals": {
+                  "10": [
+                    0.0,
+                    0.0
+                  ],
+                  "20": [
+                    0.0,
+                    0.0
+                  ],
+                  "40": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": 0.0,
+                "intervals": {
+                  "10": [
+                    0.0,
+                    0.0
+                  ],
+                  "20": [
+                    0.0,
+                    0.0
+                  ],
+                  "40": [
+                    0.0,
+                    0.0
+                  ]
+                }
+              }
+            },
+            "2024-2025": {
+              "annual_net": {
+                "estimate": -0.016606308657727942,
+                "intervals": {
+                  "10": [
+                    -0.03081259347387239,
+                    -0.004928937926930073
+                  ],
+                  "20": [
+                    -0.03197202524541948,
+                    -0.005047952864976376
+                  ],
+                  "40": [
+                    -0.0319331651685468,
+                    -0.004337162887412545
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.0008066633019034319,
+                "intervals": {
+                  "10": [
+                    -0.0011566251971514181,
+                    -0.0005438289786118516
+                  ],
+                  "20": [
+                    -0.0011868150290862542,
+                    -0.000517970679044492
+                  ],
+                  "40": [
+                    -0.0012218562076105545,
+                    -0.0004954099576035706
+                  ]
+                }
+              }
+            },
+            "all_folds": {
+              "annual_net": {
+                "estimate": -0.006523401675252181,
+                "intervals": {
+                  "10": [
+                    -0.012015970116363335,
+                    -0.0021231416424244433
+                  ],
+                  "20": [
+                    -0.012383673515572924,
+                    -0.002240296876238959
+                  ],
+                  "40": [
+                    -0.012136751264710881,
+                    -0.0020751832936727866
+                  ]
+                }
+              },
+              "daily_es": {
+                "estimate": -0.00046612267128589197,
+                "intervals": {
+                  "10": [
+                    -0.0006622649995871586,
+                    -0.0003083533804787991
+                  ],
+                  "20": [
+                    -0.0006853092963717245,
+                    -0.0002826955202681554
+                  ],
+                  "40": [
+                    -0.0007045692102264805,
+                    -0.0002613803843539224
+                  ]
+                }
+              }
+            }
+          },
+          "verdict": {
+            "evidence": "ES improvement below minimum",
+            "point_estimates_pass": false
+          }
+        }
+      ],
+      "id": "31f75437266e48d8",
+      "metrics": [
+        "daily_es",
+        "annual_net"
+      ]
+    },
+    "validation": {
+      "2020-2021": {
+        "candidates": 1335,
+        "cash_grid": {
+          "max": 0.24444444444444446,
+          "min": 0.1111111111111111,
+          "step": 0.0001
+        },
+        "end": "2019-12-31",
+        "fixed_cash_held": 0.8837375455655043,
+        "fixed_cash_target": 0.1251111111111115,
+        "held_gap": -3.759794015967266e-05,
+        "intervals": 250,
+        "rule_held": 0.8836999476253447,
+        "rule_multiplier": 0.85,
+        "rule_threshold": 80,
+        "start": "2019-01-02"
+      },
+      "2022-2023": {
+        "candidates": 1335,
+        "cash_grid": {
+          "max": 0.24444444444444446,
+          "min": 0.1111111111111111,
+          "step": 0.0001
+        },
+        "end": "2021-12-31",
+        "fixed_cash_held": 0.8842264087378475,
+        "fixed_cash_target": 0.1111111111111111,
+        "held_gap": 0.0,
+        "intervals": 250,
+        "rule_held": 0.8842264087378475,
+        "rule_multiplier": 0.85,
+        "rule_threshold": 90,
+        "start": "2021-01-04"
+      },
+      "2024-2025": {
+        "candidates": 1335,
+        "cash_grid": {
+          "max": 0.24444444444444446,
+          "min": 0.1111111111111111,
+          "step": 0.0001
+        },
+        "end": "2023-12-29",
+        "fixed_cash_held": 0.8385305981090972,
+        "fixed_cash_target": 0.15891111111111247,
+        "held_gap": 4.50634479273182e-05,
+        "intervals": 249,
+        "rule_held": 0.8385756615570246,
+        "rule_multiplier": 0.85,
+        "rule_threshold": 70,
+        "start": "2023-01-03"
+      }
+    }
+  },
+  "ppo_stress_exposure": [
+    {
+      "fold": "2020-2021",
+      "high": 0.8822329294368922,
+      "low": 0.8777828677146328,
+      "middle": 0.8811258645057183,
+      "policy": "ppo_zero",
+      "seed": 17
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8307489628071102,
+      "low": 0.8799687865473741,
+      "middle": 0.873475899760391,
+      "policy": "ppo_zero",
+      "seed": 42
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.9540464699997604,
+      "low": 0.893994440264101,
+      "middle": 0.9046432993949811,
+      "policy": "ppo_zero",
+      "seed": 83
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8628858545893627,
+      "low": 0.87851418966042,
+      "middle": 0.879083008077182,
+      "policy": "ppo_zero",
+      "seed": 101
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8758213657252903,
+      "low": 0.8648282392509091,
+      "middle": 0.862224331342045,
+      "policy": "ppo_zero",
+      "seed": 137
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8954023607237949,
+      "low": 0.899779596556677,
+      "middle": 0.897737062158429,
+      "policy": "ppo_zero",
+      "seed": 173
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.899634588215805,
+      "low": 0.8603273914658212,
+      "middle": 0.8751351199176707,
+      "policy": "ppo_zero",
+      "seed": 211
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8758981805613621,
+      "low": 0.8838569487742757,
+      "middle": 0.8918408428849657,
+      "policy": "ppo_zero",
+      "seed": 257
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8110613231442008,
+      "low": 0.8999625994507486,
+      "middle": 0.8914809821759933,
+      "policy": "ppo_zero",
+      "seed": 307
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8250439876671835,
+      "low": 0.8872698537080073,
+      "middle": 0.876161698203753,
+      "policy": "ppo_zero",
+      "seed": 359
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8934268794531589,
+      "low": 0.8738037998512361,
+      "middle": 0.8754989354664168,
+      "policy": "ppo_score",
+      "seed": 17
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8315213672617107,
+      "low": 0.8859461714347789,
+      "middle": 0.8758088706981861,
+      "policy": "ppo_score",
+      "seed": 42
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.9298337505765254,
+      "low": 0.8969907163280227,
+      "middle": 0.9072508927656862,
+      "policy": "ppo_score",
+      "seed": 83
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8681104513920262,
+      "low": 0.8852087947750129,
+      "middle": 0.883173598416979,
+      "policy": "ppo_score",
+      "seed": 101
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8654927049475911,
+      "low": 0.8655295788756198,
+      "middle": 0.8646217741398914,
+      "policy": "ppo_score",
+      "seed": 137
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8366033953400471,
+      "low": 0.895202458330145,
+      "middle": 0.8948953963030266,
+      "policy": "ppo_score",
+      "seed": 173
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.9044974908399877,
+      "low": 0.8652827984714435,
+      "middle": 0.8736088086381323,
+      "policy": "ppo_score",
+      "seed": 211
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8679924324776548,
+      "low": 0.8859603356120809,
+      "middle": 0.892251808235928,
+      "policy": "ppo_score",
+      "seed": 257
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8063411275853026,
+      "low": 0.9045810173260767,
+      "middle": 0.8956459226402537,
+      "policy": "ppo_score",
+      "seed": 307
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8396883956451558,
+      "low": 0.8942236838718435,
+      "middle": 0.8798821518116486,
+      "policy": "ppo_score",
+      "seed": 359
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.7486837832056984,
+      "low": 0.8937175441997812,
+      "middle": 0.8900960917632615,
+      "policy": "stress_rule",
+      "seed": null
+    },
+    {
+      "fold": "2020-2021",
+      "high": 0.8765020722471454,
+      "low": 0.8900186960616805,
+      "middle": 0.8794743033790521,
+      "policy": "equal_weight",
+      "seed": null
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8958286778085013,
+      "low": 0.8982168919522864,
+      "middle": 0.8940727316267021,
+      "policy": "ppo_zero",
+      "seed": 17
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8957630845873779,
+      "low": 0.8837757141300974,
+      "middle": 0.892266822987197,
+      "policy": "ppo_zero",
+      "seed": 42
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8723663547832604,
+      "low": 0.8629912488566445,
+      "middle": 0.8696397596252241,
+      "policy": "ppo_zero",
+      "seed": 83
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8662521195328565,
+      "low": 0.8761959042534737,
+      "middle": 0.8746545856455238,
+      "policy": "ppo_zero",
+      "seed": 101
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8576956371024175,
+      "low": 0.8679836535244863,
+      "middle": 0.8618203448282441,
+      "policy": "ppo_zero",
+      "seed": 137
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8870926068690825,
+      "low": 0.8932079047315946,
+      "middle": 0.8888968445175265,
+      "policy": "ppo_zero",
+      "seed": 173
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.9000838283073254,
+      "low": 0.8969775887125923,
+      "middle": 0.8993260859126527,
+      "policy": "ppo_zero",
+      "seed": 211
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8839035261284985,
+      "low": 0.8717172545097746,
+      "middle": 0.8780498908074206,
+      "policy": "ppo_zero",
+      "seed": 257
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8750197626240561,
+      "low": 0.8709084345277127,
+      "middle": 0.8731131784482009,
+      "policy": "ppo_zero",
+      "seed": 307
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.9065641591110095,
+      "low": 0.9010526048522097,
+      "middle": 0.902084670956776,
+      "policy": "ppo_zero",
+      "seed": 359
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8991124493726305,
+      "low": 0.8962400923369321,
+      "middle": 0.8964809810645702,
+      "policy": "ppo_score",
+      "seed": 17
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8943931565947583,
+      "low": 0.8874637134036737,
+      "middle": 0.891584279961038,
+      "policy": "ppo_score",
+      "seed": 42
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8765819492743144,
+      "low": 0.8711904728811247,
+      "middle": 0.8757410056315893,
+      "policy": "ppo_score",
+      "seed": 83
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8608134859401716,
+      "low": 0.8647047853027855,
+      "middle": 0.8656171961126973,
+      "policy": "ppo_score",
+      "seed": 101
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8507590707193582,
+      "low": 0.8639719677360689,
+      "middle": 0.8599839444298888,
+      "policy": "ppo_score",
+      "seed": 137
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8845919356644232,
+      "low": 0.893131637799208,
+      "middle": 0.887031452367898,
+      "policy": "ppo_score",
+      "seed": 173
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.9054318328696757,
+      "low": 0.9014712953939316,
+      "middle": 0.90271299588434,
+      "policy": "ppo_score",
+      "seed": 211
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8869764927754997,
+      "low": 0.879556353447373,
+      "middle": 0.8789808409324396,
+      "policy": "ppo_score",
+      "seed": 257
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8727675305092868,
+      "low": 0.8653841876914707,
+      "middle": 0.8680205679532637,
+      "policy": "ppo_score",
+      "seed": 307
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.906520830674542,
+      "low": 0.9065918669842641,
+      "middle": 0.9031800680459505,
+      "policy": "ppo_score",
+      "seed": 359
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8356891814683342,
+      "low": 0.8980915973493393,
+      "middle": 0.8918943680571222,
+      "policy": "stress_rule",
+      "seed": null
+    },
+    {
+      "fold": "2022-2023",
+      "high": 0.8837334306554357,
+      "low": 0.8941572715886738,
+      "middle": 0.8857158987383087,
+      "policy": "equal_weight",
+      "seed": null
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8736521690667806,
+      "middle": 0.8651611000091746,
+      "policy": "ppo_zero",
+      "seed": 17
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8901334097651098,
+      "middle": 0.8862786636536936,
+      "policy": "ppo_zero",
+      "seed": 42
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.9007146102563586,
+      "middle": 0.8920172044367112,
+      "policy": "ppo_zero",
+      "seed": 83
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8679421767893878,
+      "middle": 0.8729057896261818,
+      "policy": "ppo_zero",
+      "seed": 101
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8938501622036433,
+      "middle": 0.8959346947262389,
+      "policy": "ppo_zero",
+      "seed": 137
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8805863256011834,
+      "middle": 0.8850733584427282,
+      "policy": "ppo_zero",
+      "seed": 173
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8943816312666758,
+      "middle": 0.8902554177004605,
+      "policy": "ppo_zero",
+      "seed": 211
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8869347129926268,
+      "middle": 0.8905272378145774,
+      "policy": "ppo_zero",
+      "seed": 257
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8720172802230363,
+      "middle": 0.8746216349236512,
+      "policy": "ppo_zero",
+      "seed": 307
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8948428122904349,
+      "middle": 0.8952440366518744,
+      "policy": "ppo_zero",
+      "seed": 359
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.88484692543187,
+      "middle": 0.8760634345497825,
+      "policy": "ppo_score",
+      "seed": 17
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8901959330896527,
+      "middle": 0.889009993559966,
+      "policy": "ppo_score",
+      "seed": 42
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8946196269846709,
+      "middle": 0.889732012093831,
+      "policy": "ppo_score",
+      "seed": 83
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8674653534875281,
+      "middle": 0.8700538985575452,
+      "policy": "ppo_score",
+      "seed": 101
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8950106085343341,
+      "middle": 0.9013503296317535,
+      "policy": "ppo_score",
+      "seed": 137
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8799505097268968,
+      "middle": 0.8791037721260335,
+      "policy": "ppo_score",
+      "seed": 173
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8942959132582508,
+      "middle": 0.8940042623438569,
+      "policy": "ppo_score",
+      "seed": 211
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.883078301374668,
+      "middle": 0.8911672109612875,
+      "policy": "ppo_score",
+      "seed": 257
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8775532959761732,
+      "middle": 0.8720270366465874,
+      "policy": "ppo_score",
+      "seed": 307
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8933818810472716,
+      "middle": 0.8967246793274074,
+      "policy": "ppo_score",
+      "seed": 359
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8970094293381893,
+      "middle": 0.8829892320049144,
+      "policy": "stress_rule",
+      "seed": null
+    },
+    {
+      "fold": "2024-2025",
+      "high": null,
+      "low": 0.8994867946533159,
+      "middle": 0.8927129541319099,
+      "policy": "equal_weight",
+      "seed": null
+    }
+  ],
   "ppo_stress_study": {
     "protocol": {
       "annual_sessions": 252,

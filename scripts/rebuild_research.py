@@ -1,5 +1,6 @@
 """Rebuild and publish one local case using the verified, frozen comparison."""
 import argparse
+import csv
 import fcntl
 import json
 from pathlib import Path
@@ -8,7 +9,7 @@ from uuid import uuid4
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.research.config import CONFIG_PATH, load_research_config
-from src.research.provenance import digest, prepare_dataset, utcnow, write_json
+from src.research.provenance import digest, object_id, prepare_dataset, utcnow, write_json
 
 PPO_STUDY = Path("experiments/ppo-stress-observation-v1")
 
@@ -24,6 +25,44 @@ def published_ppo_study() -> dict:
             or digest(protocol) != run["identity"]["protocol_sha256"]):
         raise ValueError("PPO study summary differs from the frozen run")
     return {"protocol": json.loads(protocol.read_text()), "summary": summary}
+
+
+def published_ppo_exposure() -> list:
+    """Keep exact post-fill observations from the verified v1 results table."""
+    with (PPO_STUDY / "run/results.csv").open(newline="") as stream:
+        return [
+            {"fold": row["fold"], "policy": row["policy"], "seed": int(float(row["seed"])) if row["seed"] else None,
+             **{band: float(row[f"{band}_post_fill"]) if row[f"{band}_post_fill"] else None
+                for band in ("low", "middle", "high")}}
+            for row in csv.DictReader(stream)
+        ]
+
+
+def published_fixed_cash() -> dict:
+    """Attach validated, immutable follow-up evidence without running new experiments."""
+    root = Path("experiments/ppo-fixed-cash-v1")
+    run = root / "run"
+    manifest = json.loads((run / "manifest.json").read_text())
+    summary = json.loads((run / "summary.json").read_text())
+    parent = json.loads((PPO_STUDY / "run/summary.json").read_text())
+    if (manifest["id"] != summary["id"]
+            or manifest["id"] != object_id({key: value for key, value in manifest.items() if key != "id"})
+            or manifest["parent_evidence"] != parent["provenance"]
+            or digest(run / "validation.json") != manifest["validation_sha256"]
+            or any(digest(root / name) != sha for name, sha in manifest["protocol_sha256"].items())
+            or any(digest(run / name) != sha for name, sha in manifest["ledger_sha256"].items())):
+        raise ValueError("Fixed-cash study differs from its provenance")
+    with (run / "results.csv").open(newline="") as stream:
+        results = [
+            {key: (value if key in ("fold", "policy") else float(value) if value else None)
+             for key, value in row.items()}
+            for row in csv.DictReader(stream)
+        ]
+    return {"manifest": manifest, "summary": summary,
+            "protocol": json.loads((root / "protocol.json").read_text()),
+            "protocol_text": (root / "protocol.md").read_text(),
+            "validation": json.loads((run / "validation.json").read_text()),
+            "results": results, "results_csv": (run / "results.csv").read_text()}
 
 
 def check_history(previous: str | Path, current: str | Path) -> None:
@@ -85,7 +124,9 @@ def rebuild(download: bool = False, config: str | Path = CONFIG_PATH) -> dict:
             case = build_case(dataset, settings.evaluation, job / "prepared",
                               settings.current_case, pointer / "snapshots",
                               evaluation_dataset=settings.dataset,
-                              ppo_stress_study=published_ppo_study())
+                              ppo_stress_study=published_ppo_study(),
+                              ppo_stress_exposure=published_ppo_exposure(),
+                              ppo_fixed_cash=published_fixed_cash())
             from src.dashboard.case_site import render_case
             stage("Render and validate the immutable release")
             render_case(job / "prepared/case.json")

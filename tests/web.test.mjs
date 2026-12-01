@@ -68,3 +68,23 @@ test('scenario recurrence agrees with saved Python output and saturation',async(
  }
  assert.deepEqual(propagate(uniform,d.presets['Liquidity squeeze'].map(x=>1.5*x)).at(-1),[100,100,100,100,100,100]);
 });
+
+
+test('scenario difference compares the same shock under either network at each setting', () => {
+  const data = saved.scenarios;
+  const cases = Object.keys(data.presets).flatMap(preset => [.5, 1, 1.5].map(severity => [preset, severity]));
+  const differences = cases.map(([preset, severity]) => {
+    const {path, uniform, noSpill, comparison} = scenarioResult(data, preset, severity);
+    assert.deepEqual(path[0], uniform[0]);
+    assert.deepEqual(path[0], noSpill[0]);
+    for (const [i, row] of comparison.entries()) {
+      assert.equal(row.bank, data.banks[i]);
+      assert.equal(row.difference, path.at(-1)[i] - uniform.at(-1)[i]);
+      assert.equal(row.isolated, noSpill.at(-1)[i]);
+    }
+    return comparison.map(row => row.difference);
+  });
+  assert.notDeepEqual(differences[0], differences[1]);
+  assert.notDeepEqual(differences[0], differences[3]);
+  assert.ok(differences.some(values => values.some(value => value < 0) && values.some(value => value > 0)));
+});

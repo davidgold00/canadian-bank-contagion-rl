@@ -15,14 +15,15 @@ async function main() {
   const routes = ['', 'risk', 'decision', 'scenarios', 'models', 'performance', 'research', 'review'];
   const current = JSON.parse(fs.readFileSync('artifacts/current/case.json', 'utf8'));
   const date = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+  const severeScore = 85;
   const scoreRecord = {
     ...current.score_record,
-    history: [...current.score_record.history.slice(0, -1), {date, score: current.score}]
+    history: [...current.score_record.history.slice(0, -1), {date, score: severeScore}]
   };
   const fixture = {
     schema_version: 1, refresh_id: 'live-test', feature_date: date, frozen_through: current.results.end,
-    checked_at: new Date().toISOString(), score: current.score, regime: current.regime,
-    history: [...current.history.slice(-20), {date, score: current.score}],
+    checked_at: new Date().toISOString(), score: severeScore, regime: 'Severe',
+    history: [...current.history.slice(-20), {date, score: severeScore}],
     score_record: scoreRecord,
     components: current.components, correlations: current.correlation,
     mean_correlation: current.mean_correlation, correlation_lookback: current.correlation_lookback,
@@ -62,6 +63,31 @@ async function main() {
         assert.equal(await page.locator(':focus').innerText(), 'Skip to main content');
         await page.keyboard.press('Enter');
         assert.equal(await page.locator(':focus').getAttribute('id'), 'main-content');
+        if (!slug) {
+          assert.match(await page.locator('#ppo-follow-up').innerText(), /2024–25.*slightly smaller tail losses/);
+          assert.match(await page.locator('#market-analog').innerText(),
+            /historical record, 356 of 367 Severe sessions \(97.0%\).*zero Severe starting sessions/si);
+        } else if (slug === 'performance') {
+          const chart = page.locator('.study-visuals');
+          assert.equal(await chart.locator('.interval-row').count(), 4);
+          assert.match(await chart.innerText(), /-34.84 \[-73.37, -3.03\].*\+1.21 \[\+0.71, \+1.77\]/s);
+          const [a, b] = await chart.locator('figure').evaluateAll(nodes => nodes.map(node => {
+            const {x, y} = node.getBoundingClientRect();
+            return {x, y};
+          }));
+          assert.ok(width <= 760 ? b.y > a.y : b.x > a.x);
+          await page.getByText('Exposure in every period', {exact: true}).focus();
+          await page.keyboard.press('Enter');
+          assert.equal(await page.getByText('No observations', {exact: true}).count(), 4);
+          await page.keyboard.press('Enter');
+          assert.match(await page.locator('#fixed-cash-study').innerText(), /inconclusive.*-10.37 \[-23.00, \+1.10\]/s);
+        } else if (slug === 'decision') {
+          assert.match(await page.locator('#september-case').innerText(), /proposed 10% cash against 20–35%/);
+          assert.match(await page.locator('#review').innerText(), /Live lab inputs through.*worst 5% of historical daily outcomes/s);
+        } else if (slug === 'review') {
+          assert.match(await page.locator('h1').innerText(), /Sep 4, 2026 case study/);
+          assert.match(await page.locator('main').innerText(), /proposed 10% cash against 20–35%/);
+        }
         await page.screenshot({path: path.join(output, width + '-' + (slug || 'overview') + '.png')});
       }
       assert.equal(calls, 1, 'The initial provider check is shared across navigation.');
@@ -77,10 +103,18 @@ async function main() {
         await Promise.all([page.waitForURL('**/risk'), page.keyboard.press('Enter')]);
       }
       await page.goto(base + '/scenarios');
+      const liveDifference = page.locator('#live-scenarios tbody tr td:first-of-type');
+      const initialDifferences = await liveDifference.allTextContents();
+      const alternate = (await page.locator('#live-preset option').allTextContents())
+        .find(name => name !== fixture.scenarios.default);
+      await page.selectOption('#live-preset', {label: alternate});
+      assert.notDeepEqual(await liveDifference.allTextContents(), initialDifferences);
       await page.selectOption('#live-preset', {label: 'Liquidity squeeze'});
+      const beforeSeverity = await liveDifference.allTextContents();
       await page.locator('#live-severity').focus();
       await page.keyboard.press('End');
       assert.match(await page.locator('#live-scenarios [role=status]').innerText(), /Liquidity squeeze at 150%/);
+      assert.notDeepEqual(await liveDifference.allTextContents(), beforeSeverity);
       await page.locator('.saved-analysis > summary').click();
       for (const preset of await page.locator('#scenario-preset option').allTextContents()) {
         await page.selectOption('#scenario-preset', {label: preset});
@@ -160,6 +194,23 @@ async function main() {
       assert.equal(url.pathname + url.hash, destination);
       if (url.hash) assert.equal(await page.locator(url.hash).count(), 1, destination);
     }
+    const manifest = await (await page.request.get(base + '/snapshot-manifest.json')).json();
+    const catalogue = await (await page.request.get(base + '/publication-catalog.json')).json();
+    const paths = ['case.json', 'ppo-stress-study.json', 'ppo-stress-exposure.json',
+      'fixed-cash-evidence.json', 'fixed-cash-results.csv', 'review.md'];
+    for (const file of paths) {
+      const location = manifest.case_url + file;
+      const response = await page.request.get(base + location);
+      assert.equal(response.status(), 200, location);
+      assert.equal(require('node:crypto').createHash('sha256').update(await response.body()).digest('hex'),
+        catalogue.files[location.slice(1)], file);
+    }
+    const old = Object.keys(catalogue.files).find(file =>
+      file.endsWith('/ppo-stress-study.json') && !file.startsWith(manifest.case_url.slice(1)));
+    assert.ok(old, 'Prior PPO snapshot remains available.');
+    const previous = await page.request.get(base + '/' + old);
+    assert.equal(previous.status(), 200);
+    assert.equal(require('node:crypto').createHash('sha256').update(await previous.body()).digest('hex'), catalogue.files[old]);
     assert.deepEqual(errors, []);
     console.log('Eight routes passed at four widths. Repeated checks, failed refresh, keyboard navigation, scenarios and legacy redirects passed.');
     if (process.env.LIVE_REFRESH === '1') {
