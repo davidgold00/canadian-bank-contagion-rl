@@ -1,0 +1,8 @@
+{
+  "experiment": "ppo-fixed-cash-v1",
+  "parent": "ppo-stress-observation-v1",
+  "cash_grid_step": 0.0001,
+  "exposure_gap_tie_tolerance": 1e-12,
+  "primary_comparison": ["stress_rule", "fixed_cash"],
+  "context_comparisons": [["stress_rule", "equal_weight"], ["fixed_cash", "equal_weight"]]
+}
